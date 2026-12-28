@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { StatusPill } from "@/components/StatusPill";
+import { BuyerNavTabs } from "@/features/purchase/components/BuyerNavTabs";
 import { changePasswordAction, updateProfileAction } from "../actions";
 import type { UserProfileData } from "../queries";
 
@@ -78,36 +79,7 @@ export function ProfilePanel({ data }: ProfilePanelProps) {
   return (
     <div className="container py-5" style={{ maxWidth: 920 }}>
       {/* Buyer Navigation Tabs */}
-      <nav
-        className="d-flex flex-wrap gap-2 border-bottom pb-3 mb-4"
-        aria-label="Điều hướng tài khoản"
-      >
-        <Link
-          href="/me/profile"
-          aria-current="page"
-          className="btn btn-tc-dark px-3 d-inline-flex align-items-center"
-        >
-          Hồ sơ
-        </Link>
-        <Link
-          href="/me/orders"
-          className="btn btn-tc-outline px-3 d-inline-flex align-items-center"
-        >
-          Đơn hàng của tôi
-        </Link>
-        <Link
-          href="/me/tickets"
-          className="btn btn-tc-outline px-3 d-inline-flex align-items-center"
-        >
-          Vé của tôi
-        </Link>
-        <Link
-          href="/me/refunds"
-          className="btn btn-tc-outline px-3 d-inline-flex align-items-center"
-        >
-          Hoàn vé
-        </Link>
-      </nav>
+      <BuyerNavTabs active="profile" />
 
       <div className="mb-4">
         <h1 className="tc-section-title mb-2">Hồ sơ tài khoản</h1>

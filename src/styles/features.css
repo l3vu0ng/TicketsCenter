@@ -481,3 +481,136 @@
   background: #fff5f5;
   border-top: 3px solid var(--primary);
 }
+
+/* Buyer Orders, E-Tickets & Pass (UI-06 / UI-07) */
+.tc-buyer-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tc-buyer-filter-tab {
+  min-height: 44px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--black);
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+}
+
+.tc-buyer-filter-tab:hover {
+  border-color: var(--black);
+  color: var(--black);
+}
+
+.tc-buyer-filter-tab.is-active {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.tc-order-card {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  padding: 20px 24px;
+  transition: border-color 0.15s ease;
+}
+
+.tc-order-card:hover {
+  border-color: var(--black);
+}
+
+.tc-ticket-card {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-top: 3px solid var(--black);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: border-color 0.15s ease;
+}
+
+.tc-ticket-card:hover {
+  border-color: var(--black);
+}
+
+.tc-ticket-card-active {
+  border-top-color: var(--primary);
+}
+
+.tc-ticket-pass {
+  background: var(--white);
+  border: 1px solid var(--black);
+  border-top: 4px solid var(--primary);
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.tc-ticket-pass-header {
+  background: var(--black);
+  color: var(--white);
+  padding: 24px 28px;
+}
+
+.tc-ticket-pass-eyebrow {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e5e5e5;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 3px 10px;
+  margin-bottom: 12px;
+}
+
+.tc-ticket-pass-qr {
+  padding: 28px 24px 24px;
+  text-align: center;
+  background: var(--white);
+  border-bottom: 2px dashed var(--gray-border);
+}
+
+.tc-ticket-qr-img {
+  display: block;
+  margin: 0 auto;
+  border: 1px solid var(--gray-border);
+  background: var(--white);
+  padding: 8px;
+  width: 260px;
+  height: 260px;
+  max-width: 100%;
+}
+
+.tc-ticket-pass-body {
+  padding: 24px 28px;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .tc-ticket-pass {
+    max-width: 100%;
+    border: 2px solid #111111;
+    border-top: 6px solid #111111;
+    break-inside: avoid;
+  }
+
+  .tc-ticket-pass-header {
+    background: #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .tc-ticket-qr-img {
+    border: 1px solid #111111;
+  }
+}
