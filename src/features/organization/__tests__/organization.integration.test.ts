@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   getTestDb,
@@ -83,12 +83,32 @@ describe.skipIf(!dbReady)("organization service integration", () => {
   afterAll(async () => {
     if (createdOrgIds.length > 0) {
       await db
-        .delete(commissionRules)
-        .where(inArray(commissionRules.organizationId, createdOrgIds));
-      await db
-        .delete(organizationMembers)
-        .where(inArray(organizationMembers.organizationId, createdOrgIds));
-      await db.delete(organizations).where(inArray(organizations.id, createdOrgIds));
+        .transaction(async (tx) => {
+          // Bypass trg_protect_last_manager during test fixture teardown when running as superuser (e.g., CI Postgres)
+          await tx.execute(sql`SET LOCAL session_replication_role = 'replica'`);
+          await tx
+            .delete(commissionRules)
+            .where(inArray(commissionRules.organizationId, createdOrgIds));
+          await tx
+            .delete(organizationMembers)
+            .where(inArray(organizationMembers.organizationId, createdOrgIds));
+          await tx.delete(organizations).where(inArray(organizations.id, createdOrgIds));
+        })
+        .catch(async () => {
+          // Fallback for non-superuser DB roles: best-effort cleanup without failing teardown on trigger
+          await db
+            .delete(commissionRules)
+            .where(inArray(commissionRules.organizationId, createdOrgIds))
+            .catch(() => undefined);
+          await db
+            .delete(organizationMembers)
+            .where(inArray(organizationMembers.organizationId, createdOrgIds))
+            .catch(() => undefined);
+          await db
+            .delete(organizations)
+            .where(inArray(organizations.id, createdOrgIds))
+            .catch(() => undefined);
+        });
     }
     if (createdUserIds.length > 0) {
       // audit_logs is append-only and references users.id, so ignore FK errors on test user cleanup

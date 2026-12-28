@@ -12,22 +12,23 @@ export interface OrgSwitcherProps {
 
 export function OrgSwitcher({ orgs, activeOrgId }: OrgSwitcherProps) {
   const router = useRouter();
-  const [selectedId, setSelectedId] = useState(activeOrgId);
+  const [pendingOrgId, setPendingOrgId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleChange(nextOrgId: string) {
-    setSelectedId(nextOrgId);
+    setPendingOrgId(nextOrgId);
     setError(null);
 
     startTransition(async () => {
       const result = await switchActiveOrgAction(nextOrgId);
       if (!result.ok) {
-        setSelectedId(activeOrgId);
+        setPendingOrgId(null);
         setError(result.error);
         return;
       }
       router.refresh();
+      setPendingOrgId(null);
     });
   }
 
@@ -45,7 +46,7 @@ export function OrgSwitcher({ orgs, activeOrgId }: OrgSwitcherProps) {
         aria-label="Chọn tổ chức đang quản lý"
         className="form-select fw-semibold border-dark"
         style={{ minWidth: 210, maxWidth: 280 }}
-        value={selectedId}
+        value={pendingOrgId ?? activeOrgId}
         disabled={isPending || orgs.length <= 1}
         onChange={(e) => handleChange(e.target.value)}
       >

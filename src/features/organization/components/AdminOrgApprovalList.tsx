@@ -87,14 +87,16 @@ export function AdminOrgApprovalList({
     if (!approveTarget) return;
     setModalError(null);
 
-    const parsedRate = Number(ratePercentInput);
-    const parsedFee = Number(fixedFeeInput);
+    const trimmedRate = ratePercentInput.trim();
+    const trimmedFee = fixedFeeInput.trim();
+    const parsedRate = Number(trimmedRate);
+    const parsedFee = Number(trimmedFee);
 
-    if (Number.isNaN(parsedRate) || parsedRate < 0 || parsedRate > 100) {
+    if (trimmedRate === "" || Number.isNaN(parsedRate) || parsedRate < 0 || parsedRate > 100) {
       setModalError("Tỷ lệ hoa hồng phải từ 0% đến 100%.");
       return;
     }
-    if (!Number.isInteger(parsedFee) || parsedFee < 0) {
+    if (trimmedFee === "" || !Number.isInteger(parsedFee) || parsedFee < 0) {
       setModalError("Phí cố định phải là số nguyên lớn hơn hoặc bằng 0.");
       return;
     }
