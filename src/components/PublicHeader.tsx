@@ -1,6 +1,15 @@
 import Link from "next/link";
+import { getCurrentUser, type SessionUser } from "@/lib/session";
+import { UserMenu } from "./UserMenu";
 
-export function PublicHeader() {
+export async function PublicHeader() {
+  let user: SessionUser | null = null;
+  try {
+    user = await getCurrentUser();
+  } catch {
+    user = null;
+  }
+
   return (
     <header className="tc-header tc-no-print">
       <div className="container tc-header-inner">
@@ -23,15 +32,34 @@ export function PublicHeader() {
         </form>
 
         <nav className="d-flex align-items-center gap-2" aria-label="Tài khoản">
-          <Link href="/login" className="btn btn-tc-outline px-3 d-inline-flex align-items-center">
-            Đăng nhập
-          </Link>
-          <Link
-            href="/register"
-            className="btn btn-tc-primary px-3 d-none d-sm-inline-flex align-items-center"
-          >
-            Đăng ký
-          </Link>
+          {user ? (
+            <>
+              <Link
+                href="/me/tickets"
+                className="btn btn-tc-outline px-3 d-none d-lg-inline-flex align-items-center gap-2"
+                title="Vé của tôi"
+              >
+                <i className="fa-solid fa-ticket" aria-hidden="true" />
+                <span>Vé của tôi</span>
+              </Link>
+              <UserMenu user={user} />
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="btn btn-tc-outline px-3 d-inline-flex align-items-center"
+              >
+                Đăng nhập
+              </Link>
+              <Link
+                href="/register"
+                className="btn btn-tc-primary px-3 d-none d-sm-inline-flex align-items-center"
+              >
+                Đăng ký
+              </Link>
+            </>
+          )}
         </nav>
       </div>
     </header>
