@@ -9,7 +9,7 @@ import {
   ticketHolds,
   zones,
 } from "@/db/schema";
-import { releaseExpiredHoldsForScope } from "./hold-service";
+import { releaseExpiredHoldsForScopeStandalone } from "./hold-service";
 import { uuidSchema } from "./validators";
 
 export type EventSaleWindowState = "ON_SALE" | "UPCOMING_SALE" | "SALE_ENDED";
@@ -116,12 +116,10 @@ export async function getEventDetailWithInventory(
   const validUserId =
     currentUserId && uuidSchema.safeParse(currentUserId).success ? currentUserId : null;
 
-  // Release expired holds inline before reading inventory
-  await db.transaction(async (tx) => {
-    await releaseExpiredHoldsForScope(tx, {
-      eventId,
-      ...(validUserId ? { userId: validUserId } : {}),
-    });
+  // Release expired holds inline (per-hold short transactions) before reading inventory
+  await releaseExpiredHoldsForScopeStandalone({
+    eventId,
+    ...(validUserId ? { userId: validUserId } : {}),
   });
 
   const [eventRow] = await db

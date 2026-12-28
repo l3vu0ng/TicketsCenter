@@ -51,10 +51,18 @@ export function HoldCountdownBar({
 
   useEffect(() => {
     refreshedOnExpiryRef.current = false;
-    setRemainingSeconds(getRemainingSeconds(expiresAtMs));
+    const clockOffsetMs = serverNowMs - Date.now();
+    const initialRemaining = getRemainingSeconds(expiresAtMs, Date.now() + clockOffsetMs);
+    setRemainingSeconds(initialRemaining);
+
+    if (initialRemaining === 0) {
+      refreshedOnExpiryRef.current = true;
+      router.refresh();
+      return;
+    }
 
     const timer = window.setInterval(() => {
-      const next = getRemainingSeconds(expiresAtMs);
+      const next = getRemainingSeconds(expiresAtMs, Date.now() + clockOffsetMs);
       setRemainingSeconds(next);
       if (next === 0 && !refreshedOnExpiryRef.current) {
         refreshedOnExpiryRef.current = true;
@@ -64,7 +72,7 @@ export function HoldCountdownBar({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [expiresAtMs, router]);
+  }, [expiresAtMs, serverNowMs, router]);
 
   function handleConfirmCancel() {
     setCancelError(null);
