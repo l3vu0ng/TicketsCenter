@@ -4,7 +4,7 @@ export default function ScannerLayout({ children }: { children: React.ReactNode 
   return (
     <div className="tc-scanner-shell d-flex flex-column">
       <header className="tc-scanner-topbar">
-        <Link href="/organizer" className="text-white text-decoration-none small fw-semibold">
+        <Link href="/check-in" className="text-white text-decoration-none small fw-semibold">
           <i className="fa-solid fa-arrow-left me-2" aria-hidden="true" />
           Đổi sự kiện
         </Link>
