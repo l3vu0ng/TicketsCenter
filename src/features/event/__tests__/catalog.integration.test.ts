@@ -128,7 +128,7 @@ describe.skipIf(!dbReady)("public catalog queries integration", () => {
           venueName: "Nhà hát Lớn",
           venueAddress: "01 Tràng Tiền, Hà Nội",
           coverImageUrl: "https://example.supabase.co/storage/v1/object/public/event-covers/a.jpg",
-          status: "PUBLISHED",
+          status: "DRAFT",
           ...makeWindow(24),
         },
         {
@@ -139,7 +139,7 @@ describe.skipIf(!dbReady)("public catalog queries integration", () => {
           venueName: "SECC Quận 7",
           venueAddress: "799 Nguyễn Văn Linh, TP.HCM",
           coverImageUrl: "https://example.supabase.co/storage/v1/object/public/event-covers/b.jpg",
-          status: "PUBLISHED",
+          status: "DRAFT",
           ...makeWindow(48),
         },
         {
@@ -271,6 +271,12 @@ describe.skipIf(!dbReady)("public catalog queries integration", () => {
         capacity: 20,
       },
     ]);
+
+    // Publish after zones exist to satisfy trg_protect_published_zone_layout
+    await db
+      .update(events)
+      .set({ status: "PUBLISHED" })
+      .where(inArray(events.id, [publishedVisibleId, publishedExpensiveId]));
   });
 
   afterAll(async () => {

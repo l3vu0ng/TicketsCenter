@@ -163,7 +163,7 @@ describe.skipIf(!dbReady)("check-in service & queries integration", () => {
           saleEnd,
           startTime: openStart,
           endTime: openEnd,
-          status: "PUBLISHED",
+          status: "DRAFT",
         },
         {
           organizationId: orgId,
@@ -176,7 +176,7 @@ describe.skipIf(!dbReady)("check-in service & queries integration", () => {
           saleEnd,
           startTime: openStart,
           endTime: openEnd,
-          status: "PUBLISHED",
+          status: "DRAFT",
           archivedAt: new Date(now - 30 * 60 * 1000),
           archivedBy: managerId,
           archiveReason: "Hết vé",
@@ -192,7 +192,7 @@ describe.skipIf(!dbReady)("check-in service & queries integration", () => {
           saleEnd,
           startTime: openStart,
           endTime: openEnd,
-          status: "PUBLISHED",
+          status: "DRAFT",
         },
         {
           organizationId: orgId,
@@ -245,6 +245,12 @@ describe.skipIf(!dbReady)("check-in service & queries integration", () => {
         { eventId: otherOpenEventId, name: "STD", type: "STANDING", price: 300000, capacity: 10, soldQuantity: 1 },
       ])
       .returning({ id: zones.id });
+
+    // Publish after zones exist to satisfy trg_protect_published_zone_layout
+    await db
+      .update(events)
+      .set({ status: "PUBLISHED" })
+      .where(inArray(events.id, [openEventId, archivedOpenEventId, otherOpenEventId]));
 
     async function seedTicket(
       eventId: string,
