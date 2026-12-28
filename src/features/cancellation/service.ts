@@ -344,7 +344,8 @@ export async function executeEventCancellation(
       .select({ id: ticketHolds.id })
       .from(ticketHolds)
       .where(and(eq(ticketHolds.eventId, eventId), eq(ticketHolds.status, "ACTIVE")))
-      .orderBy(asc(ticketHolds.id));
+      .orderBy(asc(ticketHolds.id))
+      .for("update");
 
     // Non-locking read of pending orders tied to active holds so count stays exact
     // without acquiring an orders lock before zones/seats locks inside releaseHoldById.

@@ -179,7 +179,7 @@ export async function getOrganizerCancellationData(
       venueName: events.venueName,
       startTime: events.startTime,
       updatedAt: events.updatedAt,
-      requestEventId: eventCancellationRequests.eventId,
+      requestStatus: eventCancellationRequests.status,
     })
     .from(events)
     .leftJoin(eventCancellationRequests, eq(eventCancellationRequests.eventId, events.id))
@@ -247,7 +247,7 @@ export async function getOrganizerCancellationData(
       venueName: e.venueName,
       startTime: e.startTime,
       updatedAt: e.updatedAt,
-      hadRequest: e.requestEventId !== null,
+      hadRequest: e.requestStatus === "APPROVED",
     })),
   };
 }
