@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   getTestDb,
@@ -10,6 +10,7 @@ import {
 } from "@/db/__tests__/test-db";
 import {
   checkInLogs,
+  commissionRules,
   eventCategories,
   events,
   orderItems,
@@ -17,6 +18,7 @@ import {
   organizationMembers,
   organizations,
   seats,
+  ticketHoldItems,
   ticketHolds,
   tickets,
   users,
@@ -341,48 +343,97 @@ describe.skipIf(!dbReady)("check-in service & queries integration", () => {
   });
 
   afterAll(async () => {
-    if (createdEventIds.length > 0) {
-      await db.delete(checkInLogs).where(inArray(checkInLogs.eventId, createdEventIds));
-    }
-    if (createdTicketIds.length > 0) {
-      await db.delete(tickets).where(inArray(tickets.id, createdTicketIds));
-    }
-    if (createdOrderItemIds.length > 0) {
-      await db.delete(orderItems).where(inArray(orderItems.id, createdOrderItemIds));
-    }
-    if (createdOrderIds.length > 0) {
-      await db.delete(orders).where(inArray(orders.id, createdOrderIds));
-    }
-    if (createdHoldIds.length > 0) {
-      await db.delete(ticketHolds).where(inArray(ticketHolds.id, createdHoldIds));
-    }
-    if (createdEventIds.length > 0) {
-      // Revert status to DRAFT before deleting zones/events due to trg_protect_published_zone_layout
-      await db
-        .update(events)
-        .set({ status: "DRAFT" })
-        .where(inArray(events.id, createdEventIds));
-      const zoneRows = await db
-        .select({ id: zones.id })
-        .from(zones)
-        .where(inArray(zones.eventId, createdEventIds));
-      const zoneIds = zoneRows.map((z) => z.id);
-      if (zoneIds.length > 0) {
-        await db.delete(seats).where(inArray(seats.zoneId, zoneIds));
-        await db.delete(zones).where(inArray(zones.id, zoneIds));
+    const deleteAllFixtures = async (
+      executor: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0],
+      ignoreErrors: boolean,
+    ) => {
+      const run = async (fn: () => Promise<unknown>) => {
+        if (ignoreErrors) {
+          await fn().catch(() => undefined);
+        } else {
+          await fn();
+        }
+      };
+
+      if (createdEventIds.length > 0) {
+        await run(() =>
+          executor.delete(checkInLogs).where(inArray(checkInLogs.eventId, createdEventIds)),
+        );
       }
-      await db.delete(events).where(inArray(events.id, createdEventIds));
-    }
-    if (createdOrgIds.length > 0) {
-      await db.delete(organizationMembers).where(inArray(organizationMembers.organizationId, createdOrgIds));
-      await db.delete(organizations).where(inArray(organizations.id, createdOrgIds));
-    }
-    if (createdCategoryIds.length > 0) {
-      await db.delete(eventCategories).where(inArray(eventCategories.id, createdCategoryIds));
-    }
-    if (createdUserIds.length > 0) {
-      await db.delete(users).where(inArray(users.id, createdUserIds));
-    }
+      if (createdTicketIds.length > 0) {
+        await run(() => executor.delete(tickets).where(inArray(tickets.id, createdTicketIds)));
+      }
+      if (createdOrderItemIds.length > 0) {
+        await run(() =>
+          executor.delete(orderItems).where(inArray(orderItems.id, createdOrderItemIds)),
+        );
+      }
+      if (createdOrderIds.length > 0) {
+        await run(() => executor.delete(orders).where(inArray(orders.id, createdOrderIds)));
+      }
+      if (createdHoldIds.length > 0) {
+        await run(() =>
+          executor.delete(ticketHoldItems).where(inArray(ticketHoldItems.holdId, createdHoldIds)),
+        );
+        await run(() =>
+          executor.delete(ticketHolds).where(inArray(ticketHolds.id, createdHoldIds)),
+        );
+      }
+      if (createdEventIds.length > 0) {
+        // Revert status to DRAFT before deleting zones/events when triggers are active
+        await run(() =>
+          executor
+            .update(events)
+            .set({ status: "DRAFT" })
+            .where(inArray(events.id, createdEventIds)),
+        );
+        const zoneRows = await executor
+          .select({ id: zones.id })
+          .from(zones)
+          .where(inArray(zones.eventId, createdEventIds))
+          .catch(() => [] as Array<{ id: string }>);
+        const zoneIds = zoneRows.map((z) => z.id);
+        if (zoneIds.length > 0) {
+          await run(() => executor.delete(seats).where(inArray(seats.zoneId, zoneIds)));
+          await run(() => executor.delete(zones).where(inArray(zones.id, zoneIds)));
+        }
+        await run(() => executor.delete(events).where(inArray(events.id, createdEventIds)));
+      }
+      if (createdOrgIds.length > 0) {
+        await run(() =>
+          executor
+            .delete(commissionRules)
+            .where(inArray(commissionRules.organizationId, createdOrgIds)),
+        );
+        await run(() =>
+          executor
+            .delete(organizationMembers)
+            .where(inArray(organizationMembers.organizationId, createdOrgIds)),
+        );
+        await run(() =>
+          executor.delete(organizations).where(inArray(organizations.id, createdOrgIds)),
+        );
+      }
+      if (createdCategoryIds.length > 0) {
+        await run(() =>
+          executor.delete(eventCategories).where(inArray(eventCategories.id, createdCategoryIds)),
+        );
+      }
+      if (createdUserIds.length > 0) {
+        await run(() => executor.delete(users).where(inArray(users.id, createdUserIds)));
+      }
+    };
+
+    await db
+      .transaction(async (tx) => {
+        // Bypass trg_protect_last_manager during test fixture teardown when running as superuser (e.g., CI Postgres)
+        await tx.execute(sql`SET LOCAL session_replication_role = 'replica'`);
+        await deleteAllFixtures(tx, false);
+      })
+      .catch(async () => {
+        // Fallback for non-superuser DB roles: best-effort explicit child-before-parent cleanup
+        await deleteAllFixtures(db, true);
+      });
   });
 
   it("handles concurrent scans on the same ACTIVE ticket: 1 success, 1 already checked in", async () => {

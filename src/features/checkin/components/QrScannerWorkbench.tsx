@@ -114,12 +114,14 @@ export function QrScannerWorkbench({
   const [recentLogs, setRecentLogs] = useState<SerializedRecentCheckInLog[]>(initialLogs);
 
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const cameraAttemptRef = useRef(0);
   const inFlightRef = useRef(false);
   const lastDecodedRef = useRef<{ code: string; at: number }>({ code: "", at: 0 });
   const audioCtxRef = useRef<AudioContext | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const stopCamera = useCallback(async () => {
+    cameraAttemptRef.current += 1;
     const instance = scannerRef.current;
     scannerRef.current = null;
     setCameraActive(false);
@@ -201,12 +203,15 @@ export function QrScannerWorkbench({
 
   const startCamera = useCallback(async () => {
     if (scannerRef.current || cameraStarting) return;
+    const attemptId = ++cameraAttemptRef.current;
     setCameraError(null);
     setActionError(null);
     setCameraStarting(true);
 
     try {
       const { Html5Qrcode } = await import("html5-qrcode");
+      if (cameraAttemptRef.current !== attemptId) return;
+
       const container = document.getElementById(readerId);
       if (!container) {
         throw new Error("Không tìm thấy khung hiển thị camera.");
@@ -225,7 +230,7 @@ export function QrScannerWorkbench({
           // Ignore per-frame decode misses
         },
       );
-      if (scannerRef.current !== instance) {
+      if (cameraAttemptRef.current !== attemptId || scannerRef.current !== instance) {
         await instance.stop().catch(() => undefined);
         try {
           instance.clear();
@@ -236,6 +241,7 @@ export function QrScannerWorkbench({
       }
       setCameraActive(true);
     } catch (err) {
+      if (cameraAttemptRef.current !== attemptId) return;
       const msg =
         err instanceof Error && err.message
           ? err.message
@@ -245,7 +251,9 @@ export function QrScannerWorkbench({
       );
       await stopCamera();
     } finally {
-      setCameraStarting(false);
+      if (cameraAttemptRef.current === attemptId) {
+        setCameraStarting(false);
+      }
     }
   }, [cameraStarting, readerId, stopCamera]);
 
@@ -257,13 +265,27 @@ export function QrScannerWorkbench({
 
   useEffect(() => {
     return () => {
-      void stopCamera();
+      cameraAttemptRef.current += 1;
+      const instance = scannerRef.current;
+      scannerRef.current = null;
+      if (instance) {
+        void instance
+          .stop()
+          .catch(() => undefined)
+          .finally(() => {
+            try {
+              instance.clear();
+            } catch {
+              // Ignore clear errors
+            }
+          });
+      }
       if (audioCtxRef.current) {
         audioCtxRef.current.close().catch(() => undefined);
         audioCtxRef.current = null;
       }
     };
-  }, [stopCamera]);
+  }, []);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
