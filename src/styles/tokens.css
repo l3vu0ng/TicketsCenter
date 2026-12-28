@@ -1,0 +1,192 @@
+/* TicketsCenter — Modern Flat Editorial Design Tokens & Base Normalization */
+
+:root {
+  --primary: #e50914;
+  --primary-hover: #c70812;
+  --black: #111111;
+  --dark: #1e1e1e;
+  --white: #ffffff;
+  --gray-bg: #f8f8f8;
+  --gray-subtle: #f2f2f2;
+  --gray-surface: #fafafa;
+  --gray-border: #e0e0e0;
+  --gray-text: #666666;
+  --gray-light: #999999;
+
+  --status-success-bg: #f0fdf4;
+  --status-success-fg: #15803d;
+  --status-success-bd: #86efac;
+  --status-amber-bg: #fffbeb;
+  --status-amber-fg: #b45309;
+  --status-amber-bd: #fde68a;
+  --status-red-bg: #fef2f2;
+  --status-red-fg: #b91c1c;
+  --status-red-bd: #fca5a5;
+  --status-subtle-bg: #f2f2f2;
+  --status-subtle-fg: #4b5563;
+  --status-subtle-bd: #e0e0e0;
+
+  --font-main: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-main);
+  color: var(--black);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Global flat editorial geometry (0px radii) */
+.btn,
+.form-control,
+.form-select,
+.card,
+.modal-content,
+.dropdown-menu,
+.alert,
+.badge,
+.nav-link {
+  border-radius: 0 !important;
+}
+
+.btn,
+.form-control,
+.form-select {
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--black);
+  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.08);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Primary & Dark Buttons */
+.btn-tc-primary {
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.btn-tc-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: var(--white);
+}
+
+.btn-tc-dark {
+  background: var(--black);
+  border: 1px solid var(--black);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.btn-tc-dark:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
+
+.btn-tc-outline {
+  background: var(--white);
+  border: 1px solid var(--black);
+  color: var(--black);
+  font-weight: 600;
+}
+
+.btn-tc-outline:hover {
+  background: var(--black);
+  color: var(--white);
+}
+
+/* Typography utilities */
+.tc-mono {
+  font-family: var(--font-mono);
+}
+
+.tc-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-section-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.tc-section-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 32px;
+  height: 3px;
+  background: var(--primary);
+}
+
+/* Semantic Status Pills */
+.tc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid var(--status-subtle-bd);
+  background: var(--status-subtle-bg);
+  color: var(--status-subtle-fg);
+}
+
+.tc-pill-success {
+  background: var(--status-success-bg);
+  color: var(--status-success-fg);
+  border-color: var(--status-success-bd);
+}
+
+.tc-pill-amber {
+  background: var(--status-amber-bg);
+  color: var(--status-amber-fg);
+  border-color: var(--status-amber-bd);
+}
+
+.tc-pill-red {
+  background: var(--status-red-bg);
+  color: var(--status-red-fg);
+  border-color: var(--status-red-bd);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .tc-no-print {
+    display: none !important;
+  }
+}

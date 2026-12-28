@@ -1,0 +1,175 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: "Deploy to Vercel Production after CI passes"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: CI — Lint, Typecheck, DB Schema, Tests & Build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ticketscenter_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d ticketscenter_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ticketscenter_test
+      BETTER_AUTH_SECRET: ci-build-placeholder-secret-32-chars-minimum
+      BETTER_AUTH_URL: http://localhost:3000
+      TICKET_QR_SECRET: ci-build-qr-placeholder-secret-32-chars-min
+      CRON_SECRET: ci-cron-secret
+      PAYMENT_PROVIDER: mock
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Push Drizzle schema & apply PostgreSQL triggers
+        run: |
+          pnpm db:push --force
+          PGPASSWORD=postgres psql -h localhost -U postgres -d ticketscenter_test -v ON_ERROR_STOP=1 -f src/db/triggers.sql
+          pnpm db:seed
+
+      - name: Run Vitest unit & integration tests
+        run: pnpm test
+
+      - name: Production build check
+        run: pnpm build
+
+  deploy-preview:
+    name: CD — Vercel Preview Deploy
+    needs: [verify]
+    if: github.event_name == 'pull_request' && secrets.VERCEL_TOKEN != ''
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Vercel CLI
+        run: pnpm add -g vercel@latest
+      - name: Pull Vercel Preview Environment
+        run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Build Preview Artifact
+        run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Deploy Preview
+        id: deploy
+        run: |
+          URL=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Preview URL: $URL"
+
+  deploy-production:
+    name: CD — Migrate DB & Deploy Production (Vercel)
+    needs: [verify]
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_dispatch' && inputs.deploy_production == true)
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Check deployment secrets
+        id: check_secrets
+        run: |
+          if [ -z "${{ secrets.VERCEL_TOKEN }}" ] || [ -z "${{ secrets.VERCEL_ORG_ID }}" ] || [ -z "${{ secrets.VERCEL_PROJECT_ID }}" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID chưa được cấu hình — bỏ qua bước deploy."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check_secrets.outputs.ready == 'true'
+      - uses: pnpm/action-setup@v4
+        if: steps.check_secrets.outputs.ready == 'true'
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        if: steps.check_secrets.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.check_secrets.outputs.ready == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Drizzle migrations & triggers on Supabase PostgreSQL
+        if: steps.check_secrets.outputs.ready == 'true' && secrets.DATABASE_URL != ''
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          pnpm db:push --force
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f src/db/triggers.sql
+
+      - name: Install Vercel CLI
+        if: steps.check_secrets.outputs.ready == 'true'
+        run: pnpm add -g vercel@latest
+
+      - name: Pull Vercel Production Environment
+        if: steps.check_secrets.outputs.ready == 'true'
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build Production Artifact
+        if: steps.check_secrets.outputs.ready == 'true'
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy to Vercel Production
+        if: steps.check_secrets.outputs.ready == 'true'
+        id: deploy
+        run: |
+          URL=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Production URL: $URL"
+
+      - name: Post-deploy Health Check
+        if: steps.check_secrets.outputs.ready == 'true'
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 "${{ steps.deploy.outputs.url }}/api/health"
+          echo ""

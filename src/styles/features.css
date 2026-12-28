@@ -1,0 +1,122 @@
+/* TicketsCenter — Feature Panels, Cards, Seat Grid & Hold Timer */
+
+.tc-panel {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  padding: 24px;
+}
+
+.tc-panel-accent {
+  border-top: 3px solid var(--primary);
+}
+
+.tc-callout {
+  background: #fff5f5;
+  border-left: 3px solid var(--primary);
+  color: #74222a;
+  padding: 12px 16px;
+  font-size: 0.875rem;
+}
+
+.tc-event-card {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: border-color 0.15s ease;
+}
+
+.tc-event-card:hover {
+  border-color: var(--black);
+}
+
+.tc-event-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--dark);
+  overflow: hidden;
+}
+
+.tc-event-category-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: var(--black);
+  color: var(--white);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+}
+
+.tc-price {
+  color: var(--primary);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hold Countdown Bar */
+.tc-hold-timer {
+  background: var(--black);
+  color: var(--white);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tc-hold-timer-clock {
+  color: #ff4a53;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Seat Map States */
+.tc-seat {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gray-border);
+  background: var(--white);
+  color: var(--black);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tc-seat-vip {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.tc-seat-selected {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.tc-seat-vip.tc-seat-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.tc-seat-held {
+  background: #fff4d6;
+  border-color: #dfca8b;
+  color: #856717;
+  cursor: not-allowed;
+}
+
+.tc-seat-sold {
+  background: var(--gray-subtle);
+  border-color: var(--gray-border);
+  color: var(--gray-light);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
