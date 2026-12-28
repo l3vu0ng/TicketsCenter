@@ -68,6 +68,7 @@ export function CatalogFilters({
         {category && <input type="hidden" name="category" value={category} />}
         {sort !== "soonest" && <input type="hidden" name="sort" value={sort} />}
         <input
+          key={keyword}
           type="search"
           name="keyword"
           defaultValue={keyword}

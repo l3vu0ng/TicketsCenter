@@ -157,7 +157,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
             <i className="fa-solid fa-chevron-left" aria-hidden="true" />
           </button>
 
-          <div className="tc-hero-dots" role="tablist" aria-label="Chọn sự kiện nổi bật">
+          <div className="tc-hero-dots" role="group" aria-label="Chọn sự kiện nổi bật">
             {items.map((slide, idx) => (
               <button
                 key={slide.id}
