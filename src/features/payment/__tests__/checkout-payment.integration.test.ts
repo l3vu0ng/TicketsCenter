@@ -19,8 +19,10 @@ import {
   organizations,
   payments,
   refunds,
+  refundTickets,
   refundTransfers,
   seats,
+  ticketHoldItems,
   ticketHolds,
   tickets,
   users,
@@ -276,6 +278,7 @@ describe.skipIf(!dbReady)("checkout, coupon & payment lifecycle integration", ()
 
           if (refundIds.length > 0) {
             await tx.delete(refundTransfers).where(inArray(refundTransfers.refundId, refundIds));
+            await tx.delete(refundTickets).where(inArray(refundTickets.refundId, refundIds));
             await tx.delete(refunds).where(inArray(refunds.id, refundIds));
           }
 
@@ -288,12 +291,14 @@ describe.skipIf(!dbReady)("checkout, coupon & payment lifecycle integration", ()
             if (itemIds.length > 0) {
               await tx.delete(tickets).where(inArray(tickets.orderItemId, itemIds));
             }
+            await tx.delete(orderItems).where(inArray(orderItems.orderId, orderIds));
             await tx.delete(couponRedemptions).where(inArray(couponRedemptions.orderId, orderIds));
             await tx.delete(payments).where(inArray(payments.orderId, orderIds));
             await tx.delete(orders).where(inArray(orders.id, orderIds));
           }
 
           if (holdIds.length > 0) {
+            await tx.delete(ticketHoldItems).where(inArray(ticketHoldItems.holdId, holdIds));
             await tx.delete(ticketHolds).where(inArray(ticketHolds.id, holdIds));
           }
 
@@ -307,6 +312,16 @@ describe.skipIf(!dbReady)("checkout, coupon & payment lifecycle integration", ()
           }
           if (auditConds.length > 0) {
             await tx.delete(auditLogs).where(or(...auditConds));
+          }
+
+          const eventZones = await tx
+            .select({ id: zones.id })
+            .from(zones)
+            .where(inArray(zones.eventId, createdEventIds));
+          const zoneIds = eventZones.map((z) => z.id);
+          if (zoneIds.length > 0) {
+            await tx.delete(seats).where(inArray(seats.zoneId, zoneIds));
+            await tx.delete(zones).where(inArray(zones.id, zoneIds));
           }
 
           await tx.delete(events).where(inArray(events.id, createdEventIds));

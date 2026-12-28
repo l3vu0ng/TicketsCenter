@@ -5,6 +5,7 @@ import {
 } from "@/features/purchase/order-service";
 import {
   generatePayosOrderCode,
+  isNotFoundGatewayError,
   PaymentServiceError,
   verifyPayosWebhookPayload,
 } from "../service";
@@ -116,5 +117,15 @@ describe("payment & order code helpers", () => {
 
     expect(caught).toBeInstanceOf(PaymentServiceError);
     expect((caught as PaymentServiceError).code).toBe("INVALID_WEBHOOK_SIGNATURE");
+  });
+
+  it("recognizes payOS LINK_NOT_FOUND code 101 and rejects ORDER_CODE_EXISTS code 231", () => {
+    expect(isNotFoundGatewayError({ code: "101" })).toBe(true);
+    expect(isNotFoundGatewayError({ code: "231" })).toBe(false);
+    expect(isNotFoundGatewayError({ status: 404 })).toBe(true);
+    expect(isNotFoundGatewayError({ name: "NotFoundError" })).toBe(true);
+    expect(isNotFoundGatewayError({ message: "Payment link not found" })).toBe(true);
+    expect(isNotFoundGatewayError({ message: "Đơn hàng không tồn tại" })).toBe(true);
+    expect(isNotFoundGatewayError(null)).toBe(false);
   });
 });

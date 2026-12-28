@@ -218,13 +218,13 @@ export default async function PaymentResultPage({ searchParams }: PaymentResultP
               </>
             ) : isPending ? (
               <>
-                <Link
+                <a
                   href={`/payments/result?orderId=${encodeURIComponent(result.orderId)}`}
                   className="btn btn-tc-dark px-4 d-inline-flex align-items-center"
                 >
                   <i className="fa-solid fa-rotate me-2" aria-hidden="true" />
                   Kiểm tra lại trạng thái
-                </Link>
+                </a>
                 {result.holdActive ? (
                   <Link
                     href="/checkout"

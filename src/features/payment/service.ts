@@ -144,18 +144,13 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function isPgUniqueViolation(err: unknown): boolean {
-  if (!err || typeof err !== "object") return false;
-  const e = err as { code?: string; cause?: { code?: string } };
-  return e.code === "23505" || e.cause?.code === "23505";
-}
-
-function isNotFoundGatewayError(err: unknown): boolean {
+// payOS code "101" = LINK_NOT_FOUND ("231" = ORDER_CODE_EXISTS)
+export function isNotFoundGatewayError(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
   const e = err as { status?: number; name?: string; code?: string; message?: string };
   if (e.status === 404 || e.name === "NotFoundError") return true;
   const msg = (e.message ?? "").toLowerCase();
-  return msg.includes("not found") || msg.includes("không tồn tại") || e.code === "231";
+  return msg.includes("not found") || msg.includes("không tồn tại") || e.code === "101";
 }
 
 /**
@@ -594,7 +589,11 @@ export async function initiatePayment(
 
       const existing = existingPayments[0];
       if (existing) {
-        if (existing.checkoutUrl && existing.amount === order.totalAmount) {
+        if (
+          existing.provider === gateway.provider &&
+          existing.checkoutUrl &&
+          existing.amount === order.totalAmount
+        ) {
           return {
             kind: "REUSE" as const,
             checkoutUrl: existing.checkoutUrl,
@@ -602,11 +601,19 @@ export async function initiatePayment(
             provider: existing.provider as "PAYOS" | "MOCK",
           };
         }
-        if (!existing.checkoutUrl && now.getTime() - existing.createdAt.getTime() < 15_000) {
-          throw new PaymentServiceError(
-            "PAYMENT_IN_PROGRESS",
-            "Giao dịch đang được khởi tạo, vui lòng đợi giây lát rồi thử lại.",
-          );
+        if (!existing.checkoutUrl) {
+          if (now.getTime() - existing.createdAt.getTime() < 15_000) {
+            throw new PaymentServiceError(
+              "PAYMENT_IN_PROGRESS",
+              "Giao dịch đang được khởi tạo, vui lòng đợi giây lát rồi thử lại.",
+            );
+          }
+          if (existing.status === "PENDING") {
+            await tx
+              .update(payments)
+              .set({ status: "UNKNOWN", updatedAt: now })
+              .where(and(eq(payments.id, existing.id), eq(payments.status, "PENDING")));
+          }
         }
       }
 
@@ -671,8 +678,9 @@ export async function initiatePayment(
     const returnUrl = `${appUrl}/api/payments/payos/return`;
     const cancelUrl = `${appUrl}/api/payments/payos/cancel`;
 
+    let link: Awaited<ReturnType<typeof gateway.createLink>>;
     try {
-      const link = await gateway.createLink({
+      link = await gateway.createLink({
         orderCode: txResult.payosOrderCode,
         txnRef: txResult.txnRef,
         amount: txResult.amount,
@@ -681,7 +689,22 @@ export async function initiatePayment(
         cancelUrl,
         expiredAtEpochSeconds: Math.floor(txResult.holdExpiresAt.getTime() / 1000),
       });
+    } catch (err) {
+      // Mark the payment FAILED only when gateway.createLink itself threw
+      await db
+        .update(payments)
+        .set({ status: "FAILED", updatedAt: new Date() })
+        .where(and(eq(payments.id, txResult.paymentId), eq(payments.status, "PENDING")))
+        .catch(() => undefined);
 
+      console.error("[payment/service] gateway.createLink failed:", err);
+      throw new PaymentServiceError(
+        "GATEWAY_ERROR",
+        "Không thể kết nối cổng thanh toán. Vui lòng thử lại sau giây lát.",
+      );
+    }
+
+    try {
       const savedAt = new Date();
       await db.transaction(async (tx) => {
         await tx
@@ -714,17 +737,14 @@ export async function initiatePayment(
         provider: gateway.provider,
       };
     } catch (err) {
-      // Mark the broken PENDING payment as FAILED so the user is not stuck locked
-      await db
-        .update(payments)
-        .set({ status: "FAILED", updatedAt: new Date() })
-        .where(and(eq(payments.id, txResult.paymentId), eq(payments.status, "PENDING")))
-        .catch(() => undefined);
-
-      console.error("[payment/service] gateway.createLink failed:", err);
+      // gateway.createLink already succeeded: never mark a live payment link FAILED
+      console.error(
+        `[payment/service] Post-createLink DB save failed for paymentId=${txResult.paymentId} txnRef=${txResult.txnRef}:`,
+        err,
+      );
       throw new PaymentServiceError(
         "GATEWAY_ERROR",
-        "Không thể kết nối cổng thanh toán. Vui lòng thử lại sau giây lát.",
+        "Liên kết thanh toán đã được khởi tạo nhưng chưa thể lưu trạng thái. Vui lòng kiểm tra lại đơn hàng sau giây lát.",
       );
     }
   }
@@ -959,62 +979,46 @@ export async function applyCapturedPayment(
         .where(eq(payments.id, payment.id));
     }
 
-    const [existingComp] = await tx
-      .select({ id: refunds.id })
-      .from(refunds)
-      .where(
-        and(
-          eq(refunds.paymentId, payment.id),
-          eq(refunds.purpose, "PAYMENT_COMPENSATION"),
-          inArray(refunds.status, ["PROCESSING", "NEEDS_RECONCILIATION", "COMPLETED"]),
-        ),
-      )
-      .limit(1);
+    const [createdRefund] = await tx
+      .insert(refunds)
+      .values({
+        orderId: order.id,
+        paymentId: payment.id,
+        purpose: "PAYMENT_COMPENSATION",
+        reason: "Thanh toán đến sau khi đơn hàng hết hạn hoặc đã được xử lý.",
+        amount: payment.amount,
+        status: "PROCESSING",
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing({
+        target: refunds.paymentId,
+        where: sql`${refunds.purpose} = 'PAYMENT_COMPENSATION' AND ${refunds.status} IN ('PROCESSING', 'NEEDS_RECONCILIATION', 'COMPLETED')`,
+      })
+      .returning({ id: refunds.id });
 
-    if (!existingComp) {
-      try {
-        const [createdRefund] = await tx
-          .insert(refunds)
-          .values({
-            orderId: order.id,
-            paymentId: payment.id,
-            purpose: "PAYMENT_COMPENSATION",
-            reason: "Thanh toán đến sau khi đơn hàng hết hạn hoặc đã được xử lý.",
-            amount: payment.amount,
-            status: "PROCESSING",
-            createdAt: now,
-            updatedAt: now,
-          })
-          .returning({ id: refunds.id });
+    if (createdRefund) {
+      await tx.insert(refundTransfers).values({
+        refundId: createdRefund.id,
+        attemptNo: 1,
+        status: "PENDING",
+        createdAt: now,
+      });
 
-        if (createdRefund) {
-          await tx.insert(refundTransfers).values({
-            refundId: createdRefund.id,
-            attemptNo: 1,
-            status: "PENDING",
-            createdAt: now,
-          });
-
-          await appendAuditLog(tx, {
-            actorId: null,
-            action: "PAYMENT_COMPENSATION_CREATED",
-            entityType: "REFUND",
-            entityId: createdRefund.id,
-            metadata: {
-              orderId: order.id,
-              paymentId: payment.id,
-              amount: payment.amount,
-              orderStatus: order.status,
-              holdStatus: hold?.status ?? null,
-              eventStatus: ev?.status ?? null,
-            },
-          });
-        }
-      } catch (err) {
-        if (!isPgUniqueViolation(err)) {
-          throw err;
-        }
-      }
+      await appendAuditLog(tx, {
+        actorId: null,
+        action: "PAYMENT_COMPENSATION_CREATED",
+        entityType: "REFUND",
+        entityId: createdRefund.id,
+        metadata: {
+          orderId: order.id,
+          paymentId: payment.id,
+          amount: payment.amount,
+          orderStatus: order.status,
+          holdStatus: hold?.status ?? null,
+          eventStatus: ev?.status ?? null,
+        },
+      });
     }
 
     return {
