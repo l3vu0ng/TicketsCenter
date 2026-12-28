@@ -251,10 +251,8 @@ export async function requestResetOtpAction(
   const email = parsed.data.email;
   const remaining = await getRemainingCooldownSeconds([`forget-password-otp-${email}`]);
   if (remaining > 0) {
-    return fail(
-      `Vui lòng đợi ${remaining} giây trước khi gửi lại mã OTP.`,
-      "COOLDOWN",
-    );
+    // Suppress resend during 60s cooldown without revealing account existence
+    return ok({ message: NEUTRAL_RESET_MESSAGE, cooldownSeconds: 60 });
   }
 
   const [existing] = await db
