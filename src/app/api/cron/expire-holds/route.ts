@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { releaseExpiredHoldsBatch } from "@/features/purchase/hold-service";
 import { getEnv } from "@/lib/env";
 
 /**
@@ -18,5 +19,11 @@ async function handleExpireHolds(req: NextRequest) {
   if (authHeader !== `Bearer ${getEnv().CRON_SECRET}`) {
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   }
-  return NextResponse.json({ ok: true, released: 0 });
+  try {
+    const released = await releaseExpiredHoldsBatch(50);
+    return NextResponse.json({ ok: true, released });
+  } catch (err) {
+    console.error("[cron/expire-holds]", err);
+    return NextResponse.json({ ok: false, error: "INTERNAL_ERROR" }, { status: 500 });
+  }
 }

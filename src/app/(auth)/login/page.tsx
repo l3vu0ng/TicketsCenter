@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 };
 
 interface LoginPageProps {
-  searchParams: Promise<{ redirect?: string; reset?: string; registered?: string }>;
+  searchParams: Promise<{ redirect?: string; next?: string; reset?: string; registered?: string }>;
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -18,5 +18,5 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         ? "Đăng ký và xác minh tài khoản thành công. Vui lòng đăng nhập."
         : undefined;
 
-  return <LoginForm redirectTo={params.redirect} notice={notice} />;
+  return <LoginForm redirectTo={params.redirect ?? params.next} notice={notice} />;
 }

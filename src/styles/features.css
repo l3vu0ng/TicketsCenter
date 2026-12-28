@@ -321,3 +321,112 @@
   text-decoration: line-through;
   cursor: not-allowed;
 }
+
+.tc-seat:disabled {
+  opacity: 1;
+}
+
+.tc-seat-readonly {
+  cursor: default;
+}
+
+/* Sticky Hold Bar & Event Detail (UI-02) */
+.tc-hold-bar-sticky {
+  position: sticky;
+  top: 68px;
+  z-index: 1020;
+  border-bottom: 2px solid var(--primary);
+}
+
+.tc-zone-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.tc-zone-tab {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--gray-border);
+  background: var(--white);
+  color: var(--black);
+  text-align: left;
+  cursor: pointer;
+  flex: 0 0 auto;
+  min-width: 170px;
+}
+
+.tc-zone-tab:hover {
+  border-color: var(--black);
+}
+
+.tc-zone-tab.is-active {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.tc-zone-tab.is-active .text-secondary {
+  color: #cccccc !important;
+}
+
+.tc-seat-stage {
+  background: var(--black);
+  color: var(--white);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+}
+
+.tc-seat-map-scroll {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.tc-seat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.tc-seat-row-label {
+  min-width: 36px;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gray-text);
+  text-align: center;
+}
+
+.tc-seat-legend-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--gray-border);
+  vertical-align: middle;
+}
+
+.tc-stepper-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 992px) {
+  .tc-booking-sidebar-sticky {
+    position: sticky;
+    top: 140px;
+  }
+}
