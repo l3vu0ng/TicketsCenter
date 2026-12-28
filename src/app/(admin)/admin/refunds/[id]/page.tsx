@@ -45,6 +45,7 @@ export default async function AdminRefundDetailPage({ params }: AdminRefundDetai
       ...detail.event,
       startTime: detail.event.startTime.toISOString(),
       endTime: detail.event.endTime.toISOString(),
+      archivedAt: detail.event.archivedAt ? detail.event.archivedAt.toISOString() : null,
     },
     transfers: detail.transfers.map((tr) => ({
       ...tr,

@@ -27,6 +27,8 @@ export interface SerializedBuyerRefundItem {
   orderCode: string;
   eventId: string;
   eventTitle: string;
+  eventStatus: string;
+  eventArchivedAt: string | null;
   venueName: string;
   eventStartTime: string;
   purpose: RefundPurpose;
@@ -83,12 +85,16 @@ export function BuyerRefundsList({ items }: BuyerRefundsListProps) {
             <div className="row g-3 align-items-center">
               <div className="col-md-7">
                 <h2 className="h5 fw-bold mb-1">
-                  <Link
-                    href={`/events/${item.eventId}`}
-                    className="text-dark text-decoration-none"
-                  >
-                    {item.eventTitle}
-                  </Link>
+                  {item.eventStatus === "PUBLISHED" && !item.eventArchivedAt ? (
+                    <Link
+                      href={`/events/${item.eventId}`}
+                      className="text-dark text-decoration-none"
+                    >
+                      {item.eventTitle}
+                    </Link>
+                  ) : (
+                    <span className="text-dark">{item.eventTitle}</span>
+                  )}
                 </h2>
                 <p className="small text-secondary mb-1">
                   <i className="fa-solid fa-location-dot me-2" aria-hidden="true" />

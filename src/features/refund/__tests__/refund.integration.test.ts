@@ -881,4 +881,148 @@ describe.skipIf(!dbReady)("refund workflow integration", () => {
 
     expect(await getAdminRefundDetail("not-a-uuid")).toBeNull();
   });
+
+  it("rejects approval exceeding payment amount with OVER_REFUND_CAP and leaves DB statuses unchanged", async () => {
+    const seat1 = await seedSeat(seatedZoneId, "G", 1, "SOLD");
+    const seat2 = await seedSeat(seatedZoneId, "G", 2, "SOLD");
+    const seeded = await seedPaidOrderWithTickets({
+      eventId: futureEventId,
+      seatedItems: [
+        { zoneId: seatedZoneId, seatId: seat1, unitPrice: 250_000 },
+        { zoneId: seatedZoneId, seatId: seat2, unitPrice: 250_000 },
+      ],
+    });
+
+    // Refund 1 fails transfer -> stays RETRYABLE (still reserves 250_000 against the 500_000 payment)
+    const req1 = await createCustomerRefundRequest(buyerId, {
+      orderId: seeded.orderId,
+      ticketIds: [seeded.ticketIds[0]!],
+      reason: "Hoàn vé G1 mô phỏng thất bại để kiểm tra trần hoàn tiền",
+    });
+    createdRefundIds.push(req1.id);
+    const failedFirst = await approveRefund(adminId, req1.id, { simulateFailure: true });
+    expect(failedFirst.status).toBe("RETRYABLE");
+
+    // Corrupt/over-sized REQUESTED refund 2 on the same CAPTURED payment: 250_000 + 300_000 > 500_000
+    const [overRefund] = await db
+      .insert(refunds)
+      .values({
+        orderId: seeded.orderId,
+        paymentId: seeded.paymentId,
+        requesterId: buyerId,
+        purpose: "CUSTOMER_REFUND",
+        reasonType: "CUSTOMER_REQUEST",
+        reason: "Yêu cầu vượt quá hạn mức thanh toán gốc",
+        amount: 300_000,
+        status: "REQUESTED",
+      })
+      .returning({ id: refunds.id });
+    createdRefundIds.push(overRefund!.id);
+
+    await db.insert(refundTickets).values({
+      refundId: overRefund!.id,
+      ticketId: seeded.ticketIds[1]!,
+      isOpen: true,
+    });
+    await db
+      .update(tickets)
+      .set({ status: "REFUND_PENDING" })
+      .where(eq(tickets.id, seeded.ticketIds[1]!));
+
+    await expect(approveRefund(adminId, overRefund!.id)).rejects.toMatchObject({
+      name: "RefundServiceError",
+      code: "OVER_REFUND_CAP",
+    });
+
+    const [r1After] = await db
+      .select({ status: refunds.status })
+      .from(refunds)
+      .where(eq(refunds.id, req1.id));
+    const [r2After] = await db
+      .select({ status: refunds.status })
+      .from(refunds)
+      .where(eq(refunds.id, overRefund!.id));
+    const [t2After] = await db
+      .select({ status: tickets.status })
+      .from(tickets)
+      .where(eq(tickets.id, seeded.ticketIds[1]!));
+    const [rt2After] = await db
+      .select({ isOpen: refundTickets.isOpen })
+      .from(refundTickets)
+      .where(eq(refundTickets.refundId, overRefund!.id));
+    const r2Transfers = await db
+      .select({ id: refundTransfers.id })
+      .from(refundTransfers)
+      .where(eq(refundTransfers.refundId, overRefund!.id));
+
+    expect(r1After?.status).toBe("RETRYABLE");
+    expect(r2After?.status).toBe("REQUESTED");
+    expect(t2After?.status).toBe("REFUND_PENDING");
+    expect(rt2After?.isOpen).toBe(true);
+    expect(r2Transfers).toHaveLength(0);
+  });
+
+  it("blocks paid refund on non-CAPTURED payment and blocks drifted non-REFUND_PENDING ticket state", async () => {
+    const seat1 = await seedSeat(seatedZoneId, "H", 1, "SOLD");
+    const seeded1 = await seedPaidOrderWithTickets({
+      eventId: futureEventId,
+      seatedItems: [{ zoneId: seatedZoneId, seatId: seat1, unitPrice: 300_000 }],
+    });
+    const req1 = await createCustomerRefundRequest(buyerId, {
+      orderId: seeded1.orderId,
+      ticketIds: [seeded1.ticketIds[0]!],
+      reason: "Kiểm thử chặn hoàn tiền khi thanh toán chưa CAPTURED",
+    });
+    createdRefundIds.push(req1.id);
+
+    await db
+      .update(payments)
+      .set({ status: "PENDING" })
+      .where(eq(payments.id, seeded1.paymentId!));
+
+    await expect(approveRefund(adminId, req1.id)).rejects.toMatchObject({
+      name: "RefundServiceError",
+      code: "INVALID_STATE",
+    });
+
+    const [r1After] = await db
+      .select({ status: refunds.status })
+      .from(refunds)
+      .where(eq(refunds.id, req1.id));
+    expect(r1After?.status).toBe("REQUESTED");
+
+    // Drifted ticket state: ticket reverted to ACTIVE while refund_tickets remains open
+    const seat2 = await seedSeat(seatedZoneId, "H", 2, "SOLD");
+    const seeded2 = await seedPaidOrderWithTickets({
+      eventId: futureEventId,
+      seatedItems: [{ zoneId: seatedZoneId, seatId: seat2, unitPrice: 300_000 }],
+    });
+    const req2 = await createCustomerRefundRequest(buyerId, {
+      orderId: seeded2.orderId,
+      ticketIds: [seeded2.ticketIds[0]!],
+      reason: "Kiểm thử chặn hoàn tất khi trạng thái vé bị lệch",
+    });
+    createdRefundIds.push(req2.id);
+
+    await db
+      .update(tickets)
+      .set({ status: "ACTIVE" })
+      .where(eq(tickets.id, seeded2.ticketIds[0]!));
+
+    await expect(approveRefund(adminId, req2.id)).rejects.toMatchObject({
+      name: "RefundServiceError",
+      code: "INVALID_STATE",
+    });
+
+    const [r2After] = await db
+      .select({ status: refunds.status })
+      .from(refunds)
+      .where(eq(refunds.id, req2.id));
+    const [rt2After] = await db
+      .select({ isOpen: refundTickets.isOpen })
+      .from(refundTickets)
+      .where(eq(refundTickets.refundId, req2.id));
+    expect(r2After?.status).toBe("REQUESTED");
+    expect(rt2After?.isOpen).toBe(true);
+  });
 });

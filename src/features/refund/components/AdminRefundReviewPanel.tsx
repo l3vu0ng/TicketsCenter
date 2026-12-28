@@ -61,6 +61,7 @@ export interface SerializedAdminRefundDetail {
     startTime: string;
     endTime: string;
     status: string;
+    archivedAt: string | null;
     organizationName: string;
   };
   buyer: {
@@ -406,12 +407,21 @@ export function AdminRefundReviewPanel({ detail }: Props) {
             <h2 className="h6 fw-bold text-uppercase mb-3">Sự kiện &amp; Lý do</h2>
             <div className="mb-3 pb-3 border-bottom small">
               <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
-                <Link
-                  href={`/events/${detail.event.id}`}
-                  className="fw-bold text-dark text-decoration-none fs-6"
-                >
-                  {detail.event.title}
-                </Link>
+                {detail.event.status === "PUBLISHED" && !detail.event.archivedAt ? (
+                  <Link
+                    href={`/events/${detail.event.id}`}
+                    className="fw-bold text-dark text-decoration-none fs-6"
+                  >
+                    {detail.event.title}
+                  </Link>
+                ) : (
+                  <Link
+                    href="/admin/events"
+                    className="fw-bold text-dark text-decoration-none fs-6"
+                  >
+                    {detail.event.title}
+                  </Link>
+                )}
                 <StatusPill status={detail.event.status} />
               </div>
               <p className="text-secondary mb-1">

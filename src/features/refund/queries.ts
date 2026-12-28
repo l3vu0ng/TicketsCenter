@@ -43,6 +43,8 @@ export interface BuyerRefundListItem {
   orderCode: string;
   eventId: string;
   eventTitle: string;
+  eventStatus: string;
+  eventArchivedAt: Date | null;
   venueName: string;
   eventStartTime: Date;
   purpose: RefundPurpose;
@@ -123,6 +125,8 @@ export async function listBuyerRefunds(
       orderCode: orders.orderCode,
       eventId: events.id,
       eventTitle: events.title,
+      eventStatus: events.status,
+      eventArchivedAt: events.archivedAt,
       venueName: events.venueName,
       eventStartTime: events.startTime,
       purpose: refunds.purpose,
@@ -187,6 +191,8 @@ export async function listBuyerRefunds(
         orderCode: r.orderCode,
         eventId: r.eventId,
         eventTitle: r.eventTitle,
+        eventStatus: r.eventStatus,
+        eventArchivedAt: r.eventArchivedAt,
         venueName: r.venueName,
         eventStartTime: r.eventStartTime,
         purpose: r.purpose as RefundPurpose,
@@ -517,6 +523,7 @@ export interface AdminRefundDetail {
     startTime: Date;
     endTime: Date;
     status: string;
+    archivedAt: Date | null;
     organizationName: string;
   };
   buyer: {
@@ -596,6 +603,7 @@ export async function getAdminRefundDetail(
       startTime: events.startTime,
       endTime: events.endTime,
       eventStatus: events.status,
+      eventArchivedAt: events.archivedAt,
       organizationName: organizations.name,
       buyerId: buyers.id,
       buyerName: buyers.name,
@@ -733,6 +741,7 @@ export async function getAdminRefundDetail(
       startTime: row.startTime,
       endTime: row.endTime,
       status: row.eventStatus,
+      archivedAt: row.eventArchivedAt,
       organizationName: row.organizationName,
     },
     buyer: {

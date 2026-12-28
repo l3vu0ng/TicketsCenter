@@ -301,15 +301,30 @@ async function finalizeCustomerRefundTicketsAndInventory(
   lockedTickets: LockedTicketRow[],
   now: Date,
 ): Promise<void> {
-  const pendingTickets = lockedTickets.filter((t) => t.status === "REFUND_PENDING");
-  const pendingIds = pendingTickets.map((t) => t.id);
+  const openRefundTickets = await tx
+    .select({ ticketId: refundTickets.ticketId })
+    .from(refundTickets)
+    .where(and(eq(refundTickets.refundId, refundId), eq(refundTickets.isOpen, true)));
 
-  if (pendingIds.length > 0) {
-    await tx
-      .update(tickets)
-      .set({ status: "REFUNDED" })
-      .where(and(inArray(tickets.id, pendingIds), eq(tickets.status, "REFUND_PENDING")));
+  const openTicketIdSet = new Set(openRefundTickets.map((row) => row.ticketId));
+  const allLinkedMatchOpen =
+    openRefundTickets.length > 0 &&
+    lockedTickets.length === openRefundTickets.length &&
+    lockedTickets.every((t) => openTicketIdSet.has(t.id) && t.status === "REFUND_PENDING");
+
+  if (!allLinkedMatchOpen) {
+    throw new RefundServiceError(
+      "INVALID_STATE",
+      "Trạng thái vé liên quan không còn hợp lệ để hoàn tất hoàn tiền.",
+    );
   }
+
+  const pendingIds = lockedTickets.map((t) => t.id);
+
+  await tx
+    .update(tickets)
+    .set({ status: "REFUNDED" })
+    .where(and(inArray(tickets.id, pendingIds), eq(tickets.status, "REFUND_PENDING")));
 
   await tx
     .update(refundTickets)
@@ -317,7 +332,7 @@ async function finalizeCustomerRefundTicketsAndInventory(
     .where(and(eq(refundTickets.refundId, refundId), eq(refundTickets.isOpen, true)));
 
   const seatIds = [
-    ...new Set(pendingTickets.filter((t) => t.seatId !== null).map((t) => t.seatId!)),
+    ...new Set(lockedTickets.filter((t) => t.seatId !== null).map((t) => t.seatId!)),
   ].sort((a, b) => a.localeCompare(b));
 
   if (seatIds.length > 0) {
@@ -328,7 +343,7 @@ async function finalizeCustomerRefundTicketsAndInventory(
   }
 
   const standingCountByZone = new Map<string, number>();
-  for (const t of pendingTickets) {
+  for (const t of lockedTickets) {
     if (t.seatId === null) {
       standingCountByZone.set(t.zoneId, (standingCountByZone.get(t.zoneId) ?? 0) + 1);
     }
@@ -413,6 +428,12 @@ export async function executeRefundTransferForApprovedRefund(
     throw new RefundServiceError(
       "OVER_REFUND_CAP",
       "Không tìm thấy giao dịch thanh toán gốc để đối chiếu hạn mức hoàn tiền.",
+    );
+  }
+  if (payment.status !== "CAPTURED") {
+    throw new RefundServiceError(
+      "INVALID_STATE",
+      "Giao dịch thanh toán gốc chưa ở trạng thái đã thu tiền.",
     );
   }
 

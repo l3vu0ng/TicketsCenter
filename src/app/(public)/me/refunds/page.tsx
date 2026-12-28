@@ -55,6 +55,7 @@ export default async function BuyerRefundsPage({ searchParams }: BuyerRefundsPag
 
   const serializedItems = result.items.map((item) => ({
     ...item,
+    eventArchivedAt: item.eventArchivedAt ? item.eventArchivedAt.toISOString() : null,
     eventStartTime: item.eventStartTime.toISOString(),
     createdAt: item.createdAt.toISOString(),
     decidedAt: item.decidedAt ? item.decidedAt.toISOString() : null,
