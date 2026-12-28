@@ -395,7 +395,7 @@ async function runEventSalesReport(filter: ValidatedReportFilter): Promise<Event
   >();
 
   if (eventIds.length > 0) {
-    const [paidOrderRows, ticketAggRows] = await Promise.all([
+    const [paidOrderRows, ticketAggRows, orderRefundRows] = await Promise.all([
       db
         .select({
           id: orders.id,
@@ -416,11 +416,25 @@ async function runEventSalesReport(filter: ValidatedReportFilter): Promise<Event
         .innerJoin(orders, eq(orderItems.orderId, orders.id))
         .where(and(inArray(orders.eventId, eventIds), eq(orders.status, "PAID")))
         .groupBy(orders.eventId),
+      db
+        .select({
+          orderId: refunds.orderId,
+          completedRefund: sql<string>`coalesce(sum(${refunds.amount}), 0)::text`,
+        })
+        .from(refunds)
+        .innerJoin(orders, eq(refunds.orderId, orders.id))
+        .where(
+          and(
+            inArray(orders.eventId, eventIds),
+            eq(orders.status, "PAID"),
+            eq(refunds.purpose, "CUSTOMER_REFUND"),
+            eq(refunds.status, "COMPLETED"),
+          ),
+        )
+        .groupBy(refunds.orderId),
     ]);
 
-    const paidOrderIds: string[] = [];
     for (const o of paidOrderRows) {
-      paidOrderIds.push(o.id);
       const list = ordersByEvent.get(o.eventId) ?? [];
       list.push({ id: o.id, totalAmount: Number(o.totalAmount) });
       ordersByEvent.set(o.eventId, list);
@@ -434,25 +448,8 @@ async function runEventSalesReport(filter: ValidatedReportFilter): Promise<Event
       });
     }
 
-    if (paidOrderIds.length > 0) {
-      const orderRefundRows = await db
-        .select({
-          orderId: refunds.orderId,
-          completedRefund: sql<string>`coalesce(sum(${refunds.amount}), 0)::text`,
-        })
-        .from(refunds)
-        .where(
-          and(
-            inArray(refunds.orderId, paidOrderIds),
-            eq(refunds.purpose, "CUSTOMER_REFUND"),
-            eq(refunds.status, "COMPLETED"),
-          ),
-        )
-        .groupBy(refunds.orderId);
-
-      for (const r of orderRefundRows) {
-        refundByOrder.set(r.orderId, Number(r.completedRefund));
-      }
+    for (const r of orderRefundRows) {
+      refundByOrder.set(r.orderId, Number(r.completedRefund));
     }
   }
 
