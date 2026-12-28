@@ -195,6 +195,8 @@ export const eventArchiveSchema = z.object({
   reason: z.string().trim().max(500, "Lý do lưu trữ tối đa 500 ký tự.").optional(),
 });
 
+export const uuidSchema = z.string().uuid("Định dạng mã định danh (UUID) không hợp lệ.");
+
 export const publishEventSchema = z.object({
   eventId: z.string().uuid("Mã sự kiện không hợp lệ."),
   commissionRuleId: z.string().uuid("Vui lòng chọn chính sách hoa hồng hợp lệ."),

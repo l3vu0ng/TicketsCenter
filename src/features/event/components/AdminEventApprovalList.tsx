@@ -89,6 +89,7 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
   const [page, setPage] = useState(1);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [modal, setModal] = useState<AdminModal>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
   const [selectedRuleId, setSelectedRuleId] = useState("");
   const [rejectReason, setRejectReason] = useState("");
   const [archiveReason, setArchiveReason] = useState("");
@@ -120,18 +121,20 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
       item.commissionRules.find((r) => isRuleValidForEvent(r, item.startTime)) ??
       item.commissionRules[0];
     setSelectedRuleId(firstValid?.id ?? "");
+    setModalError(null);
     setModal({ type: "approve", item });
   }
 
   async function handleConfirm() {
     if (!modal) return;
     setBusy(true);
+    setModalError(null);
     setFeedback(null);
 
     try {
       if (modal.type === "approve") {
         if (!selectedRuleId) {
-          setFeedback({ type: "error", text: "Vui lòng chọn chính sách hoa hồng." });
+          setModalError("Vui lòng chọn chính sách hoa hồng.");
           return;
         }
         const res = await publishEventAction({
@@ -139,7 +142,7 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
           commissionRuleId: selectedRuleId,
         });
         if (!res.ok) {
-          setFeedback({ type: "error", text: res.error });
+          setModalError(res.error);
         } else {
           setFeedback({
             type: "success",
@@ -154,7 +157,7 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
           reason: rejectReason,
         });
         if (!res.ok) {
-          setFeedback({ type: "error", text: res.error });
+          setModalError(res.error);
         } else {
           setFeedback({
             type: "success",
@@ -171,7 +174,7 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
           reason: modal.nextArchived ? archiveReason : undefined,
         });
         if (!res.ok) {
-          setFeedback({ type: "error", text: res.error });
+          setModalError(res.error);
         } else {
           setFeedback({
             type: "success",
@@ -321,6 +324,7 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
                           className="btn btn-outline-danger btn-sm px-3"
                           style={{ borderRadius: 0, minHeight: 44 }}
                           onClick={() => {
+                            setModalError(null);
                             setRejectReason("");
                             setModal({ type: "reject", item });
                           }}
@@ -334,6 +338,7 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
                       type="button"
                       className="btn btn-tc-outline btn-sm px-3"
                       onClick={() => {
+                        setModalError(null);
                         setArchiveReason(item.archiveReason ?? "");
                         setModal({ type: "archive", item, nextArchived: !isArchived });
                       }}
@@ -468,7 +473,10 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
         loading={busy}
         onConfirm={handleConfirm}
         onClose={() => {
-          if (!busy) setModal(null);
+          if (!busy) {
+            setModalError(null);
+            setModal(null);
+          }
         }}
       >
         {modal?.type === "approve" ? (
@@ -533,6 +541,11 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
               value={archiveReason}
               onChange={(e) => setArchiveReason(e.target.value)}
             />
+          </div>
+        ) : null}
+        {modalError ? (
+          <div role="alert" className="alert alert-danger rounded-0 py-2 px-3 small mt-3 mb-0">
+            {modalError}
           </div>
         ) : null}
       </ConfirmModal>

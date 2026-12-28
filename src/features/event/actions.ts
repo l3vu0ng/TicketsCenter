@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
+import { MAX_COVER_BYTES } from "@/lib/image-inspect";
 import { AuthGuardError, requireAdmin, requireOrgMember, requireUser } from "@/lib/session";
 import { parseVnLocalToUtc } from "@/lib/time";
 import {
@@ -146,6 +147,10 @@ export async function uploadEventCoverAction(
 
     if (!(file instanceof File) || file.size === 0) {
       return fail("Vui lòng chọn tệp ảnh bìa (PNG, JPEG hoặc WEBP, tối đa 5 MB).", "VALIDATION_ERROR");
+    }
+
+    if (file.size > MAX_COVER_BYTES) {
+      return fail("Dung lượng ảnh bìa vượt quá giới hạn 5 MiB.", "VALIDATION_ERROR");
     }
 
     const arrayBuffer = await file.arrayBuffer();

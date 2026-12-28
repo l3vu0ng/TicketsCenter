@@ -24,12 +24,14 @@ import {
   eventRejectionSchema,
   type GenerateSeatsInput,
   generateSeatsSchema,
+  publishEventSchema,
   type UpdateEventInput,
   updateEventSchema,
   updatePublishedEventSchema,
   updatePublishedZonePriceSchema,
   type UpdateZoneInput,
   updateZoneSchema,
+  uuidSchema,
 } from "./validators";
 
 export class EventServiceError extends Error {
@@ -42,7 +44,15 @@ export class EventServiceError extends Error {
   }
 }
 
+function assertUuid(value: string, label: string): void {
+  if (!uuidSchema.safeParse(value).success) {
+    throw new EventServiceError("VALIDATION_ERROR", `${label} không hợp lệ.`);
+  }
+}
+
 export async function createEvent(actorId: string, orgId: string, input: CreateEventInput) {
+  assertUuid(actorId, "Mã người dùng");
+  assertUuid(orgId, "Mã tổ chức");
   const parsed = createEventSchema.safeParse(input);
   if (!parsed.success) {
     throw new EventServiceError(
@@ -129,6 +139,9 @@ export async function updateEvent(
   eventId: string,
   input: UpdateEventPayload,
 ) {
+  assertUuid(actorId, "Mã người dùng");
+  assertUuid(orgId, "Mã tổ chức");
+  assertUuid(eventId, "Mã sự kiện");
   return db.transaction(async (tx) => {
     const [existing] = await tx
       .select()
@@ -275,6 +288,9 @@ export async function updateEventCover(
   eventId: string,
   fileBuffer: Buffer,
 ) {
+  assertUuid(actorId, "Mã người dùng");
+  assertUuid(orgId, "Mã tổ chức");
+  assertUuid(eventId, "Mã sự kiện");
   const [precheck] = await db
     .select({
       id: events.id,
@@ -352,6 +368,9 @@ export async function updateEventCover(
 }
 
 export async function deleteDraftEvent(actorId: string, orgId: string, eventId: string) {
+  assertUuid(actorId, "Mã người dùng");
+  assertUuid(orgId, "Mã tổ chức");
+  assertUuid(eventId, "Mã sự kiện");
   return db.transaction(async (tx) => {
     const [existing] = await tx
       .select()
@@ -414,6 +433,9 @@ export async function createZone(
   eventId: string,
   input: CreateZoneInput,
 ) {
+  assertUuid(actorId, "Mã người dùng");
+  assertUuid(orgId, "Mã tổ chức");
+  assertUuid(eventId, "Mã sự kiện");
   const parsed = createZoneSchema.safeParse(input);
   if (!parsed.success) {
     throw new EventServiceError(
@@ -485,6 +507,10 @@ export async function updateZone(
   zoneId: string,
   input: UpdateZoneInput,
 ) {
+  assertUuid(actorId, "Mã người dùng");
+  assertUuid(orgId, "Mã tổ chức");
+  assertUuid(eventId, "Mã sự kiện");
+  assertUuid(zoneId, "Mã khu vực");
   return db.transaction(async (tx) => {
     const [ev] = await tx
       .select({ id: events.id, status: events.status })
@@ -636,6 +662,10 @@ export async function deleteZone(
   eventId: string,
   zoneId: string,
 ) {
+  assertUuid(actorId, "Mã người dùng");
+  assertUuid(orgId, "Mã tổ chức");
+  assertUuid(eventId, "Mã sự kiện");
+  assertUuid(zoneId, "Mã khu vực");
   return db.transaction(async (tx) => {
     const [ev] = await tx
       .select({ id: events.id, status: events.status })
@@ -685,6 +715,10 @@ export async function generateSeatsForZone(
   zoneId: string,
   input: GenerateSeatsInput,
 ) {
+  assertUuid(actorId, "Mã người dùng");
+  assertUuid(orgId, "Mã tổ chức");
+  assertUuid(eventId, "Mã sự kiện");
+  assertUuid(zoneId, "Mã khu vực");
   const parsed = generateSeatsSchema.safeParse(input);
   if (!parsed.success) {
     throw new EventServiceError(
@@ -818,6 +852,9 @@ async function assertEventPublishableInventory(
 }
 
 export async function submitEventForApproval(actorId: string, orgId: string, eventId: string) {
+  assertUuid(actorId, "Mã người dùng");
+  assertUuid(orgId, "Mã tổ chức");
+  assertUuid(eventId, "Mã sự kiện");
   return db.transaction(async (tx) => {
     const [ev] = await tx
       .select()
@@ -866,6 +903,14 @@ export async function submitEventForApproval(actorId: string, orgId: string, eve
 }
 
 export async function publishEvent(adminId: string, eventId: string, commissionRuleId: string) {
+  assertUuid(adminId, "Mã quản trị viên");
+  const parsed = publishEventSchema.safeParse({ eventId, commissionRuleId });
+  if (!parsed.success) {
+    throw new EventServiceError(
+      "VALIDATION_ERROR",
+      parsed.error.issues[0]?.message ?? "Thông tin phê duyệt sự kiện không hợp lệ.",
+    );
+  }
   return db.transaction(async (tx) => {
     const [ev] = await tx
       .select()
@@ -966,6 +1011,8 @@ export async function publishEvent(adminId: string, eventId: string, commissionR
 }
 
 export async function rejectEvent(adminId: string, eventId: string, reason: string) {
+  assertUuid(adminId, "Mã quản trị viên");
+  assertUuid(eventId, "Mã sự kiện");
   const parsed = eventRejectionSchema.safeParse({ reason });
   if (!parsed.success) {
     throw new EventServiceError(
@@ -1024,6 +1071,8 @@ export async function setEventArchiveState(
   eventId: string,
   input: { archived: boolean; reason?: string },
 ) {
+  assertUuid(actorId, "Mã người dùng");
+  assertUuid(eventId, "Mã sự kiện");
   const parsed = eventArchiveSchema.safeParse(input);
   if (!parsed.success) {
     throw new EventServiceError(

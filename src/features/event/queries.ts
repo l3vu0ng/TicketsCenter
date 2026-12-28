@@ -8,7 +8,9 @@ import {
   seats,
   zones,
 } from "@/db/schema";
-import type { EventStatus, ZoneType } from "./validators";
+import { type EventStatus, uuidSchema, type ZoneType } from "./validators";
+
+export const SEAT_PREVIEW_LIMIT = 120;
 
 export interface EventCategoryOption {
   id: string;
@@ -224,6 +226,10 @@ export async function getOrganizerEventDetail(
   orgId: string,
   eventId: string,
 ): Promise<OrganizerEventDetail | null> {
+  if (!uuidSchema.safeParse(orgId).success || !uuidSchema.safeParse(eventId).success) {
+    return null;
+  }
+
   const [ev] = await db
     .select()
     .from(events)
@@ -239,36 +245,66 @@ export async function getOrganizerEventDetail(
     .orderBy(asc(zones.createdAt), asc(zones.name));
 
   const seatedZoneIds = zoneRows.filter((z) => z.type === "SEATED").map((z) => z.id);
+  const seatCountByZone = new Map<string, number>();
   const seatsByZone = new Map<string, EventSeatItem[]>();
 
   if (seatedZoneIds.length > 0) {
-    const seatRows = await db
+    const countRows = await db
       .select({
-        id: seats.id,
         zoneId: seats.zoneId,
-        rowName: seats.rowName,
-        seatNumber: seats.seatNumber,
-        label: seats.label,
-        status: seats.status,
+        total: sql<number>`count(*)::int`,
       })
       .from(seats)
       .where(inArray(seats.zoneId, seatedZoneIds))
-      .orderBy(
-        sql`length(${seats.rowName}) asc`,
-        asc(seats.rowName),
-        asc(seats.seatNumber),
-      );
+      .groupBy(seats.zoneId);
 
-    for (const s of seatRows) {
-      const list = seatsByZone.get(s.zoneId) ?? [];
+    for (const c of countRows) {
+      seatCountByZone.set(c.zoneId, c.total);
+    }
+
+    const previewResult = await db.execute(sql`
+      SELECT id, zone_id, row_name, seat_number, label, status
+      FROM (
+        SELECT
+          id,
+          zone_id,
+          row_name,
+          seat_number,
+          label,
+          status,
+          ROW_NUMBER() OVER (
+            PARTITION BY zone_id
+            ORDER BY length(row_name) ASC, row_name ASC, seat_number ASC
+          ) AS rn
+        FROM seats
+        WHERE zone_id IN (${sql.join(
+          seatedZoneIds.map((id) => sql`${id}::uuid`),
+          sql`, `,
+        )})
+      ) ranked
+      WHERE rn <= ${SEAT_PREVIEW_LIMIT}
+      ORDER BY zone_id, rn ASC
+    `);
+
+    const previewRows = Array.from(previewResult) as Array<{
+      id: string;
+      zone_id: string;
+      row_name: string;
+      seat_number: number;
+      label: string;
+      status: string;
+    }>;
+
+    for (const s of previewRows) {
+      const list = seatsByZone.get(s.zone_id) ?? [];
       list.push({
         id: s.id,
-        rowName: s.rowName,
-        seatNumber: s.seatNumber,
+        rowName: s.row_name,
+        seatNumber: Number(s.seat_number),
         label: s.label,
         status: s.status,
       });
-      seatsByZone.set(s.zoneId, list);
+      seatsByZone.set(s.zone_id, list);
     }
   }
 
@@ -303,7 +339,7 @@ export async function getOrganizerEventDetail(
         capacity: z.capacity,
         heldQuantity: z.heldQuantity,
         soldQuantity: z.soldQuantity,
-        seatCount: zSeats.length,
+        seatCount: seatCountByZone.get(z.id) ?? 0,
         seats: zSeats,
       };
     }),

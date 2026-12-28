@@ -81,6 +81,7 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
 
   const [saving, setSaving] = useState(false);
   const [modal, setModal] = useState<"submit" | "delete" | "archive" | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
   const [archiveReason, setArchiveReason] = useState(initialEvent?.archiveReason ?? "");
   const [modalBusy, setModalBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
@@ -180,12 +181,13 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
   async function handleConfirmModal() {
     if (!initialEvent || !modal) return;
     setModalBusy(true);
+    setModalError(null);
     setFeedback(null);
     try {
       if (modal === "submit") {
         const res = await submitEventForApprovalAction({ orgId, eventId: initialEvent.id });
         if (!res.ok) {
-          setFeedback({ type: "error", text: res.error });
+          setModalError(res.error);
         } else {
           setFeedback({ type: "success", text: "Đã gửi duyệt sự kiện thành công." });
           setModal(null);
@@ -194,7 +196,7 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
       } else if (modal === "delete") {
         const res = await deleteDraftEventAction({ orgId, eventId: initialEvent.id });
         if (!res.ok) {
-          setFeedback({ type: "error", text: res.error });
+          setModalError(res.error);
         } else {
           setModal(null);
           router.push("/organizer/events");
@@ -207,7 +209,7 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
           reason: !isArchived ? archiveReason : undefined,
         });
         if (!res.ok) {
-          setFeedback({ type: "error", text: res.error });
+          setModalError(res.error);
         } else {
           setFeedback({
             type: "success",
@@ -437,7 +439,10 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
               <button
                 type="button"
                 className="btn btn-tc-primary px-4"
-                onClick={() => setModal("submit")}
+                onClick={() => {
+                  setModalError(null);
+                  setModal("submit");
+                }}
               >
                 Gửi duyệt sự kiện
               </button>
@@ -447,7 +452,10 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
               <button
                 type="button"
                 className="btn btn-tc-outline px-4"
-                onClick={() => setModal("archive")}
+                onClick={() => {
+                  setModalError(null);
+                  setModal("archive");
+                }}
               >
                 {isArchived ? "Bỏ lưu trữ" : "Lưu trữ"}
               </button>
@@ -458,7 +466,10 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
                 type="button"
                 className="btn btn-outline-danger px-4"
                 style={{ borderRadius: 0, minHeight: 44 }}
-                onClick={() => setModal("delete")}
+                onClick={() => {
+                  setModalError(null);
+                  setModal("delete");
+                }}
               >
                 Xóa nháp
               </button>
@@ -548,7 +559,10 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
         loading={modalBusy}
         onConfirm={handleConfirmModal}
         onClose={() => {
-          if (!modalBusy) setModal(null);
+          if (!modalBusy) {
+            setModalError(null);
+            setModal(null);
+          }
         }}
       >
         {modal === "archive" && !isArchived ? (
@@ -564,6 +578,11 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
               value={archiveReason}
               onChange={(e) => setArchiveReason(e.target.value)}
             />
+          </div>
+        ) : null}
+        {modalError ? (
+          <div role="alert" className="alert alert-danger rounded-0 py-2 px-3 small mt-3 mb-0">
+            {modalError}
           </div>
         ) : null}
       </ConfirmModal>

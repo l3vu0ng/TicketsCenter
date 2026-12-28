@@ -62,6 +62,7 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
   const [activeTab, setActiveTab] = useState<"ALL" | EventStatus>(initialStatus);
   const [page, setPage] = useState(1);
   const [modal, setModal] = useState<ModalState>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
   const [archiveReason, setArchiveReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
@@ -89,13 +90,14 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
   async function handleConfirmModal() {
     if (!modal) return;
     setBusy(true);
+    setModalError(null);
     setFeedback(null);
 
     try {
       if (modal.type === "submit") {
         const res = await submitEventForApprovalAction({ orgId, eventId: modal.item.id });
         if (!res.ok) {
-          setFeedback({ type: "error", text: res.error });
+          setModalError(res.error);
         } else {
           setFeedback({
             type: "success",
@@ -107,7 +109,7 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
       } else if (modal.type === "delete") {
         const res = await deleteDraftEventAction({ orgId, eventId: modal.item.id });
         if (!res.ok) {
-          setFeedback({ type: "error", text: res.error });
+          setModalError(res.error);
         } else {
           setFeedback({
             type: "success",
@@ -123,7 +125,7 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
           reason: modal.nextArchived ? archiveReason : undefined,
         });
         if (!res.ok) {
-          setFeedback({ type: "error", text: res.error });
+          setModalError(res.error);
         } else {
           setFeedback({
             type: "success",
@@ -269,7 +271,10 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
                             <button
                               type="button"
                               className="btn btn-tc-primary btn-sm px-3"
-                              onClick={() => setModal({ type: "submit", item })}
+                              onClick={() => {
+                                setModalError(null);
+                                setModal({ type: "submit", item });
+                              }}
                             >
                               Gửi duyệt
                             </button>
@@ -278,6 +283,7 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
                             type="button"
                             className="btn btn-tc-outline btn-sm px-3"
                             onClick={() => {
+                              setModalError(null);
                               setArchiveReason(item.archiveReason ?? "");
                               setModal({ type: "archive", item, nextArchived: !isArchived });
                             }}
@@ -289,7 +295,10 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
                               type="button"
                               className="btn btn-outline-danger btn-sm px-3"
                               style={{ borderRadius: 0, minHeight: 44 }}
-                              onClick={() => setModal({ type: "delete", item })}
+                              onClick={() => {
+                                setModalError(null);
+                                setModal({ type: "delete", item });
+                              }}
                             >
                               Xóa nháp
                             </button>
@@ -366,7 +375,10 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
         loading={busy}
         onConfirm={handleConfirmModal}
         onClose={() => {
-          if (!busy) setModal(null);
+          if (!busy) {
+            setModalError(null);
+            setModal(null);
+          }
         }}
       >
         {modal?.type === "archive" && modal.nextArchived ? (
@@ -383,6 +395,11 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
               onChange={(e) => setArchiveReason(e.target.value)}
               placeholder="Ví dụ: Đã hết vé, tạm ẩn khỏi trang chủ..."
             />
+          </div>
+        ) : null}
+        {modalError ? (
+          <div role="alert" className="alert alert-danger rounded-0 py-2 px-3 small mt-3 mb-0">
+            {modalError}
           </div>
         ) : null}
       </ConfirmModal>

@@ -48,6 +48,7 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
   );
 
   const [busyZoneId, setBusyZoneId] = useState<string | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
   const [confirmDeleteZone, setConfirmDeleteZone] = useState<EventZoneDetail | null>(null);
   const [confirmRegenZone, setConfirmRegenZone] = useState<{
     zone: EventZoneDetail;
@@ -143,6 +144,7 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
   async function handleDeleteZone() {
     if (!confirmDeleteZone) return;
     setBusyZoneId(confirmDeleteZone.id);
+    setModalError(null);
     setFeedback(null);
     try {
       const res = await deleteZoneAction({
@@ -151,7 +153,7 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
         zoneId: confirmDeleteZone.id,
       });
       if (!res.ok) {
-        setFeedback({ type: "error", text: res.error });
+        setModalError(res.error);
       } else {
         setFeedback({ type: "success", text: `Đã xóa khu vực "${confirmDeleteZone.name}".` });
         setConfirmDeleteZone(null);
@@ -162,8 +164,14 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
     }
   }
 
-  async function executeGenerateSeats(zone: EventZoneDetail, rows: string, seatsPerRow: string) {
+  async function executeGenerateSeats(
+    zone: EventZoneDetail,
+    rows: string,
+    seatsPerRow: string,
+    inModal = false,
+  ) {
     setBusyZoneId(zone.id);
+    setModalError(null);
     setFeedback(null);
     try {
       const res = await generateSeatsForZoneAction({
@@ -174,7 +182,11 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
         seatsPerRowInput: seatsPerRow,
       });
       if (!res.ok) {
-        setFeedback({ type: "error", text: res.error });
+        if (inModal) {
+          setModalError(res.error);
+        } else {
+          setFeedback({ type: "error", text: res.error });
+        }
       } else {
         setFeedback({
           type: "success",
@@ -426,7 +438,10 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
                           className="btn btn-outline-danger btn-sm px-3"
                           style={{ borderRadius: 0, minHeight: 44 }}
                           disabled={isBusy}
-                          onClick={() => setConfirmDeleteZone(z)}
+                          onClick={() => {
+                            setModalError(null);
+                            setConfirmDeleteZone(z);
+                          }}
                         >
                           Xóa
                         </button>
@@ -484,13 +499,14 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
                             disabled={isBusy || plannedTotal === 0 || plannedTotal > MAX_SEATS_PER_ZONE}
                             onClick={() => {
                               if (z.seatCount > 0) {
+                                setModalError(null);
                                 setConfirmRegenZone({
                                   zone: z,
                                   rows: grid.rows,
                                   seatsPerRow: grid.seatsPerRow,
                                 });
                               } else {
-                                void executeGenerateSeats(z, grid.rows, grid.seatsPerRow);
+                                void executeGenerateSeats(z, grid.rows, grid.seatsPerRow, false);
                               }
                             }}
                           >
@@ -602,9 +618,18 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
         loading={busyZoneId !== null}
         onConfirm={handleDeleteZone}
         onClose={() => {
-          if (!busyZoneId) setConfirmDeleteZone(null);
+          if (!busyZoneId) {
+            setModalError(null);
+            setConfirmDeleteZone(null);
+          }
         }}
-      />
+      >
+        {modalError ? (
+          <div role="alert" className="alert alert-danger rounded-0 py-2 px-3 small mt-2 mb-0">
+            {modalError}
+          </div>
+        ) : null}
+      </ConfirmModal>
 
       <ConfirmModal
         open={confirmRegenZone !== null}
@@ -628,13 +653,23 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
               confirmRegenZone.zone,
               confirmRegenZone.rows,
               confirmRegenZone.seatsPerRow,
+              true,
             );
           }
         }}
         onClose={() => {
-          if (!busyZoneId) setConfirmRegenZone(null);
+          if (!busyZoneId) {
+            setModalError(null);
+            setConfirmRegenZone(null);
+          }
         }}
-      />
+      >
+        {modalError ? (
+          <div role="alert" className="alert alert-danger rounded-0 py-2 px-3 small mt-2 mb-0">
+            {modalError}
+          </div>
+        ) : null}
+      </ConfirmModal>
     </section>
   );
 }

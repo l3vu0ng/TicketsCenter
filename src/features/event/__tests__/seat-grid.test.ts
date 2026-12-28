@@ -7,6 +7,7 @@ import {
   eventRejectionSchema,
   generateSeatsSchema,
   parseStrictIntegerInput,
+  publishEventSchema,
   updateEventSchema,
   updatePublishedEventSchema,
   updatePublishedZonePriceSchema,
@@ -231,5 +232,26 @@ describe("event & zone validators", () => {
     expect(parseStrictIntegerInput("100abc")).toBeNull();
     expect(parseStrictIntegerInput("0")).toBe(0);
     expect(parseStrictIntegerInput(" 250000 ")).toBe(250000);
+  });
+
+  it("validates UUIDs in publishEventSchema", () => {
+    expect(
+      publishEventSchema.safeParse({
+        eventId: "11111111-1111-4111-8111-111111111111",
+        commissionRuleId: "22222222-2222-4222-8222-222222222222",
+      }).success,
+    ).toBe(true);
+    expect(
+      publishEventSchema.safeParse({
+        eventId: "not-a-uuid",
+        commissionRuleId: "22222222-2222-4222-8222-222222222222",
+      }).success,
+    ).toBe(false);
+    expect(
+      publishEventSchema.safeParse({
+        eventId: "11111111-1111-4111-8111-111111111111",
+        commissionRuleId: "",
+      }).success,
+    ).toBe(false);
   });
 });
