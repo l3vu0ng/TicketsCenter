@@ -33,13 +33,14 @@ export default async function CheckInEventSelectorPage() {
             Sự kiện đã lưu trữ vẫn hiển thị để soát các vé hợp lệ đã bán.
           </p>
         </div>
-        <Link
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
           href="/check-in"
           className="btn btn-tc-outline px-3 d-inline-flex align-items-center"
         >
           <i className="fa-solid fa-rotate-right me-2" aria-hidden="true" />
           Làm mới
-        </Link>
+        </a>
       </div>
 
       {events.length === 0 ? (

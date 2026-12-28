@@ -79,7 +79,7 @@ export default async function BuyerOrderDetailPage({ params }: OrderDetailPagePr
         <section className="tc-callout mb-4" role="status">
           <h2 className="h6 fw-bold mb-2">
             <i className="fa-solid fa-triangle-exclamation me-2" aria-hidden="true" />
-            Thông báo bồi hoàn tự động (PAYMENT_COMPENSATION)
+            Thông báo bồi hoàn tự động
           </h2>
           <p className="mb-2">
             Hệ thống ghi nhận thanh toán sau khi lượt giữ chỗ đã hết hạn nên không phát hành vé

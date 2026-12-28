@@ -653,13 +653,27 @@ export async function applyOrRemoveCoupon(
     }
 
     const [ev] = await tx
-      .select({ organizationId: events.organizationId })
+      .select({
+        organizationId: events.organizationId,
+        status: events.status,
+        archivedAt: events.archivedAt,
+        organizationStatus: organizations.status,
+      })
       .from(events)
+      .innerJoin(organizations, eq(events.organizationId, organizations.id))
       .where(eq(events.id, order.eventId))
       .limit(1);
 
-    if (!ev) {
-      throw new OrderServiceError("COUPON_INVALID", "Không tìm thấy tổ chức của sự kiện.");
+    if (
+      !ev ||
+      ev.status !== "PUBLISHED" ||
+      ev.archivedAt !== null ||
+      ev.organizationStatus !== "APPROVED"
+    ) {
+      throw new OrderServiceError(
+        "COUPON_INVALID",
+        "Sự kiện hiện không mở bán hoặc không còn khả dụng để áp dụng mã giảm giá.",
+      );
     }
 
     const [coupon] = await tx

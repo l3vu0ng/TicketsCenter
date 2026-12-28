@@ -11,6 +11,7 @@ import {
   removeCouponAction,
 } from "@/features/payment/actions";
 import { formatVnd } from "@/lib/money";
+import { isSafeCheckoutRedirectUrl } from "@/lib/redirect";
 import { cancelHoldAction } from "../actions";
 import { HoldCountdownBar } from "./HoldCountdownBar";
 
@@ -108,6 +109,9 @@ export function CheckoutWorkbench({
       const res = await applyCouponAction({ orderId, couponCode: trimmed });
       if (!res.ok) {
         setCouponMessage({ type: "error", text: res.error });
+        if (res.code === "ORDER_LOCKED_BY_PAYMENT" || res.code === "HOLD_EXPIRED") {
+          router.refresh();
+        }
         return;
       }
       setCouponInput(res.data.appliedCouponCode ?? trimmed.toUpperCase());
@@ -131,6 +135,9 @@ export function CheckoutWorkbench({
       const res = await removeCouponAction({ orderId });
       if (!res.ok) {
         setCouponMessage({ type: "error", text: res.error });
+        if (res.code === "ORDER_LOCKED_BY_PAYMENT" || res.code === "HOLD_EXPIRED") {
+          router.refresh();
+        }
         return;
       }
       setCouponInput("");
@@ -151,6 +158,11 @@ export function CheckoutWorkbench({
 
       if (res.data.mode === "FREE_COMPLETED") {
         router.push(`/payments/result?orderId=${encodeURIComponent(res.data.orderId)}`);
+        return;
+      }
+
+      if (!isSafeCheckoutRedirectUrl(res.data.checkoutUrl, window.location.origin)) {
+        setPaymentError("Đường dẫn cổng thanh toán không hợp lệ hoặc không an toàn.");
         return;
       }
 

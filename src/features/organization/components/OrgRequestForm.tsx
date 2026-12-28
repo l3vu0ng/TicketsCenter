@@ -103,7 +103,10 @@ export function OrgRequestForm({ defaultEmail, existingRequests }: OrgRequestFor
             <i className="fa-solid fa-circle-check me-2" aria-hidden="true" />
             Bạn đã có tổ chức được phê duyệt.
           </span>
-          <Link href="/organizer" className="btn btn-sm btn-tc-dark px-3 text-nowrap">
+          <Link
+            href="/organizer"
+            className="btn btn-sm btn-tc-dark px-3 text-nowrap d-inline-flex align-items-center"
+          >
             Vào cổng BTC
           </Link>
         </div>

@@ -1,4 +1,4 @@
-import { formatVnd } from "@/lib/money";
+import { formatCurrencyVnd } from "@/lib/money";
 
 export interface RevenuePoint7d {
   /** Short date label (e.g. "24/12") */
@@ -20,7 +20,7 @@ function formatAxisCompact(value: number): string {
 }
 
 export function RevenueChart7d({ data, title = "Doanh thu 7 ngày gần nhất" }: RevenueChart7dProps) {
-  const maxVal = Math.max(1, ...data.flatMap((d) => [d.gross, d.net]));
+  const maxVal = Math.max(4, ...data.flatMap((d) => [d.gross, d.net]));
 
   const width = 640;
   const height = 240;
@@ -118,10 +118,10 @@ export function RevenueChart7d({ data, title = "Doanh thu 7 ngày gần nhất" 
             return (
               <g key={`${point.label}-${idx}`}>
                 <rect x={grossX} y={grossY} width={barWidth} height={grossHeight} fill="#e50914">
-                  <title>{`${point.label} — Tổng thu: ${formatVnd(point.gross)}`}</title>
+                  <title>{`${point.label} — Tổng thu: ${formatCurrencyVnd(point.gross)}`}</title>
                 </rect>
                 <rect x={netX} y={netY} width={barWidth} height={netHeight} fill="#111111">
-                  <title>{`${point.label} — Thực nhận: ${formatVnd(point.net)}`}</title>
+                  <title>{`${point.label} — Thực nhận: ${formatCurrencyVnd(point.net)}`}</title>
                 </rect>
                 <text
                   x={groupCenterX}

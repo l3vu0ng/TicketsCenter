@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { reconcilePendingPaymentsBatch } from "@/features/payment/service";
+import { isValidCronAuthorization } from "@/lib/cron-auth";
 import { getEnv } from "@/lib/env";
 
 /**
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
 
 async function handleReconcilePayments(req: NextRequest) {
   const authHeader = req.headers.get("authorization");
-  if (authHeader !== `Bearer ${getEnv().CRON_SECRET}`) {
+  if (!isValidCronAuthorization(authHeader, getEnv().CRON_SECRET)) {
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   }
 

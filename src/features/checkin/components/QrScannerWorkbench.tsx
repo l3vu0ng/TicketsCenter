@@ -232,10 +232,12 @@ export function QrScannerWorkbench({
       );
       if (cameraAttemptRef.current !== attemptId || scannerRef.current !== instance) {
         await instance.stop().catch(() => undefined);
-        try {
-          instance.clear();
-        } catch {
-          // Ignore clear errors
+        if (!scannerRef.current) {
+          try {
+            instance.clear();
+          } catch {
+            // Ignore clear errors
+          }
         }
         return;
       }
@@ -628,7 +630,10 @@ export function QrScannerWorkbench({
               className="mt-3 pt-3 d-flex align-items-center justify-content-between gap-2"
               style={{ borderTop: "1px solid #333333" }}
             >
-              <label className="d-inline-flex align-items-center gap-2 small mb-0" style={{ color: "#d4d4d4" }}>
+              <label
+                className="d-inline-flex align-items-center gap-2 small mb-0"
+                style={{ minHeight: 44, color: "#d4d4d4" }}
+              >
                 <input
                   type="checkbox"
                   checked={soundEnabled}
@@ -832,7 +837,10 @@ export function QrScannerWorkbench({
         </div>
 
         <div className="table-responsive">
-          <table className="table table-dark table-sm align-middle mb-0" style={{ background: "transparent" }}>
+          <table
+            className="table table-dark table-sm align-middle mb-0"
+            style={{ ["--bs-table-bg" as string]: "transparent" }}
+          >
             <thead>
               <tr style={{ borderColor: "#333333", color: "#b5b5b5" }}>
                 <th scope="col">Thời gian</th>

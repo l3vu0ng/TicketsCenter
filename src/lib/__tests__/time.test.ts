@@ -33,4 +33,12 @@ describe("VN timezone helpers (Asia/Ho_Chi_Minh, UTC+7)", () => {
     const formattedDate = formatVnDate("2026-12-31T19:30:00.000Z");
     expect(formattedDate).toBe("01/01/2027");
   });
+
+  it("rejects calendar rollover dates in parseVnLocalToUtc", () => {
+    expect(() => parseVnLocalToUtc("2026-02-31T10:00")).toThrow();
+    expect(() => parseVnLocalToUtc("2026-04-31T08:30:00")).toThrow();
+    expect(() => parseVnLocalToUtc("2026-13-01T10:00")).toThrow();
+    expect(() => parseVnLocalToUtc("2026-02-29T10:00")).toThrow();
+    expect(parseVnLocalToUtc("2028-02-29T10:00").toISOString()).toBe("2028-02-29T03:00:00.000Z");
+  });
 });

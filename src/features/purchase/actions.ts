@@ -8,7 +8,10 @@ import { type CreateHoldInput, cancelHoldSchema, createHoldSchema } from "./vali
 
 function mapError(err: unknown): ActionResult<never> {
   if (err instanceof AuthGuardError) {
-    return fail(err.message, err.code);
+    return fail(
+      err.message,
+      err.code === "EMAIL_UNVERIFIED" ? "EMAIL_NOT_VERIFIED" : err.code,
+    );
   }
   if (err instanceof HoldServiceError) {
     return fail(err.message, err.code);

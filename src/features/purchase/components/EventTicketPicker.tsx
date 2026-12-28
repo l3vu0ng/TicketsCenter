@@ -183,7 +183,9 @@ export function EventTicketPicker({
         if (
           result.code === "SEAT_UNAVAILABLE" ||
           result.code === "INSUFFICIENT_CAPACITY" ||
-          result.code === "ACTIVE_HOLD_EXISTS"
+          result.code === "ACTIVE_HOLD_EXISTS" ||
+          result.code === "OUTSIDE_SALE_WINDOW" ||
+          result.code === "EVENT_NOT_AVAILABLE"
         ) {
           router.refresh();
         }

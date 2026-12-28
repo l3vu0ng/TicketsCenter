@@ -126,7 +126,7 @@ export default async function PaymentResultPage({ searchParams }: PaymentResultP
           {result.compensationRefund ? (
             <div className="tc-callout mb-4" role="status">
               <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-                <strong>Yêu cầu bồi hoàn tự động (PAYMENT_COMPENSATION)</strong>
+                <strong>Yêu cầu bồi hoàn tự động</strong>
                 <StatusPill status={result.compensationRefund.status} />
               </div>
               <div className="tc-tabular">

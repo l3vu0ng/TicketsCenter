@@ -10,6 +10,7 @@ import { sessions, users, verifications } from "@/db/schema";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { auth } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
+import { sanitizeRedirectPath } from "@/lib/redirect";
 import { AuthGuardError, getCurrentUser, requireUser } from "@/lib/session";
 import {
   type ChangePasswordInput,
@@ -31,13 +32,6 @@ import {
 const OTP_COOLDOWN_MS = 60_000;
 const NEUTRAL_RESET_MESSAGE =
   "Nếu email tồn tại trong hệ thống, mã OTP đặt lại mật khẩu đã được gửi đến hộp thư của bạn.";
-
-function sanitizeRedirectPath(raw?: string | null): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
-    return "/";
-  }
-  return raw;
-}
 
 function escapeHtml(value: string): string {
   return value

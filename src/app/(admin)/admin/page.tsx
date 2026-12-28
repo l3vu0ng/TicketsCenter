@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RevenueChart7d } from "@/components/RevenueChart7d";
 import { getAdminDashboardData } from "@/features/dashboard/queries";
-import { formatVnd } from "@/lib/money";
+import { formatCurrencyVnd } from "@/lib/money";
 import { requireAdmin } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -178,15 +178,15 @@ export default async function AdminDashboardPage() {
               <dl className="row g-2 mb-0 tc-tabular">
                 <dt className="col-6 text-secondary fw-normal small">Tổng thu (Gross)</dt>
                 <dd className="col-6 text-end fw-bold text-danger mb-0">
-                  {formatVnd(data.cumulative.grossRevenue)}
+                  {formatCurrencyVnd(data.cumulative.grossRevenue)}
                 </dd>
                 <dt className="col-6 text-secondary fw-normal small">Hoàn tiền hoàn tất</dt>
                 <dd className="col-6 text-end mb-0">
-                  {formatVnd(data.cumulative.completedRefunds)}
+                  {formatCurrencyVnd(data.cumulative.completedRefunds)}
                 </dd>
                 <dt className="col-6 fw-bold small pt-2 border-top">Dòng tiền ròng (Net)</dt>
                 <dd className="col-6 text-end fw-bold h5 mb-0 pt-2 border-top">
-                  {formatVnd(data.cumulative.netCashflow)}
+                  {formatCurrencyVnd(data.cumulative.netCashflow)}
                 </dd>
               </dl>
             </div>
@@ -204,15 +204,15 @@ export default async function AdminDashboardPage() {
               <dl className="row g-2 mb-0 tc-tabular">
                 <dt className="col-6 text-secondary fw-normal small">Tổng thu (Gross)</dt>
                 <dd className="col-6 text-end fw-bold text-danger mb-0">
-                  {formatVnd(data.today.grossRevenue)}
+                  {formatCurrencyVnd(data.today.grossRevenue)}
                 </dd>
                 <dt className="col-6 text-secondary fw-normal small">Hoàn tiền hoàn tất</dt>
                 <dd className="col-6 text-end mb-0">
-                  {formatVnd(data.today.completedRefunds)}
+                  {formatCurrencyVnd(data.today.completedRefunds)}
                 </dd>
                 <dt className="col-6 fw-bold small pt-2 border-top">Dòng tiền ròng (Net)</dt>
                 <dd className="col-6 text-end fw-bold h5 mb-0 pt-2 border-top">
-                  {formatVnd(data.today.netCashflow)}
+                  {formatCurrencyVnd(data.today.netCashflow)}
                 </dd>
               </dl>
             </div>
@@ -250,9 +250,9 @@ export default async function AdminDashboardPage() {
                 {data.dailySeries7d.map((point) => (
                   <tr key={point.dateKey}>
                     <td>{point.label}</td>
-                    <td className="text-end">{formatVnd(point.gross)}</td>
-                    <td className="text-end text-secondary">{formatVnd(point.refunds)}</td>
-                    <td className="text-end fw-semibold">{formatVnd(point.net)}</td>
+                    <td className="text-end">{formatCurrencyVnd(point.gross)}</td>
+                    <td className="text-end text-secondary">{formatCurrencyVnd(point.refunds)}</td>
+                    <td className="text-end fw-semibold">{formatCurrencyVnd(point.net)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -583,7 +583,8 @@
   background: var(--white);
   padding: 8px;
   width: 260px;
-  height: 260px;
+  height: auto;
+  aspect-ratio: 1 / 1;
   max-width: 100%;
 }
 

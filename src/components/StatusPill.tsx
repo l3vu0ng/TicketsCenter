@@ -29,6 +29,7 @@ const STATUS_MAP: Record<string, StatusMeta> = {
   RESERVED: { variant: "amber", label: "Đang giữ" },
   RETRYABLE: { variant: "amber", label: "Thử lại" },
   NEEDS_RECONCILIATION: { variant: "amber", label: "Cần đối soát" },
+  UNKNOWN: { variant: "amber", label: "Chờ xác minh" },
 
   // Negative / blocked
   REJECTED: { variant: "red", label: "Từ chối" },

@@ -89,7 +89,8 @@ export function MockPaymentPanel({
         <dt className="col-sm-4 text-secondary">Trạng thái giao dịch</dt>
         <dd className="col-sm-8 mb-1">
           <StatusPill status={paymentStatus} />{" "}
-          <span className="text-secondary ms-1">(Đơn: {orderStatus})</span>
+          <span className="text-secondary ms-2 me-1">Đơn hàng:</span>
+          <StatusPill status={orderStatus} />
         </dd>
 
         <dt className="col-sm-4 text-secondary fw-bold pt-2 border-top mt-2">

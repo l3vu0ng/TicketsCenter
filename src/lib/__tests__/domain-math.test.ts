@@ -4,9 +4,21 @@ import {
   allocateTicketPaidAmounts,
   calculateCouponDiscount,
   calculateOrderCommission,
+  formatCurrencyVnd,
+  formatVnd,
   isCheckInWindowOpen,
 } from "../money";
 import { signTicketQr, verifyTicketQr } from "../qr";
+
+describe("formatCurrencyVnd", () => {
+  it("formats zero as 0 ₫ instead of Miễn phí and formats integers with vi-VN grouping", () => {
+    expect(formatCurrencyVnd(0)).toBe("0 ₫");
+    expect(formatCurrencyVnd(-0)).toBe("0 ₫");
+    expect(formatCurrencyVnd(1250000)).toBe("1.250.000 ₫");
+    expect(formatCurrencyVnd(-50000)).toBe("-50.000 ₫");
+    expect(formatVnd(0)).toBe("Miễn phí");
+  });
+});
 
 describe("calculateCouponDiscount", () => {
   it("floors percentage discount and enforces 30% hard cap", () => {

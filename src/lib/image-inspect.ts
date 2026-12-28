@@ -39,6 +39,7 @@ function isJpeg(buf: Buffer): boolean {
 function parseJpegDimensions(buf: Buffer): { width: number; height: number } | null {
   let offset = 2;
   while (offset + 1 < buf.length) {
+    if (buf[offset] !== 0xff) return null;
     // Skip any padding 0xFF bytes before marker
     while (offset < buf.length && buf[offset] === 0xff) {
       offset++;

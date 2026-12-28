@@ -40,7 +40,7 @@ export function LoginForm({ redirectTo, notice }: LoginFormProps) {
 
   return (
     <div>
-      <div className="d-flex border-bottom mb-4" role="tablist" aria-label="Chuyển đổi tài khoản">
+      <nav className="d-flex border-bottom mb-4" aria-label="Chuyển đổi tài khoản">
         <span className="flex-fill text-center py-2 fw-bold border-bottom border-2 border-danger text-danger small">
           Đăng nhập
         </span>
@@ -50,7 +50,7 @@ export function LoginForm({ redirectTo, notice }: LoginFormProps) {
         >
           Đăng ký
         </Link>
-      </div>
+      </nav>
 
       <h1 className="h4 fw-bold mb-1">Đăng nhập</h1>
       <p className="text-secondary small mb-4">

@@ -4,7 +4,7 @@ import { RevenueChart7d } from "@/components/RevenueChart7d";
 import { StatusPill } from "@/components/StatusPill";
 import { getOrganizerDashboardData } from "@/features/dashboard/queries";
 import { getOrganizerContext } from "@/features/organization/queries";
-import { formatVnd } from "@/lib/money";
+import { formatCurrencyVnd } from "@/lib/money";
 import { formatVnDateTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -83,7 +83,7 @@ export default async function OrganizerDashboardPage() {
               Doanh thu lũy kế
             </div>
             <div className="h4 fw-bold mb-0 tc-tabular text-danger">
-              {formatVnd(data.kpis.grossRevenue)}
+              {formatCurrencyVnd(data.kpis.grossRevenue)}
             </div>
           </div>
         </div>
@@ -93,11 +93,11 @@ export default async function OrganizerDashboardPage() {
               Dòng tiền ròng lũy kế
             </div>
             <div className="h4 fw-bold mb-0 tc-tabular">
-              {formatVnd(data.kpis.netCashflow)}
+              {formatCurrencyVnd(data.kpis.netCashflow)}
             </div>
             {data.kpis.completedRefunds > 0 ? (
               <div className="small text-secondary tc-tabular mt-1">
-                Đã hoàn: {formatVnd(data.kpis.completedRefunds)}
+                Đã hoàn: {formatCurrencyVnd(data.kpis.completedRefunds)}
               </div>
             ) : null}
           </div>
@@ -134,9 +134,9 @@ export default async function OrganizerDashboardPage() {
                 {data.dailySeries7d.map((point) => (
                   <tr key={point.dateKey}>
                     <td>{point.label}</td>
-                    <td className="text-end">{formatVnd(point.gross)}</td>
-                    <td className="text-end text-secondary">{formatVnd(point.refunds)}</td>
-                    <td className="text-end fw-semibold">{formatVnd(point.net)}</td>
+                    <td className="text-end">{formatCurrencyVnd(point.gross)}</td>
+                    <td className="text-end text-secondary">{formatCurrencyVnd(point.refunds)}</td>
+                    <td className="text-end fw-semibold">{formatCurrencyVnd(point.net)}</td>
                   </tr>
                 ))}
               </tbody>

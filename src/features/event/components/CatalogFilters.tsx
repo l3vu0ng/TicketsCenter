@@ -114,11 +114,12 @@ export function CatalogFilters({
           </span>
 
           {keyword && (
-            <span className="tc-pill d-inline-flex align-items-center gap-2">
+            <span className="tc-pill d-inline-flex align-items-center gap-1 py-0 pe-0">
               <span>Từ khóa: &ldquo;{keyword}&rdquo;</span>
               <Link
                 href={buildCatalogUrl({ keyword: "", category, sort, page: 1 })}
-                className="text-dark text-decoration-none fw-bold"
+                className="text-dark text-decoration-none fw-bold d-inline-flex align-items-center justify-content-center px-2"
+                style={{ minHeight: 36, minWidth: 36 }}
                 aria-label="Xóa từ khóa tìm kiếm"
               >
                 ×

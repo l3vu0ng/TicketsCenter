@@ -22,6 +22,7 @@ function getVnParts(date: Date) {
     day: shifted.getUTCDate(),
     hour: shifted.getUTCHours(),
     minute: shifted.getUTCMinutes(),
+    second: shifted.getUTCSeconds(),
   };
 }
 
@@ -61,6 +62,17 @@ export function parseVnLocalToUtc(localStr: string): Date {
   const utcMs = Date.UTC(year, month - 1, day, hour, minute, second) - VN_OFFSET_MS;
   const result = new Date(utcMs);
   if (Number.isNaN(result.getTime())) {
+    throw new Error(`Invalid VN local datetime value: ${localStr}`);
+  }
+  const parts = getVnParts(result);
+  if (
+    parts.year !== year ||
+    parts.month !== month ||
+    parts.day !== day ||
+    parts.hour !== hour ||
+    parts.minute !== minute ||
+    parts.second !== second
+  ) {
     throw new Error(`Invalid VN local datetime value: ${localStr}`);
   }
   return result;

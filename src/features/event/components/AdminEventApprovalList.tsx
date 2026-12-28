@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { Pagination } from "@/components/Pagination";
 import { StatusPill } from "@/components/StatusPill";
-import { formatVnd } from "@/lib/money";
+import { formatCurrencyVnd, formatVnd } from "@/lib/money";
 import { formatVnDate, formatVnDateTime } from "@/lib/time";
 import { publishEventAction, rejectEventAction, setEventArchiveStateAction } from "../actions";
 import type { EventStatus, ZoneType } from "../validators";
@@ -500,7 +500,7 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
                   const rateLabel = `${Number(rule.ratePercent)}%`;
                   return (
                     <option key={rule.id} value={rule.id}>
-                      {rateLabel} + {formatVnd(rule.fixedFee)}/đơn ({formatVnDate(rule.effectiveFrom)}{" "}
+                      {rateLabel} + {formatCurrencyVnd(rule.fixedFee)}/đơn ({formatVnDate(rule.effectiveFrom)}{" "}
                       – {formatVnDate(rule.effectiveTo)}){valid ? " [Hợp lệ]" : " [Ngoài hiệu lực]"}
                     </option>
                   );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
+import { sanitizeRedirectPath } from "@/lib/redirect";
 import { sendVerifyOtpAction, verifyEmailOtpAction } from "../actions";
 
 interface VerifyEmailFormProps {
@@ -66,10 +67,7 @@ export function VerifyEmailForm({
         return;
       }
 
-      const target =
-        redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
-          ? redirectTo
-          : "/me/profile";
+      const target = sanitizeRedirectPath(redirectTo, "/me/profile");
       router.push(target);
       router.refresh();
     });

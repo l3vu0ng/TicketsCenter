@@ -428,6 +428,21 @@ export async function updateOrganizationMember(
       throw new OrganizationServiceError("NOT_FOUND", "Không tìm thấy thành viên trong tổ chức.");
     }
 
+    if (!target.active && parsed.data.active) {
+      const [targetUser] = await tx
+        .select({ status: users.status })
+        .from(users)
+        .where(eq(users.id, target.userId))
+        .limit(1);
+
+      if (!targetUser || targetUser.status !== "ACTIVE") {
+        throw new OrganizationServiceError(
+          "USER_DISABLED",
+          "Tài khoản này đang bị vô hiệu hóa, không thể kích hoạt lại trong tổ chức.",
+        );
+      }
+    }
+
     const removingManagerPrivilege =
       target.role === "MANAGER" &&
       target.active &&

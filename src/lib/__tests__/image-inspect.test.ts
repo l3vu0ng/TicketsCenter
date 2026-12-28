@@ -159,6 +159,16 @@ describe("inspectCoverImage", () => {
     expect(res.ok).toBe(false);
   });
 
+  it("rejects malformed JPEG missing 0xFF marker prefix after SOI", () => {
+    const buf = Buffer.from([
+      0xff, 0xd8, // SOI
+      0x00, 0x11, 0x22, 0x33, // invalid non-0xFF bytes before marker
+      0xff, 0xc0, 0x00, 0x0b, 0x08, 0x03, 0x84, 0x06, 0x40, 0x03, 0x01, 0x11, 0x00,
+      0xff, 0xd9,
+    ]);
+    expect(inspectCoverImage(buf).ok).toBe(false);
+  });
+
   it("rejects PNG with pixel count exceeding 12,000,000", () => {
     // 4000 x 3001 = 12,004,000 > 12,000,000
     const res = inspectCoverImage(makeMinimalPng(4000, 3001));
