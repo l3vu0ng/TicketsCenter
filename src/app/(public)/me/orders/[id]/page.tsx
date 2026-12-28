@@ -347,48 +347,50 @@ export default async function BuyerOrderDetailPage({ params }: OrderDetailPagePr
         </section>
       ) : null}
 
-      {/* Contextual Actions */}
-      {order.status === "PENDING_PAYMENT" ? (
-        <section className="tc-panel tc-panel-accent">
-          <h2 className="h5 fw-bold mb-2">Hoàn tất thanh toán đơn hàng</h2>
-          <p className="text-secondary mb-3">
-            {order.holdActive && order.holdExpiresAt
-              ? `Lượt giữ chỗ hiện còn hiệu lực đến ${formatVnDateTime(order.holdExpiresAt)}. Vui lòng hoàn tất thanh toán trước khi hết hạn.`
-              : "Kiểm tra lại trạng thái thanh toán hoặc phiên giữ chỗ của bạn."}
-          </p>
-          <div className="d-flex flex-wrap gap-2">
-            {order.holdActive ? (
+      {/* Contextual Buyer-Only Actions */}
+      {order.userId === user.id ? (
+        order.status === "PENDING_PAYMENT" ? (
+          <section className="tc-panel tc-panel-accent">
+            <h2 className="h5 fw-bold mb-2">Hoàn tất thanh toán đơn hàng</h2>
+            <p className="text-secondary mb-3">
+              {order.holdActive && order.holdExpiresAt
+                ? `Lượt giữ chỗ hiện còn hiệu lực đến ${formatVnDateTime(order.holdExpiresAt)}. Vui lòng hoàn tất thanh toán trước khi hết hạn.`
+                : "Kiểm tra lại trạng thái thanh toán hoặc phiên giữ chỗ của bạn."}
+            </p>
+            <div className="d-flex flex-wrap gap-2">
+              {order.holdActive ? (
+                <Link
+                  href="/checkout"
+                  className="btn btn-tc-primary px-4 d-inline-flex align-items-center"
+                >
+                  Tiếp tục thanh toán
+                </Link>
+              ) : null}
               <Link
-                href="/checkout"
-                className="btn btn-tc-primary px-4 d-inline-flex align-items-center"
+                href={`/payments/result?orderId=${encodeURIComponent(order.id)}`}
+                className="btn btn-tc-outline px-4 d-inline-flex align-items-center"
               >
-                Tiếp tục thanh toán
+                Kiểm tra trạng thái thanh toán
               </Link>
-            ) : null}
+            </div>
+          </section>
+        ) : order.status === "PAID" ? (
+          <div className="d-flex flex-wrap gap-2">
             <Link
-              href={`/payments/result?orderId=${encodeURIComponent(order.id)}`}
+              href="/me/tickets"
+              className="btn btn-tc-dark px-4 d-inline-flex align-items-center gap-2"
+            >
+              <i className="fa-solid fa-ticket" aria-hidden="true" />
+              <span>Mở ví vé điện tử</span>
+            </Link>
+            <Link
+              href={`/me/refunds?orderId=${encodeURIComponent(order.id)}`}
               className="btn btn-tc-outline px-4 d-inline-flex align-items-center"
             >
-              Kiểm tra trạng thái thanh toán
+              Yêu cầu hoàn vé
             </Link>
           </div>
-        </section>
-      ) : order.status === "PAID" ? (
-        <div className="d-flex flex-wrap gap-2">
-          <Link
-            href="/me/tickets"
-            className="btn btn-tc-dark px-4 d-inline-flex align-items-center gap-2"
-          >
-            <i className="fa-solid fa-ticket" aria-hidden="true" />
-            <span>Mở ví vé điện tử</span>
-          </Link>
-          <Link
-            href={`/me/refunds?orderId=${encodeURIComponent(order.id)}`}
-            className="btn btn-tc-outline px-4 d-inline-flex align-items-center"
-          >
-            Yêu cầu hoàn vé
-          </Link>
-        </div>
+        ) : null
       ) : null}
     </div>
   );

@@ -5,6 +5,7 @@ import { StatusPill } from "@/components/StatusPill";
 import {
   DEFAULT_TICKET_PAGE_SIZE,
   listBuyerTickets,
+  parsePageParam,
   parseTicketStatusFilter,
   type TicketStatus,
 } from "@/features/purchase/buyer-queries";
@@ -53,10 +54,8 @@ export default async function BuyerTicketsPage({ searchParams }: TicketsPageProp
   const sp = await searchParams;
 
   const rawStatus = Array.isArray(sp.status) ? sp.status[0] : sp.status;
-  const rawPage = Array.isArray(sp.page) ? sp.page[0] : sp.page;
   const activeStatus = parseTicketStatusFilter(rawStatus);
-  const parsedPage = Number(rawPage);
-  const page = Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
+  const page = parsePageParam(sp.page);
 
   const result = await listBuyerTickets(user.id, {
     status: activeStatus,

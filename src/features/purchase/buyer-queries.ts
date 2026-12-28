@@ -36,6 +36,20 @@ const TICKET_STATUS_SET = new Set<TicketStatus>([
 export const DEFAULT_BUYER_PAGE_SIZE = 10;
 export const DEFAULT_TICKET_PAGE_SIZE = 9;
 export const MAX_BUYER_PAGE_SIZE = 50;
+export const MAX_BUYER_PAGE = 10_000;
+const PAGE_PARAM_RE = /^\d+$/;
+
+export function parsePageParam(raw?: string | string[]): number {
+  const value = (Array.isArray(raw) ? raw[0] : raw)?.trim();
+  if (!value || !PAGE_PARAM_RE.test(value)) {
+    return 1;
+  }
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > MAX_BUYER_PAGE) {
+    return 1;
+  }
+  return parsed;
+}
 
 export function parseOrderStatusFilter(raw?: string): OrderStatus | undefined {
   if (!raw) return undefined;
@@ -63,10 +77,12 @@ function normalizePagination(
   defaultPageSize = DEFAULT_BUYER_PAGE_SIZE,
 ): { page: number; pageSize: number; offset: number } {
   const safePage =
-    typeof page === "number" && Number.isFinite(page) && page >= 1 ? Math.floor(page) : 1;
+    typeof page === "number" && Number.isSafeInteger(page) && page >= 1
+      ? Math.min(page, MAX_BUYER_PAGE)
+      : 1;
   const safePageSize =
-    typeof pageSize === "number" && Number.isFinite(pageSize) && pageSize >= 1
-      ? Math.min(Math.floor(pageSize), MAX_BUYER_PAGE_SIZE)
+    typeof pageSize === "number" && Number.isSafeInteger(pageSize) && pageSize >= 1
+      ? Math.min(pageSize, MAX_BUYER_PAGE_SIZE)
       : defaultPageSize;
   return {
     page: safePage,
@@ -149,8 +165,8 @@ export async function listBuyerOrders(
 
   const total = Number(countRow?.total ?? 0);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  if (total === 0) {
-    return { items: [], total: 0, page, pageSize, totalPages };
+  if (total === 0 || offset >= total) {
+    return { items: [], total, page, pageSize, totalPages };
   }
 
   const now = new Date();
@@ -594,8 +610,8 @@ export async function listBuyerTickets(
 
   const total = Number(countRow?.total ?? 0);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  if (total === 0) {
-    return { items: [], total: 0, page, pageSize, totalPages };
+  if (total === 0 || offset >= total) {
+    return { items: [], total, page, pageSize, totalPages };
   }
 
   const rows = await db

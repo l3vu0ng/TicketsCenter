@@ -6,6 +6,7 @@ import {
   DEFAULT_BUYER_PAGE_SIZE,
   listBuyerOrders,
   parseOrderStatusFilter,
+  parsePageParam,
   type OrderStatus,
 } from "@/features/purchase/buyer-queries";
 import { BuyerNavTabs } from "@/features/purchase/components/BuyerNavTabs";
@@ -48,10 +49,8 @@ export default async function BuyerOrdersPage({ searchParams }: OrdersPageProps)
   const sp = await searchParams;
 
   const rawStatus = Array.isArray(sp.status) ? sp.status[0] : sp.status;
-  const rawPage = Array.isArray(sp.page) ? sp.page[0] : sp.page;
   const activeStatus = parseOrderStatusFilter(rawStatus);
-  const parsedPage = Number(rawPage);
-  const page = Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
+  const page = parsePageParam(sp.page);
 
   const result = await listBuyerOrders(user.id, {
     status: activeStatus,
@@ -193,12 +192,21 @@ export default async function BuyerOrdersPage({ searchParams }: OrdersPageProps)
 
                   <div className="d-flex flex-wrap justify-content-md-end gap-2">
                     {order.status === "PENDING_PAYMENT" ? (
-                      <Link
-                        href="/checkout"
-                        className="btn btn-tc-primary px-3 d-inline-flex align-items-center"
-                      >
-                        Tiếp tục thanh toán
-                      </Link>
+                      order.holdActive ? (
+                        <Link
+                          href="/checkout"
+                          className="btn btn-tc-primary px-3 d-inline-flex align-items-center"
+                        >
+                          Tiếp tục thanh toán
+                        </Link>
+                      ) : (
+                        <Link
+                          href={`/payments/result?orderId=${encodeURIComponent(order.id)}`}
+                          className="btn btn-tc-outline px-3 d-inline-flex align-items-center"
+                        >
+                          Kiểm tra trạng thái
+                        </Link>
+                      )
                     ) : null}
                     <Link
                       href={`/me/orders/${order.id}`}
