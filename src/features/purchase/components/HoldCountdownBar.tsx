@@ -16,6 +16,7 @@ export interface HoldCountdownBarProps {
   serverNowIso: string;
   totalQuantity: number;
   subtotalAmount: number;
+  hideCheckoutLink?: boolean;
 }
 
 function getRemainingSeconds(expiresAtMs: number, nowMs: number = Date.now()): number {
@@ -37,6 +38,7 @@ export function HoldCountdownBar({
   serverNowIso,
   totalQuantity,
   subtotalAmount,
+  hideCheckoutLink = false,
 }: HoldCountdownBarProps) {
   const router = useRouter();
   const expiresAtMs = new Date(expiresAtIso).getTime();
@@ -135,12 +137,14 @@ export function HoldCountdownBar({
                 </button>
               ) : (
                 <>
-                  <Link
-                    href="/checkout"
-                    className="btn btn-tc-primary px-3 d-inline-flex align-items-center"
-                  >
-                    Tiếp tục thanh toán
-                  </Link>
+                  {!hideCheckoutLink ? (
+                    <Link
+                      href="/checkout"
+                      className="btn btn-tc-primary px-3 d-inline-flex align-items-center"
+                    >
+                      Tiếp tục thanh toán
+                    </Link>
+                  ) : null}
                   <button
                     type="button"
                     className="btn btn-outline-light px-3"

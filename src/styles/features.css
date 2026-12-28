@@ -430,3 +430,54 @@
     top: 140px;
   }
 }
+
+/* Checkout & Coupon Chips (UI-04 / UI-05) */
+.tc-coupon-chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--gray-border);
+  background: var(--white);
+  color: var(--black);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tc-coupon-chip:hover:not(:disabled) {
+  border-color: var(--black);
+}
+
+.tc-coupon-chip.is-active {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.tc-coupon-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tc-result-banner {
+  padding: 28px 24px;
+  border-bottom: 1px solid var(--gray-border);
+  text-align: center;
+}
+
+.tc-result-banner-success {
+  background: #f2fbf5;
+  border-top: 3px solid #16794b;
+}
+
+.tc-result-banner-warning {
+  background: #fffaf0;
+  border-top: 3px solid #b7791f;
+}
+
+.tc-result-banner-danger {
+  background: #fff5f5;
+  border-top: 3px solid var(--primary);
+}
