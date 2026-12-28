@@ -76,28 +76,46 @@ jobs:
   deploy-preview:
     name: CD — Vercel Preview Deploy
     needs: [verify]
-    if: github.event_name == 'pull_request' && secrets.VERCEL_TOKEN != ''
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
+      - name: Check deployment secrets
+        id: check_secrets
+        run: |
+          if [ -z "${{ secrets.VERCEL_TOKEN }}" ] || [ -z "${{ secrets.VERCEL_ORG_ID }}" ] || [ -z "${{ secrets.VERCEL_PROJECT_ID }}" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID chưa được cấu hình — bỏ qua bước deploy preview."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.check_secrets.outputs.ready == 'true'
       - uses: pnpm/action-setup@v4
+        if: steps.check_secrets.outputs.ready == 'true'
         with:
           version: 11
       - uses: actions/setup-node@v4
+        if: steps.check_secrets.outputs.ready == 'true'
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - if: steps.check_secrets.outputs.ready == 'true'
+        run: pnpm install --frozen-lockfile
       - name: Install Vercel CLI
+        if: steps.check_secrets.outputs.ready == 'true'
         run: pnpm add -g vercel@latest
       - name: Pull Vercel Preview Environment
+        if: steps.check_secrets.outputs.ready == 'true'
         run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
       - name: Build Preview Artifact
+        if: steps.check_secrets.outputs.ready == 'true'
         run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
       - name: Deploy Preview
+        if: steps.check_secrets.outputs.ready == 'true'
         id: deploy
         run: |
           URL=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
@@ -125,6 +143,11 @@ jobs:
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
+          if [ -n "${{ secrets.DATABASE_URL }}" ]; then
+            echo "has_db=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_db=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/checkout@v4
         if: steps.check_secrets.outputs.ready == 'true'
@@ -141,7 +164,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run Drizzle migrations & triggers on Supabase PostgreSQL
-        if: steps.check_secrets.outputs.ready == 'true' && secrets.DATABASE_URL != ''
+        if: steps.check_secrets.outputs.ready == 'true' && steps.check_secrets.outputs.has_db == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |

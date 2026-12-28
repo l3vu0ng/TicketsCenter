@@ -13,6 +13,11 @@ export function formatVnd(amount: number): string {
   return `${new Intl.NumberFormat("vi-VN").format(amount)} ₫`;
 }
 
+export function formatCurrencyVnd(amount: number): string {
+  if (amount === 0) return "0 ₫";
+  return `${new Intl.NumberFormat("vi-VN").format(amount)} ₫`;
+}
+
 export interface CouponInput {
   discountType: "PERCENTAGE" | "FIXED_AMOUNT";
   percentageValue?: number | null;

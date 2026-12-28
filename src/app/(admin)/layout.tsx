@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { type NavItem, PortalSidebar } from "@/components/PortalSidebar";
+import { logoutAction } from "@/features/auth/actions";
+import { requireAdmin } from "@/lib/session";
 
 const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Tổng quan", icon: "fa-gauge-high" },
@@ -13,20 +15,38 @@ const ADMIN_NAV: NavItem[] = [
   { href: "/admin/cancellations", label: "Yêu cầu hủy", icon: "fa-ban" },
 ];
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const admin = await requireAdmin({ redirectOnFail: true });
+
   return (
     <div>
       <header className="tc-header tc-no-print">
-        <div className="container-fluid px-4 tc-header-inner">
+        <div className="container-fluid px-4 tc-header-inner flex-wrap">
           <div className="d-flex align-items-center gap-3">
             <Link href="/admin" className="tc-brand">
               TicketsCenter
             </Link>
             <span className="tc-pill tc-pill-red">Quản Trị Hệ Thống</span>
           </div>
-          <Link href="/" className="btn btn-tc-outline px-3 d-inline-flex align-items-center">
-            Xem sàn bán vé
-          </Link>
+          <div className="d-flex align-items-center gap-2">
+            <span className="small text-secondary d-none d-lg-inline me-2">
+              <i className="fa-solid fa-shield-halved me-1 text-danger" aria-hidden="true" />
+              {admin.name}
+            </span>
+            <Link href="/" className="btn btn-tc-outline px-3 d-inline-flex align-items-center">
+              Xem sàn bán vé
+            </Link>
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="btn btn-tc-dark px-3 d-inline-flex align-items-center"
+                title="Đăng xuất"
+              >
+                <i className="fa-solid fa-right-from-bracket me-1" aria-hidden="true" />
+                <span className="d-none d-sm-inline">Đăng xuất</span>
+              </button>
+            </form>
+          </div>
         </div>
       </header>
       <div className="tc-portal-shell">

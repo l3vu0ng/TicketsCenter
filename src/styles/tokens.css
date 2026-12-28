@@ -64,6 +64,12 @@ body {
   font-size: 0.9rem;
 }
 
+.dropdown-item {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
 .form-control:focus,
 .form-select:focus {
   border-color: var(--black);

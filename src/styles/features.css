@@ -51,6 +51,207 @@
   padding: 4px 10px;
 }
 
+.tc-event-sale-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.tc-event-cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--dark);
+  color: var(--white);
+  letter-spacing: 0.06em;
+}
+
+/* Hero Carousel (UI-01) */
+.tc-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--black);
+  border: 1px solid var(--black);
+}
+
+.tc-hero-track {
+  display: flex;
+  transition: transform 0.5s ease;
+}
+
+.tc-hero-slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  min-height: 360px;
+  color: var(--white);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.tc-hero-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(17, 17, 17, 0.88) 0%, rgba(17, 17, 17, 0.45) 60%, rgba(17, 17, 17, 0.15) 100%);
+  pointer-events: none;
+}
+
+.tc-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tc-hero-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dark);
+  color: var(--white);
+}
+
+.tc-hero-caption {
+  position: relative;
+  z-index: 1;
+  padding: 36px 40px 68px;
+  max-width: 720px;
+}
+
+.tc-hero-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #e5e5e5;
+}
+
+.tc-hero-title {
+  font-size: clamp(1.45rem, 2.8vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--white);
+}
+
+.tc-hero-meta {
+  font-size: 0.9rem;
+  color: #e0e0e0;
+}
+
+.tc-hero-price {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--white);
+}
+
+.tc-hero-controls {
+  position: absolute;
+  bottom: 16px;
+  right: 20px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tc-hero-ctrl-btn {
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--white);
+  color: var(--black);
+  border: 1px solid var(--black);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tc-hero-ctrl-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
+
+.tc-hero-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+}
+
+.tc-hero-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+
+.tc-hero-dot.is-active {
+  background: var(--white);
+  transform: scale(1.25);
+}
+
+/* Category Navigation Bar (UI-01) */
+.tc-category-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.tc-category-tab {
+  min-height: 44px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--black);
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+}
+
+.tc-category-tab:hover {
+  border-color: var(--black);
+  color: var(--black);
+}
+
+.tc-category-tab.is-active {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+@media (max-width: 767.98px) {
+  .tc-hero-slide {
+    min-height: 300px;
+  }
+
+  .tc-hero-caption {
+    padding: 24px 20px 76px;
+  }
+
+  .tc-hero-controls {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
 .tc-price {
   color: var(--primary);
   font-weight: 800;
@@ -119,4 +320,298 @@
   color: var(--gray-light);
   text-decoration: line-through;
   cursor: not-allowed;
+}
+
+.tc-seat:disabled {
+  opacity: 1;
+}
+
+.tc-seat-readonly {
+  cursor: default;
+}
+
+/* Sticky Hold Bar & Event Detail (UI-02) */
+.tc-hold-bar-sticky {
+  position: sticky;
+  top: 68px;
+  z-index: 1020;
+  border-bottom: 2px solid var(--primary);
+}
+
+.tc-zone-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.tc-zone-tab {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--gray-border);
+  background: var(--white);
+  color: var(--black);
+  text-align: left;
+  cursor: pointer;
+  flex: 0 0 auto;
+  min-width: 170px;
+}
+
+.tc-zone-tab:hover {
+  border-color: var(--black);
+}
+
+.tc-zone-tab.is-active {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.tc-zone-tab.is-active .text-secondary {
+  color: #cccccc !important;
+}
+
+.tc-seat-stage {
+  background: var(--black);
+  color: var(--white);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+}
+
+.tc-seat-map-scroll {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.tc-seat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.tc-seat-row-label {
+  min-width: 36px;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gray-text);
+  text-align: center;
+}
+
+.tc-seat-legend-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--gray-border);
+  vertical-align: middle;
+}
+
+.tc-stepper-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 992px) {
+  .tc-booking-sidebar-sticky {
+    position: sticky;
+    top: 140px;
+  }
+}
+
+/* Checkout & Coupon Chips (UI-04 / UI-05) */
+.tc-coupon-chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--gray-border);
+  background: var(--white);
+  color: var(--black);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tc-coupon-chip:hover:not(:disabled) {
+  border-color: var(--black);
+}
+
+.tc-coupon-chip.is-active {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.tc-coupon-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tc-result-banner {
+  padding: 28px 24px;
+  border-bottom: 1px solid var(--gray-border);
+  text-align: center;
+}
+
+.tc-result-banner-success {
+  background: #f2fbf5;
+  border-top: 3px solid #16794b;
+}
+
+.tc-result-banner-warning {
+  background: #fffaf0;
+  border-top: 3px solid #b7791f;
+}
+
+.tc-result-banner-danger {
+  background: #fff5f5;
+  border-top: 3px solid var(--primary);
+}
+
+/* Buyer Orders, E-Tickets & Pass (UI-06 / UI-07) */
+.tc-buyer-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tc-buyer-filter-tab {
+  min-height: 44px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--black);
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+}
+
+.tc-buyer-filter-tab:hover {
+  border-color: var(--black);
+  color: var(--black);
+}
+
+.tc-buyer-filter-tab.is-active {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.tc-order-card {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  padding: 20px 24px;
+  transition: border-color 0.15s ease;
+}
+
+.tc-order-card:hover {
+  border-color: var(--black);
+}
+
+.tc-ticket-card {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-top: 3px solid var(--black);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: border-color 0.15s ease;
+}
+
+.tc-ticket-card:hover {
+  border-color: var(--black);
+}
+
+.tc-ticket-card-active {
+  border-top-color: var(--primary);
+}
+
+.tc-ticket-pass {
+  background: var(--white);
+  border: 1px solid var(--black);
+  border-top: 4px solid var(--primary);
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.tc-ticket-pass-header {
+  background: var(--black);
+  color: var(--white);
+  padding: 24px 28px;
+}
+
+.tc-ticket-pass-eyebrow {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e5e5e5;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 3px 10px;
+  margin-bottom: 12px;
+}
+
+.tc-ticket-pass-qr {
+  padding: 28px 24px 24px;
+  text-align: center;
+  background: var(--white);
+  border-bottom: 2px dashed var(--gray-border);
+}
+
+.tc-ticket-qr-img {
+  display: block;
+  margin: 0 auto;
+  border: 1px solid var(--gray-border);
+  background: var(--white);
+  padding: 8px;
+  width: 260px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+}
+
+.tc-ticket-pass-body {
+  padding: 24px 28px;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .tc-ticket-pass {
+    max-width: 100%;
+    border: 2px solid #111111;
+    border-top: 6px solid #111111;
+    break-inside: avoid;
+  }
+
+  .tc-ticket-pass-header {
+    background: #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .tc-ticket-qr-img {
+    border: 1px solid #111111;
+  }
 }

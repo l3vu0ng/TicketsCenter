@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { releaseExpiredHoldsBatch } from "@/features/purchase/hold-service";
+import { isValidCronAuthorization } from "@/lib/cron-auth";
 import { getEnv } from "@/lib/env";
 
 /**
@@ -15,8 +17,14 @@ export async function POST(req: NextRequest) {
 
 async function handleExpireHolds(req: NextRequest) {
   const authHeader = req.headers.get("authorization");
-  if (authHeader !== `Bearer ${getEnv().CRON_SECRET}`) {
+  if (!isValidCronAuthorization(authHeader, getEnv().CRON_SECRET)) {
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   }
-  return NextResponse.json({ ok: true, released: 0 });
+  try {
+    const released = await releaseExpiredHoldsBatch(50);
+    return NextResponse.json({ ok: true, released });
+  } catch (err) {
+    console.error("[cron/expire-holds]", err);
+    return NextResponse.json({ ok: false, error: "INTERNAL_ERROR" }, { status: 500 });
+  }
 }

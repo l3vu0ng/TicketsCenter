@@ -1,7 +1,9 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP, username } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { sendEmail } from "./email";
@@ -43,6 +45,27 @@ export const auth = betterAuth({
     enabled: true,
     window: 15 * 60,
     max: 5,
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          const [user] = await db
+            .select({ status: schema.users.status })
+            .from(schema.users)
+            .where(eq(schema.users.id, session.userId))
+            .limit(1);
+
+          if (!user || user.status !== "ACTIVE") {
+            throw new APIError("FORBIDDEN", {
+              message: "Tài khoản của bạn đã bị vô hiệu hóa.",
+            });
+          }
+
+          return { data: session };
+        },
+      },
+    },
   },
   plugins: [
     username({
