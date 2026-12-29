@@ -953,7 +953,8 @@ export async function publishEvent(adminId: string, eventId: string, commissionR
           eq(commissionRules.organizationId, ev.organizationId),
         ),
       )
-      .limit(1);
+      .limit(1)
+      .for("share");
 
     if (!rule) {
       throw new EventServiceError(
