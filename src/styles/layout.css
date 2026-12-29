@@ -29,19 +29,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  min-height: 68px;
-  padding: 10px 0;
+  flex-wrap: nowrap;
+  gap: 16px;
+  min-height: 64px;
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 
 .tc-brand {
   color: var(--primary);
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 800;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .tc-brand:hover {
@@ -49,33 +52,57 @@
 }
 
 .tc-search-bar {
-  flex: 1;
-  max-width: 600px;
+  flex: 1 1 280px;
+  max-width: 540px;
+  min-width: 0;
   display: flex;
-  border: 1px solid var(--gray-border);
+  flex-wrap: nowrap;
+  align-items: stretch;
+  border: 1px solid var(--black);
+  background: var(--white);
+  transition: box-shadow 0.15s ease;
 }
 
-.tc-search-bar input {
-  border: 0;
+.tc-search-bar:focus-within {
+  box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.14);
+}
+
+.tc-search-bar .form-control {
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+  height: 42px;
+  min-height: 42px;
+  border: 0 !important;
+  background: transparent;
   box-shadow: none !important;
+}
+
+.tc-search-bar .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  height: 42px;
+  min-height: 42px;
+  border: 0 !important;
+  padding: 0 20px;
 }
 
 /* Portal Shell (Organizer & Admin) */
 .tc-portal-shell {
   display: flex;
-  min-height: calc(100vh - 68px);
+  min-height: calc(100vh - 64px);
   background: var(--gray-bg);
 }
 
 .tc-sidebar {
-  width: 224px;
+  width: 220px;
   flex-shrink: 0;
   background: var(--white);
   border-right: 1px solid var(--gray-border);
   padding: 20px 0;
   position: sticky;
-  top: 68px;
-  height: calc(100vh - 68px);
+  top: 64px;
+  height: calc(100vh - 64px);
   overflow-y: auto;
   display: flex;
   flex-direction: column;

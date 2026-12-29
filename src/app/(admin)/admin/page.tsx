@@ -44,19 +44,16 @@ export default async function AdminDashboardPage() {
 
   return (
     <div>
-      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div className="tc-page-header">
         <div>
-          <h1 className="tc-section-title mb-2">Tổng quan hệ thống</h1>
+          <h1 className="tc-section-title mb-1">Tổng quan hệ thống</h1>
           <p className="small text-secondary mb-0">
-            Theo dõi hàng đợi cần xử lý, quy mô toàn sàn và dòng tiền theo giờ Việt Nam (hôm nay:{" "}
+            Hàng đợi cần xử lý, quy mô toàn sàn và dòng tiền theo giờ Việt Nam (hôm nay:{" "}
             <strong className="tc-tabular">{data.today.vnDateLabel}</strong>).
           </p>
         </div>
-        <Link
-          href="/admin/settlements"
-          className="btn btn-tc-outline px-3 d-inline-flex align-items-center"
-        >
-          Xem bảng kê quyết toán →
+        <Link href="/admin/settlements" className="btn btn-tc-outline px-3">
+          Quyết toán →
         </Link>
       </div>
 
@@ -73,18 +70,20 @@ export default async function AdminDashboardPage() {
                     hasPending ? "tc-panel-accent" : ""
                   }`}
                 >
-                  <div className="tc-kpi-label mb-2">
-                    <i className={`fa-solid ${q.icon} me-2`} aria-hidden="true" />
-                    {q.label}
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <span className="tc-kpi-label">
+                      <i className={`fa-solid ${q.icon} me-2`} aria-hidden="true" />
+                      {q.label}
+                    </span>
+                    <i className="fa-solid fa-arrow-right small text-secondary" aria-hidden="true" />
                   </div>
                   <div
-                    className={`h2 fw-bold mb-1 tc-tabular ${
+                    className={`h2 fw-bold mb-0 tc-tabular ${
                       hasPending ? "text-danger" : "text-dark"
                     }`}
                   >
                     {q.count.toLocaleString("vi-VN")}
                   </div>
-                  <div className="small fw-semibold text-secondary">Mở hàng đợi →</div>
                 </Link>
               </div>
             );

@@ -66,7 +66,6 @@ interface ModalTarget {
 
 export function OrganizerCancellationsView({
   orgId,
-  orgName,
   eligibleEvents,
   requests,
   cancelledEvents,
@@ -152,13 +151,6 @@ export function OrganizerCancellationsView({
           {feedback}
         </div>
       ) : null}
-
-      <div className="tc-callout mb-4">
-        <i className="fa-solid fa-circle-info me-2" aria-hidden="true" />
-        Mọi yêu cầu hủy sự kiện của <strong>{orgName}</strong> đều được quản trị viên xem xét trước
-        khi áp dụng. Khi được duyệt hủy, hệ thống sẽ tự động giải phóng lượt giữ chỗ, hủy đơn chờ
-        thanh toán và hoàn tiền toàn bộ vé còn hiệu lực.
-      </div>
 
       {/* Section 1: Eligible Upcoming Published Events */}
       <section className="tc-panel tc-panel-accent mb-4">

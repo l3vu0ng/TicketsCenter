@@ -30,18 +30,13 @@ export default async function AdminOrganizationsPage({
 
   return (
     <div>
-      <div className="mb-4 pb-3 border-bottom">
-        <h1 className="tc-section-title mb-2">Thẩm định hồ sơ Ban Tổ Chức</h1>
-        <p className="small text-secondary mb-0">
-          Duyệt hồ sơ tổ chức, thiết lập chính sách hoa hồng mặc định (5% + 10.000 ₫/đơn) và tự
-          động cấp quyền Quản lý (MANAGER) cho người đại diện.
-        </p>
-      </div>
-
-      <div className="tc-callout mb-4">
-        <strong>Lưu ý phê duyệt:</strong> Phê duyệt sẽ thực hiện nguyên tử trong 1 giao dịch CSDL:
-        cập nhật trạng thái tổ chức, khởi tạo quy tắc hoa hồng, gán người nộp làm{" "}
-        <code>MANAGER</code> hoạt động và ghi nhật ký kiểm toán.
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Thẩm định hồ sơ Ban Tổ Chức</h1>
+          <p className="small text-secondary mb-0">
+            Duyệt hồ sơ đăng ký, thiết lập mức hoa hồng mặc định và cấp quyền quản lý cho đại diện tổ chức.
+          </p>
+        </div>
       </div>
 
       <AdminOrgApprovalList

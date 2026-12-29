@@ -57,12 +57,13 @@ export default async function AdminReportsPage({
 
   return (
     <div>
-      <div className="mb-4">
-        <h1 className="tc-section-title mb-2">Báo cáo toàn sàn</h1>
-        <p className="small text-secondary mb-0">
-          Theo dõi doanh thu theo ngày mua, dòng tiền thực tế, bán vé và công nợ quyết toán toàn
-          sàn.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Báo cáo toàn sàn</h1>
+          <p className="small text-secondary mb-0">
+            Theo dõi doanh thu theo ngày mua, dòng tiền thực tế, bán vé và công nợ quyết toán toàn sàn.
+          </p>
+        </div>
       </div>
 
       <ReportWorkbench

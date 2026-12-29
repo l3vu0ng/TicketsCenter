@@ -59,23 +59,16 @@ export default async function BuyerOrdersPage({ searchParams }: OrdersPageProps)
   });
 
   return (
-    <div className="container py-5" style={{ maxWidth: 960 }}>
+    <div className="container py-4 py-md-5 tc-buyer-shell">
       <BuyerNavTabs active="orders" />
 
-      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div className="tc-page-header">
         <div>
-          <h1 className="tc-section-title mb-2">Đơn hàng của tôi</h1>
-          <p className="text-secondary mb-0">
+          <h1 className="tc-section-title mb-1">Đơn hàng của tôi</h1>
+          <p className="small text-secondary mb-0">
             Theo dõi trạng thái thanh toán, lịch sử giao dịch và vé đã phát hành.
           </p>
         </div>
-        <Link
-          href="/me/tickets"
-          className="btn btn-tc-outline px-3 d-inline-flex align-items-center gap-2"
-        >
-          <i className="fa-solid fa-ticket" aria-hidden="true" />
-          <span>Vé của tôi</span>
-        </Link>
       </div>
 
       <nav className="tc-filter-tabs mb-3" aria-label="Lọc đơn hàng theo trạng thái">

@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { LogoutButton } from "@/components/LogoutButton";
 import { PortalFooter } from "@/components/PortalFooter";
 import { type NavGroup, PortalSidebar } from "@/components/PortalSidebar";
-import { logoutAction } from "@/features/auth/actions";
 import { requireAdmin } from "@/lib/session";
 
 const ADMIN_NAV_GROUPS: NavGroup[] = [
@@ -35,31 +35,22 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div>
       <header className="tc-header tc-no-print">
-        <div className="container-fluid px-4 tc-header-inner flex-wrap">
-          <div className="d-flex align-items-center gap-3">
+        <div className="container-fluid px-3 px-lg-4 tc-header-inner">
+          <div className="d-flex align-items-center gap-3 min-w-0">
             <Link href="/admin" className="tc-brand">
               TicketsCenter
             </Link>
-            <span className="tc-pill tc-pill-red">Quản trị hệ thống</span>
+            <span className="tc-pill tc-pill-red text-nowrap">Quản trị</span>
           </div>
-          <div className="d-flex align-items-center gap-2">
-            <span className="small text-secondary d-none d-lg-inline me-2">
-              <i className="fa-solid fa-shield-halved me-1 text-danger" aria-hidden="true" />
+          <div className="d-flex align-items-center gap-2 flex-shrink-0">
+            <span className="small text-secondary d-none d-xl-inline me-1 text-nowrap">
               {admin.name}
             </span>
-            <Link href="/" className="btn btn-tc-outline px-3 d-inline-flex align-items-center">
-              Xem sàn bán vé
+            <Link href="/" className="btn btn-tc-outline px-3">
+              <i className="fa-solid fa-store" aria-hidden="true" />
+              <span className="d-none d-md-inline">Sàn bán vé</span>
             </Link>
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                className="btn btn-tc-dark px-3 d-inline-flex align-items-center"
-                title="Đăng xuất"
-              >
-                <i className="fa-solid fa-right-from-bracket me-1" aria-hidden="true" />
-                <span className="d-none d-sm-inline">Đăng xuất</span>
-              </button>
-            </form>
+            <LogoutButton redirectTo="/login" />
           </div>
         </div>
       </header>

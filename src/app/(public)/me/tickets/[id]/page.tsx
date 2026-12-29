@@ -32,7 +32,7 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
   const qrDownloadUrl = `/api/tickets/${ticket.id}/qr?size=600`;
 
   return (
-    <div className="container py-5" style={{ maxWidth: 820 }}>
+    <div className="container py-4 py-md-5 tc-buyer-shell">
       <BuyerNavTabs active="tickets" />
 
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 tc-no-print">

@@ -10,6 +10,7 @@
   --gray-subtle: #f2f2f2;
   --gray-surface: #fafafa;
   --gray-border: #e0e0e0;
+  --control-border: #c4c4c4;
   --gray-text: #595959;
   --gray-light: #999999;
 
@@ -113,7 +114,51 @@ body {
 .form-control,
 .form-select {
   min-height: 44px;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.form-control,
+.form-select {
+  border: 1px solid var(--control-border);
+  background-color: var(--white);
+  color: var(--black);
+  padding: 0.5rem 0.875rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input.form-control:not([type="file"]):not([type="color"]):not([type="range"]),
+select.form-select:not([multiple]):not([size]) {
+  height: 44px;
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 88px;
+}
+
+.form-select {
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23111111' stroke-linecap='square' stroke-linejoin='miter' stroke-width='1.75' d='m3 6 5 5 5-5'/%3e%3c/svg%3e");
+  background-size: 14px 10px;
+}
+
+.form-control::placeholder {
+  color: var(--gray-text);
+  opacity: 0.78;
+}
+
+.form-control:hover:not(:disabled):not([readonly]),
+.form-select:hover:not(:disabled) {
+  border-color: var(--black);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background-color: var(--gray-subtle);
+  border-color: var(--gray-border);
+  color: var(--gray-text);
+  opacity: 1;
 }
 
 .dropdown-item {
@@ -125,7 +170,124 @@ body {
 .form-control:focus,
 .form-select:focus {
   border-color: var(--black);
-  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.12);
+  box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.14);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  padding: 0.5rem 1rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn.btn-sm {
+  min-height: 36px;
+  height: auto;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.btn.btn-tc-danger-outline,
+.btn-tc-danger-outline {
+  --bs-btn-color: var(--status-red-fg);
+  --bs-btn-bg: var(--white);
+  --bs-btn-border-color: var(--status-red-fg);
+  --bs-btn-hover-color: var(--white);
+  --bs-btn-hover-bg: var(--primary);
+  --bs-btn-hover-border-color: var(--primary);
+  --bs-btn-active-color: var(--white);
+  --bs-btn-active-bg: var(--primary-hover);
+  --bs-btn-active-border-color: var(--primary-hover);
+  --bs-btn-disabled-color: var(--status-red-fg);
+  --bs-btn-disabled-bg: var(--white);
+  --bs-btn-disabled-border-color: var(--status-red-bd);
+  background-color: var(--white);
+  border: 1px solid var(--status-red-fg);
+  color: var(--status-red-fg);
+  font-weight: 600;
+}
+
+.btn.btn-tc-danger-outline:hover,
+.btn-tc-danger-outline:hover {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
+
+.btn.btn-tc-ghost-light,
+.btn-tc-ghost-light {
+  --bs-btn-color: var(--white);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: rgba(255, 255, 255, 0.55);
+  --bs-btn-hover-color: var(--black);
+  --bs-btn-hover-bg: var(--white);
+  --bs-btn-hover-border-color: var(--white);
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.btn.btn-tc-ghost-light:hover,
+.btn-tc-ghost-light:hover {
+  background-color: var(--white);
+  border-color: var(--white);
+  color: var(--black);
+}
+
+.tc-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--gray-border);
+}
+
+.tc-buyer-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* Underline section navigation tabs (Buyer account shell) */
+.tc-subnav-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--gray-border);
+  margin-bottom: 28px;
+}
+
+.tc-subnav-tab {
+  min-height: 44px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gray-text);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tc-subnav-tab:hover {
+  color: var(--black);
+  border-bottom-color: var(--gray-border);
+}
+
+.tc-subnav-tab.is-active {
+  color: var(--black);
+  font-weight: 700;
+  border-bottom-color: var(--primary);
 }
 
 :focus-visible {

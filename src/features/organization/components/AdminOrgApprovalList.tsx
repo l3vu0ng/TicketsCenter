@@ -171,7 +171,7 @@ export function AdminOrgApprovalList({
         />
       ) : null}
 
-      <div className="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Lọc trạng thái hồ sơ">
+      <div className="tc-filter-tabs mb-4" role="tablist" aria-label="Lọc trạng thái hồ sơ">
         {tabs.map((tab) => {
           const active = activeTab === tab.key;
           return (
@@ -180,19 +180,11 @@ export function AdminOrgApprovalList({
               type="button"
               role="tab"
               aria-selected={active}
-              className={`btn px-3 d-inline-flex align-items-center gap-2 ${
-                active ? "btn-tc-dark" : "btn-tc-outline"
-              }`}
+              className={`tc-filter-tab${active ? " is-active" : ""}`}
               onClick={() => setActiveTab(tab.key)}
             >
               <span>{tab.label}</span>
-              <span
-                className={`badge tc-tabular ${
-                  active ? "bg-danger text-white" : "bg-light text-dark border"
-                }`}
-              >
-                {tab.count}
-              </span>
+              <span className="tc-tabular opacity-75">({tab.count})</span>
             </button>
           );
         })}

@@ -192,8 +192,8 @@ export async function getOrganizerDashboardData(
           eq(events.organizationId, orgId),
           eq(refunds.status, "COMPLETED"),
           eq(refunds.purpose, "CUSTOMER_REFUND"),
-          gte(sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt})`, windowStartUtc),
-          lt(sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt})`, windowEndUtc),
+          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) >= ${windowStartUtc.toISOString()}::timestamptz`,
+          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) < ${windowEndUtc.toISOString()}::timestamptz`,
         ),
       )
       .groupBy(refundDayExpr),
@@ -429,8 +429,8 @@ export async function getAdminDashboardData(now = new Date()): Promise<AdminDash
         and(
           eq(refunds.status, "COMPLETED"),
           eq(refunds.purpose, "CUSTOMER_REFUND"),
-          gte(sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt})`, todayStartUtc),
-          lt(sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt})`, windowEndUtc),
+          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) >= ${todayStartUtc.toISOString()}::timestamptz`,
+          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) < ${windowEndUtc.toISOString()}::timestamptz`,
         ),
       ),
     db
@@ -457,8 +457,8 @@ export async function getAdminDashboardData(now = new Date()): Promise<AdminDash
         and(
           eq(refunds.status, "COMPLETED"),
           eq(refunds.purpose, "CUSTOMER_REFUND"),
-          gte(sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt})`, windowStartUtc),
-          lt(sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt})`, windowEndUtc),
+          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) >= ${windowStartUtc.toISOString()}::timestamptz`,
+          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) < ${windowEndUtc.toISOString()}::timestamptz`,
         ),
       )
       .groupBy(refundDayExpr),

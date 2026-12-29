@@ -77,15 +77,16 @@ export function ProfilePanel({ data }: ProfilePanelProps) {
   }
 
   return (
-    <div className="container py-5" style={{ maxWidth: 920 }}>
-      {/* Buyer Navigation Tabs */}
+    <div className="container py-4 py-md-5 tc-buyer-shell">
       <BuyerNavTabs active="profile" />
 
-      <div className="mb-4">
-        <h1 className="tc-section-title mb-2">Hồ sơ tài khoản</h1>
-        <p className="text-secondary mb-0">
-          Quản lý thông tin cá nhân, bảo mật mật khẩu và các tổ chức bạn tham gia.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Hồ sơ tài khoản</h1>
+          <p className="small text-secondary mb-0">
+            Quản lý thông tin cá nhân, bảo mật mật khẩu và các tổ chức bạn tham gia.
+          </p>
+        </div>
       </div>
 
       {/* Unverified Email Banner */}

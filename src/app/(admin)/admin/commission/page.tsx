@@ -47,11 +47,13 @@ export default async function AdminCommissionPage({
 
   return (
     <div>
-      <div className="mb-4">
-        <h1 className="tc-section-title mb-2">Chính sách hoa hồng</h1>
-        <p className="small text-secondary mb-0">
-          Quản lý tỷ lệ và phí cố định mỗi đơn; chính sách đã gắn sự kiện sẽ tự động khóa.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Chính sách hoa hồng</h1>
+          <p className="small text-secondary mb-0">
+            Quản lý tỷ lệ và phí cố định mỗi đơn; chính sách đã gắn sự kiện sẽ tự động khóa.
+          </p>
+        </div>
       </div>
 
       <CommissionRulesManager

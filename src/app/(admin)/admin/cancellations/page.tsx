@@ -41,12 +41,13 @@ export default async function AdminCancellationsPage({
 
   return (
     <div>
-      <div className="mb-4 pb-3 border-bottom">
-        <h1 className="tc-section-title mb-2">Quản lý hủy sự kiện</h1>
-        <p className="small text-secondary mb-0">
-          Xét duyệt yêu cầu hủy từ ban tổ chức hoặc thực hiện hủy trực tiếp sự kiện khẩn cấp kèm
-          hoàn vé tự động.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Quản lý hủy sự kiện</h1>
+          <p className="small text-secondary mb-0">
+            Xét duyệt yêu cầu hủy từ ban tổ chức hoặc thực hiện hủy trực tiếp sự kiện khẩn cấp kèm hoàn vé tự động.
+          </p>
+        </div>
       </div>
 
       <AdminCancellationsView

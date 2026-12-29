@@ -34,12 +34,13 @@ export default async function OrganizerCancellationsPage() {
 
   return (
     <div>
-      <div className="mb-4 pb-3 border-bottom">
-        <h1 className="tc-section-title mb-2">Yêu cầu hủy sự kiện</h1>
-        <p className="small text-secondary mb-0">
-          Gửi yêu cầu hủy cho các sự kiện sắp diễn ra của tổ chức và theo dõi quyết định duyệt từ
-          quản trị viên.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Yêu cầu hủy sự kiện</h1>
+          <p className="small text-secondary mb-0">
+            Gửi yêu cầu hủy cho các sự kiện sắp diễn ra của tổ chức và theo dõi quyết định duyệt từ quản trị viên.
+          </p>
+        </div>
       </div>
 
       <OrganizerCancellationsView

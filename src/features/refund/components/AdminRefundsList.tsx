@@ -126,7 +126,7 @@ export function AdminRefundsList({
             <select
               id="admin-refund-purpose"
               className="form-select"
-              style={{ minHeight: 44, minWidth: 210, borderRadius: 0 }}
+              style={{ minWidth: 210 }}
               value={purposeFilter}
               onChange={(e) => applyFilters(e.target.value, pageSize)}
             >
@@ -143,7 +143,7 @@ export function AdminRefundsList({
             <select
               id="admin-refund-pagesize"
               className="form-select tc-tabular"
-              style={{ minHeight: 44, minWidth: 120, borderRadius: 0 }}
+              style={{ minWidth: 120 }}
               value={pageSize}
               onChange={(e) => applyFilters(purposeFilter, Number(e.target.value))}
             >

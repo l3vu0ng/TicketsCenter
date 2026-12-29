@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
-import { logoutAction } from "@/features/auth/actions";
 import type { SessionUser } from "@/lib/session";
+import { LogoutButton } from "./LogoutButton";
 
 interface UserMenuProps {
   user: SessionUser;
@@ -204,16 +204,7 @@ export function UserMenu({ user }: UserMenuProps) {
           </div>
 
           <div className="py-1">
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                role="menuitem"
-                className="dropdown-item py-2 px-3 text-danger fw-semibold d-flex align-items-center gap-2 w-100 border-0 bg-transparent text-start"
-              >
-                <i className="fa-solid fa-right-from-bracket" aria-hidden="true" />
-                <span>Đăng xuất</span>
-              </button>
-            </form>
+            <LogoutButton redirectTo="/" variant="menu-item" />
           </div>
         </div>
       ) : null}

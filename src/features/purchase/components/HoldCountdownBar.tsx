@@ -130,7 +130,7 @@ export function HoldCountdownBar({
               {isExpired ? (
                 <button
                   type="button"
-                  className="btn btn-outline-light btn-sm px-3"
+                  className="btn btn-tc-ghost-light btn-sm px-3"
                   onClick={() => router.refresh()}
                 >
                   Cập nhật lại
@@ -147,7 +147,7 @@ export function HoldCountdownBar({
                   ) : null}
                   <button
                     type="button"
-                    className="btn btn-outline-light px-3"
+                    className="btn btn-tc-ghost-light px-3"
                     onClick={() => {
                       setCancelError(null);
                       setModalOpen(true);

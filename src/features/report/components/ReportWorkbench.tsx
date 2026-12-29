@@ -46,7 +46,7 @@ function KpiCard({
 }) {
   return (
     <div className={`tc-panel h-100 p-3${accent ? " tc-panel-accent" : ""}`}>
-      <div className="small text-secondary fw-semibold mb-1">{label}</div>
+      <div className="tc-kpi-label mb-1">{label}</div>
       <div className={`h4 fw-bold mb-0 tc-tabular${valueClassName ? ` ${valueClassName}` : ""}`}>
         {value}
       </div>

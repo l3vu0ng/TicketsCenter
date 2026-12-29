@@ -31,9 +31,11 @@ export function EventCard({ event }: EventCardProps) {
           </div>
         )}
         <span className="tc-event-category-badge">{event.categoryName}</span>
-        <span className="tc-event-sale-badge">
-          <StatusPill status={event.saleBadge} label={badge.label} variant={badge.variant} />
-        </span>
+        {event.saleBadge !== "ON_SALE" ? (
+          <span className="tc-event-sale-badge">
+            <StatusPill status={event.saleBadge} label={badge.label} variant={badge.variant} />
+          </span>
+        ) : null}
       </div>
 
       <div className="p-3 d-flex flex-column flex-grow-1">
@@ -57,11 +59,8 @@ export function EventCard({ event }: EventCardProps) {
           <span className="tc-price tc-tabular">
             {event.minPrice !== null ? `Từ ${formatVnd(event.minPrice)}` : "Đang cập nhật"}
           </span>
-          <span
-            className="btn btn-tc-outline btn-sm px-3 d-inline-flex align-items-center pe-none"
-            aria-hidden="true"
-          >
-            Xem chi tiết
+          <span className="tc-event-card-arrow small fw-semibold" aria-hidden="true">
+            <i className="fa-solid fa-arrow-right" />
           </span>
         </div>
       </div>

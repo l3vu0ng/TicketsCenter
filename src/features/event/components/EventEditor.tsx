@@ -460,7 +460,7 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
             {!isNew && status === "DRAFT" ? (
               <button
                 type="button"
-                className="btn btn-outline-danger px-4"
+                className="btn btn-tc-danger-outline px-4"
                 style={{ borderRadius: 0, minHeight: 44 }}
                 onClick={() => {
                   setModalError(null);

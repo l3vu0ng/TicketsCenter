@@ -281,10 +281,15 @@ export function AuditLogsViewer({
         onSubmit={handleSubmit}
         method="get"
         action="/admin/audit"
-        className="tc-panel mb-4"
+        className="tc-panel p-3 p-md-4 mb-4"
         aria-label="Bộ lọc nhật ký hệ thống"
       >
-        <div className="row g-3">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 className="h6 fw-bold mb-0">Bộ lọc nhật ký</h2>
+          <span className="small text-secondary">Múi giờ Việt Nam (UTC+7)</span>
+        </div>
+
+        <div className="row g-3 align-items-end">
           <div className="col-sm-6 col-lg-3">
             <label htmlFor="audit-from-date" className="form-label small fw-semibold mb-1">
               Từ ngày
@@ -311,7 +316,6 @@ export function AuditLogsViewer({
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
             />
-            <div className="form-text mt-1">Múi giờ Việt Nam (UTC+7)</div>
           </div>
 
           <div className="col-sm-6 col-lg-3">
@@ -407,16 +411,14 @@ export function AuditLogsViewer({
           <div className="col-12 d-flex flex-wrap justify-content-end gap-2 pt-1">
             <button
               type="button"
-              className="btn btn-tc-outline text-nowrap px-4"
-              style={{ minHeight: 44 }}
+              className="btn btn-tc-outline px-4"
               onClick={handleReset}
             >
               Đặt lại
             </button>
             <button
               type="submit"
-              className="btn btn-tc-dark text-nowrap px-4"
-              style={{ minHeight: 44 }}
+              className="btn btn-tc-dark px-4"
             >
               Lọc nhật ký
             </button>

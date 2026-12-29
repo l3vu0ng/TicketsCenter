@@ -435,7 +435,7 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
                       {canEditLayout ? (
                         <button
                           type="button"
-                          className="btn btn-outline-danger btn-sm px-3"
+                          className="btn btn-tc-danger-outline btn-sm px-3"
                           style={{ borderRadius: 0, minHeight: 44 }}
                           disabled={isBusy}
                           onClick={() => {

@@ -104,11 +104,13 @@ export default async function AdminSettlementsPage({
 
   return (
     <div>
-      <div className="mb-4">
-        <h1 className="tc-section-title mb-2">Quyết toán & Chi trả</h1>
-        <p className="small text-secondary mb-0">
-          Tổng hợp từng đơn đã thanh toán, chốt bảng kê và ghi nhận chi trả cho ban tổ chức.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Quyết toán &amp; Chi trả</h1>
+          <p className="small text-secondary mb-0">
+            Tổng hợp từng đơn đã thanh toán, chốt bảng kê và ghi nhận chi trả cho ban tổ chức.
+          </p>
+        </div>
       </div>
 
       <SettlementWorkbench
