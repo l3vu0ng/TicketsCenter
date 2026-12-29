@@ -1,0 +1,18 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Ping production /api/health every 3 days at 03:00 UTC to prevent Supabase Free 7-day auto-pause
+    - cron: "0 3 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    name: Ping /api/health
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health check production endpoint
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 \
+            "https://ticketscenter.vercel.app/api/health"
+          echo ""
