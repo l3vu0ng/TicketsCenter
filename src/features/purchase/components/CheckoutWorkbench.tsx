@@ -92,6 +92,14 @@ export function CheckoutWorkbench({
   const couponControlsDisabled =
     hasPendingPayment || isCouponPending || isPaymentPending || subtotalAmount === 0;
 
+  const sortedSuggestedCoupons = [...suggestedCoupons].sort(
+    (a, b) => b.discountAmount - a.discountAmount,
+  );
+  const bestSuggestedCoupon =
+    sortedSuggestedCoupons.length > 0 && sortedSuggestedCoupons[0]!.discountAmount > 0
+      ? sortedSuggestedCoupons[0]!
+      : null;
+
   function applyCode(rawCode: string) {
     const trimmed = rawCode.trim();
     if (!trimmed) {
@@ -324,14 +332,27 @@ export function CheckoutWorkbench({
                     Mã giảm giá (tối đa 30%)
                   </label>
 
-                  {suggestedCoupons.length > 0 ? (
+                  {sortedSuggestedCoupons.length > 0 ? (
                     <div className="mb-3">
-                      <div className="small text-secondary mb-2">
-                        Gợi ý mã giảm nhiều nhất cho đơn của bạn:
+                      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <span className="small text-secondary">
+                          Gợi ý mã giảm tốt nhất cho đơn của bạn:
+                        </span>
+                        {bestSuggestedCoupon && appliedCouponCode !== bestSuggestedCoupon.code ? (
+                          <button
+                            type="button"
+                            className="btn btn-tc-danger-outline btn-sm px-2 py-1"
+                            disabled={couponControlsDisabled}
+                            onClick={() => applyCode(bestSuggestedCoupon.code)}
+                          >
+                            Áp mã tiết kiệm nhất
+                          </button>
+                        ) : null}
                       </div>
                       <div className="d-flex flex-wrap gap-2">
-                        {suggestedCoupons.map((coupon) => {
+                        {sortedSuggestedCoupons.map((coupon, idx) => {
                           const isApplied = appliedCouponCode === coupon.code;
+                          const isBest = idx === 0 && coupon.discountAmount > 0;
                           return (
                             <button
                               key={coupon.id}
@@ -344,6 +365,9 @@ export function CheckoutWorkbench({
                               <span className="tc-tabular small">
                                 -{formatVnd(coupon.discountAmount)}
                               </span>
+                              {isBest ? (
+                                <span className="tc-coupon-best-tag">Tiết kiệm nhất</span>
+                              ) : null}
                             </button>
                           );
                         })}

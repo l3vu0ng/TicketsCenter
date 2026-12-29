@@ -4,6 +4,8 @@ import { eventCategories, events, organizations, zones } from "@/db/schema";
 import type { EventCategoryOption } from "./queries";
 
 export type CatalogSort = "soonest" | "price_asc" | "price_desc" | "newest";
+export type CatalogTimeRange = "all" | "this_week" | "this_month";
+export type CatalogPriceRange = "all" | "under_500k" | "500k_1500k" | "over_1500k";
 export type SaleBadge = "ON_SALE" | "UPCOMING_SALE" | "SALE_ENDED";
 
 export const DEFAULT_CATALOG_PAGE_SIZE = 9;
@@ -11,11 +13,20 @@ export const MAX_CATALOG_PAGE_SIZE = 24;
 export const MAX_KEYWORD_LENGTH = 100;
 
 const VALID_SORTS = new Set<CatalogSort>(["soonest", "price_asc", "price_desc", "newest"]);
+const VALID_TIME_RANGES = new Set<CatalogTimeRange>(["all", "this_week", "this_month"]);
+const VALID_PRICE_RANGES = new Set<CatalogPriceRange>([
+  "all",
+  "under_500k",
+  "500k_1500k",
+  "over_1500k",
+]);
 
 export interface CatalogSearchParams {
   keyword: string;
   category: string;
   sort: CatalogSort;
+  timeRange: CatalogTimeRange;
+  priceRange: CatalogPriceRange;
   page: number;
   pageSize: number;
 }
@@ -74,6 +85,16 @@ export function parseCatalogSearchParams(raw?: RawCatalogSearchParams): CatalogS
     ? (rawSort as CatalogSort)
     : "soonest";
 
+  const rawTimeRange = firstParam(raw?.timeRange).trim();
+  const timeRange: CatalogTimeRange = VALID_TIME_RANGES.has(rawTimeRange as CatalogTimeRange)
+    ? (rawTimeRange as CatalogTimeRange)
+    : "all";
+
+  const rawPriceRange = firstParam(raw?.priceRange).trim();
+  const priceRange: CatalogPriceRange = VALID_PRICE_RANGES.has(rawPriceRange as CatalogPriceRange)
+    ? (rawPriceRange as CatalogPriceRange)
+    : "all";
+
   const parsedPage = Number.parseInt(firstParam(raw?.page), 10);
   const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
 
@@ -83,7 +104,7 @@ export function parseCatalogSearchParams(raw?: RawCatalogSearchParams): CatalogS
       ? Math.min(parsedPageSize, MAX_CATALOG_PAGE_SIZE)
       : DEFAULT_CATALOG_PAGE_SIZE;
 
-  return { keyword, category, sort, page, pageSize };
+  return { keyword, category, sort, timeRange, priceRange, page, pageSize };
 }
 
 /**
@@ -125,6 +146,14 @@ export async function listPublicCatalogEvents(
   const category = (rawParams.category ?? "").trim().toLowerCase().slice(0, MAX_KEYWORD_LENGTH);
   const sort: CatalogSort =
     rawParams.sort && VALID_SORTS.has(rawParams.sort) ? rawParams.sort : "soonest";
+  const timeRange: CatalogTimeRange =
+    rawParams.timeRange && VALID_TIME_RANGES.has(rawParams.timeRange)
+      ? rawParams.timeRange
+      : "all";
+  const priceRange: CatalogPriceRange =
+    rawParams.priceRange && VALID_PRICE_RANGES.has(rawParams.priceRange)
+      ? rawParams.priceRange
+      : "all";
   const requestedPage =
     typeof rawParams.page === "number" && Number.isFinite(rawParams.page) && rawParams.page >= 1
       ? Math.floor(rawParams.page)
@@ -161,7 +190,13 @@ export async function listPublicCatalogEvents(
     conditions.push(eq(eventCategories.slug, category));
   }
 
-  const whereClause = and(...conditions);
+  if (timeRange === "this_week") {
+    const endOfWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    conditions.push(sql`${events.startTime} >= ${now.toISOString()}::timestamptz AND ${events.startTime} <= ${endOfWeek.toISOString()}::timestamptz`);
+  } else if (timeRange === "this_month") {
+    const endOfMonth = new Date(now.getTime() + 31 * 24 * 60 * 60 * 1000);
+    conditions.push(sql`${events.startTime} >= ${now.toISOString()}::timestamptz AND ${events.startTime} <= ${endOfMonth.toISOString()}::timestamptz`);
+  }
 
   const minPriceSq = db
     .select({
@@ -171,6 +206,18 @@ export async function listPublicCatalogEvents(
     .from(zones)
     .groupBy(zones.eventId)
     .as("zone_prices");
+
+  if (priceRange === "under_500k") {
+    conditions.push(sql`${minPriceSq.minPrice} IS NOT NULL AND ${minPriceSq.minPrice} < 500000`);
+  } else if (priceRange === "500k_1500k") {
+    conditions.push(
+      sql`${minPriceSq.minPrice} IS NOT NULL AND ${minPriceSq.minPrice} >= 500000 AND ${minPriceSq.minPrice} <= 1500000`,
+    );
+  } else if (priceRange === "over_1500k") {
+    conditions.push(sql`${minPriceSq.minPrice} IS NOT NULL AND ${minPriceSq.minPrice} > 1500000`);
+  }
+
+  const whereClause = and(...conditions);
 
   const runItemQuery = (pageOffset: number) =>
     db
@@ -198,7 +245,12 @@ export async function listPublicCatalogEvents(
       .limit(pageSize)
       .offset(pageOffset);
 
-  const shouldLoadFeatured = keyword.length === 0 && category.length === 0 && requestedPage === 1;
+  const shouldLoadFeatured =
+    keyword.length === 0 &&
+    category.length === 0 &&
+    timeRange === "all" &&
+    priceRange === "all" &&
+    requestedPage === 1;
 
   const featuredQuery = shouldLoadFeatured
     ? db
@@ -234,6 +286,7 @@ export async function listPublicCatalogEvents(
       .from(events)
       .innerJoin(organizations, eq(events.organizationId, organizations.id))
       .innerJoin(eventCategories, eq(events.categoryId, eventCategories.id))
+      .leftJoin(minPriceSq, eq(events.id, minPriceSq.eventId))
       .where(whereClause),
     db
       .select({

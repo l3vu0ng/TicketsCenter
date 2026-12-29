@@ -11,6 +11,8 @@ describe("parseCatalogSearchParams", () => {
       keyword: "",
       category: "",
       sort: "soonest",
+      timeRange: "all",
+      priceRange: "all",
       page: 1,
       pageSize: 9,
     });
@@ -18,9 +20,20 @@ describe("parseCatalogSearchParams", () => {
       keyword: "",
       category: "",
       sort: "soonest",
+      timeRange: "all",
+      priceRange: "all",
       page: 1,
       pageSize: 9,
     });
+  });
+
+  it("validates timeRange and priceRange with safe fallbacks", () => {
+    expect(
+      parseCatalogSearchParams({ timeRange: "this_week", priceRange: "under_500k" }),
+    ).toMatchObject({ timeRange: "this_week", priceRange: "under_500k" });
+    expect(
+      parseCatalogSearchParams({ timeRange: "invalid", priceRange: "drop" }),
+    ).toMatchObject({ timeRange: "all", priceRange: "all" });
   });
 
   it("trims and truncates keyword to 100 characters", () => {

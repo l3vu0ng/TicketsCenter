@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddToCalendarActions } from "@/components/AddToCalendarActions";
 import { StatusPill, TICKET_STATUS_META } from "@/components/StatusPill";
 import { getBuyerTicketDetail } from "@/features/purchase/buyer-queries";
 import { BuyerNavTabs } from "@/features/purchase/components/BuyerNavTabs";
@@ -79,7 +80,9 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
             height={260}
             className="tc-ticket-qr-img"
           />
-          <p className="tc-mono fw-bold fs-5 mt-3 mb-1 text-dark">{ticket.ticketCode}</p>
+          <p className="tc-mono tc-selectable fw-bold fs-5 mt-3 mb-1 text-dark">
+            {ticket.ticketCode}
+          </p>
           <p className="small text-secondary mb-0">
             Xuất trình mã QR này tại cổng soát vé của sự kiện.
           </p>
@@ -170,6 +173,15 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
               <i className="fa-solid fa-download" aria-hidden="true" />
               <span>Tải ảnh mã QR</span>
             </a>
+            <AddToCalendarActions
+              uid={ticket.id}
+              title={ticket.event.title}
+              location={ticket.event.venueAddress || ticket.event.venueName}
+              description={`Mã vé: ${ticket.ticketCode} · Khu vực: ${ticket.zoneName}${ticket.seatLabel ? ` · Ghế ${ticket.seatLabel}` : ""}`}
+              startTimeIso={ticket.event.startTime.toISOString()}
+              endTimeIso={ticket.event.endTime.toISOString()}
+              filename={`ticket-${ticket.ticketCode}.ics`}
+            />
           </div>
         </div>
       </article>
