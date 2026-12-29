@@ -53,10 +53,25 @@ export interface ExecuteRefundTransferResult {
   failureReason?: string | null;
 }
 
-function isPgUniqueViolation(err: unknown): boolean {
+function isPgUniqueViolation(err: unknown, expectedConstraint: string): boolean {
   if (!err || typeof err !== "object") return false;
-  const e = err as { code?: unknown; cause?: { code?: unknown } };
-  return e.code === "23505" || e.cause?.code === "23505";
+  const e = err as {
+    code?: unknown;
+    constraint_name?: unknown;
+    constraint?: unknown;
+    cause?: {
+      code?: unknown;
+      constraint_name?: unknown;
+      constraint?: unknown;
+    };
+  };
+  const code = e.code ?? e.cause?.code;
+  const constraint =
+    e.constraint_name ??
+    e.constraint ??
+    e.cause?.constraint_name ??
+    e.cause?.constraint;
+  return code === "23505" && constraint === expectedConstraint;
 }
 
 function assertUuid(value: string, label: string): void {
@@ -784,7 +799,7 @@ export async function createCustomerRefundRequest(
     if (err instanceof RefundServiceError) {
       throw err;
     }
-    if (isPgUniqueViolation(err)) {
+    if (isPgUniqueViolation(err, "ux_refund_tickets_one_open")) {
       throw new RefundServiceError(
         "TICKET_ALREADY_REFUNDING",
         "Một hoặc nhiều vé đã nằm trong yêu cầu hoàn tiền đang mở.",
@@ -908,7 +923,7 @@ export async function retryRefundTransfer(
       .set({
         reviewerId: adminId,
         ...(parsed.data.adminNote !== undefined ? { adminNote: parsed.data.adminNote } : {}),
-        decidedAt: now,
+        decidedAt: sql`coalesce(${refunds.decidedAt}, ${now})`,
         updatedAt: now,
       })
       .where(eq(refunds.id, graph.refund.id));

@@ -86,7 +86,13 @@ export default async function BuyerRefundsPage({ searchParams }: BuyerRefundsPag
 
       {submitted ? (
         <div
-          className="mb-4 px-3 py-3 border border-success bg-light text-success small fw-semibold"
+          className="mb-4 px-3 py-3 small fw-semibold"
+          style={{
+            background: "var(--status-success-bg)",
+            color: "var(--status-success-fg)",
+            border: "1px solid var(--status-success-bd)",
+            borderRadius: 0,
+          }}
           role="status"
         >
           Đã gửi yêu cầu hoàn vé thành công. Vé được chọn đã chuyển sang trạng thái chờ hoàn tiền

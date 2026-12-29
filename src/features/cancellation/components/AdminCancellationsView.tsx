@@ -96,7 +96,10 @@ export function AdminCancellationsView({
   const [reasonText, setReasonText] = useState("");
   const [modalError, setModalError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    message: string;
+    retryableRefunds?: number;
+  } | null>(null);
   const [selectedDirectEventId, setSelectedDirectEventId] = useState(
     directCancelCandidates[0]?.id ?? "",
   );
@@ -168,9 +171,10 @@ export function AdminCancellationsView({
         }
         const s = res.data;
         setModal(null);
-        setFeedback(
-          `Đã duyệt hủy sự kiện "${modal.req.eventTitle}": giải phóng ${s.releasedHolds} giữ chỗ, hủy ${s.cancelledPendingOrders} đơn chờ thanh toán, tự động hoàn tất ${s.autoApprovedRefunds} yêu cầu hoàn có sẵn, tạo ${s.createdCancellationRefunds} hoàn tiền tự động${s.usedTicketExceptions > 0 ? `, ghi nhận ${s.usedTicketExceptions} vé đã sử dụng vào nhật ký ngoại lệ` : ""}.`,
-        );
+        setFeedback({
+          message: `Đã duyệt hủy sự kiện "${modal.req.eventTitle}": giải phóng ${s.releasedHolds} giữ chỗ, hủy ${s.cancelledPendingOrders} đơn chờ thanh toán, tự động hoàn tất ${s.autoApprovedRefunds} yêu cầu hoàn có sẵn, hoàn tất ${s.createdCancellationRefunds} hoàn tiền tự động${s.retryableRefunds > 0 ? `, ${s.retryableRefunds} khoản hoàn đang ở trạng thái cần thử lại` : ""}${s.usedTicketExceptions > 0 ? `, ghi nhận ${s.usedTicketExceptions} vé đã sử dụng vào nhật ký ngoại lệ` : ""}.`,
+          retryableRefunds: s.retryableRefunds,
+        });
         router.refresh();
       } else if (modal.kind === "reject") {
         const res = await rejectCancellationRequestAction({
@@ -183,7 +187,9 @@ export function AdminCancellationsView({
           return;
         }
         setModal(null);
-        setFeedback(`Đã từ chối yêu cầu hủy của sự kiện "${modal.req.eventTitle}".`);
+        setFeedback({
+          message: `Đã từ chối yêu cầu hủy của sự kiện "${modal.req.eventTitle}".`,
+        });
         router.refresh();
       } else if (modal.kind === "direct") {
         const res = await adminCancelEventDirectlyAction({
@@ -199,9 +205,10 @@ export function AdminCancellationsView({
         const s = res.data;
         setModal(null);
         setSelectedDirectEventId("");
-        setFeedback(
-          `Đã hủy trực tiếp sự kiện "${modal.candidate.title}": giải phóng ${s.releasedHolds} giữ chỗ, hủy ${s.cancelledPendingOrders} đơn chờ thanh toán, tự động hoàn tất ${s.autoApprovedRefunds} yêu cầu hoàn có sẵn, tạo ${s.createdCancellationRefunds} hoàn tiền tự động${s.usedTicketExceptions > 0 ? `, ghi nhận ${s.usedTicketExceptions} vé đã sử dụng vào nhật ký ngoại lệ` : ""}.`,
-        );
+        setFeedback({
+          message: `Đã hủy trực tiếp sự kiện "${modal.candidate.title}": giải phóng ${s.releasedHolds} giữ chỗ, hủy ${s.cancelledPendingOrders} đơn chờ thanh toán, tự động hoàn tất ${s.autoApprovedRefunds} yêu cầu hoàn có sẵn, hoàn tất ${s.createdCancellationRefunds} hoàn tiền tự động${s.retryableRefunds > 0 ? `, ${s.retryableRefunds} khoản hoàn đang ở trạng thái cần thử lại` : ""}${s.usedTicketExceptions > 0 ? `, ghi nhận ${s.usedTicketExceptions} vé đã sử dụng vào nhật ký ngoại lệ` : ""}.`,
+          retryableRefunds: s.retryableRefunds,
+        });
         router.refresh();
       }
     } catch {
@@ -217,11 +224,33 @@ export function AdminCancellationsView({
     <div>
       {feedback ? (
         <div
-          className="mb-4 px-3 py-3 border border-success bg-light text-success small fw-semibold"
+          className="mb-4 px-3 py-3 small fw-semibold"
+          style={{
+            background: "var(--status-success-bg)",
+            color: "var(--status-success-fg)",
+            border: "1px solid var(--status-success-bd)",
+            borderRadius: 0,
+          }}
           role="status"
         >
-          <i className="fa-solid fa-circle-check me-2" aria-hidden="true" />
-          {feedback}
+          <div>
+            <i className="fa-solid fa-circle-check me-2" aria-hidden="true" />
+            {feedback.message}
+          </div>
+          {feedback.retryableRefunds && feedback.retryableRefunds > 0 ? (
+            <div className="mt-2">
+              Có <span className="tc-tabular">{feedback.retryableRefunds}</span> khoản hoàn tiền
+              chưa thể chuyển tự động.{" "}
+              <Link
+                href="/admin/refunds?status=RETRYABLE"
+                className="text-decoration-underline"
+                style={{ color: "inherit" }}
+              >
+                Xử lý tại Hoàn tiền cần thử lại
+              </Link>
+              .
+            </div>
+          ) : null}
         </div>
       ) : null}
 

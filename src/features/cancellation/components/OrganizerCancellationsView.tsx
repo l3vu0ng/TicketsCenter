@@ -139,7 +139,13 @@ export function OrganizerCancellationsView({
     <div>
       {feedback ? (
         <div
-          className="mb-4 px-3 py-3 border border-success bg-light text-success small fw-semibold"
+          className="mb-4 px-3 py-3 small fw-semibold"
+          style={{
+            background: "var(--status-success-bg)",
+            color: "var(--status-success-fg)",
+            border: "1px solid var(--status-success-bd)",
+            borderRadius: 0,
+          }}
           role="status"
         >
           <i className="fa-solid fa-circle-check me-2" aria-hidden="true" />

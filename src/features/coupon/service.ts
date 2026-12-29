@@ -37,12 +37,17 @@ function isDuplicateCouponCodeError(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
   const e = err as {
     code?: string;
+    constraint_name?: string;
     constraint?: string;
-    cause?: { code?: string; constraint?: string };
+    cause?: { code?: string; constraint_name?: string; constraint?: string };
   };
   const code = e.code ?? e.cause?.code;
-  const constraint = e.constraint ?? e.cause?.constraint;
-  return code === "23505" && (!constraint || constraint === "uq_coupons_org_code");
+  const constraint =
+    e.constraint_name ??
+    e.constraint ??
+    e.cause?.constraint_name ??
+    e.cause?.constraint;
+  return code === "23505" && constraint === "uq_coupons_org_code";
 }
 
 function formatPercentageForDb(value: number): string {

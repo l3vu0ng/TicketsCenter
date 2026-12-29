@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { AuthGuardError, requireAdmin, requireOrgMember, requireUser } from "@/lib/session";
+import { RefundServiceError } from "@/features/refund/service";
 import {
   CancellationServiceError,
   type EventCancellationSummary,
@@ -24,6 +25,9 @@ function mapError(err: unknown): ActionResult<never> {
   if (err instanceof CancellationServiceError) {
     return fail(err.message, err.code);
   }
+  if (err instanceof RefundServiceError) {
+    return fail(err.message, err.code);
+  }
   console.error("[cancellation/actions]", err);
   return fail("Đã xảy ra lỗi hệ thống. Vui lòng thử lại.");
 }
@@ -31,17 +35,21 @@ function mapError(err: unknown): ActionResult<never> {
 function revalidateCancellationPaths(eventId?: string): void {
   revalidatePath("/organizer/cancellations");
   revalidatePath("/organizer/events");
+  revalidatePath("/organizer/reports");
   revalidatePath("/organizer");
   revalidatePath("/admin/cancellations");
   revalidatePath("/admin/events");
   revalidatePath("/admin/refunds");
+  revalidatePath("/admin/reports");
   revalidatePath("/admin");
+  revalidatePath("/check-in");
   revalidatePath("/me/orders");
   revalidatePath("/me/tickets");
   revalidatePath("/me/refunds");
   revalidatePath("/");
   if (eventId) {
     revalidatePath(`/events/${eventId}`);
+    revalidatePath(`/check-in/${eventId}`);
   }
 }
 

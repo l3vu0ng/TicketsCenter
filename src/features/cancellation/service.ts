@@ -42,6 +42,7 @@ export interface EventCancellationSummary {
   cancelledPendingOrders: number;
   autoApprovedRefunds: number;
   createdCancellationRefunds: number;
+  retryableRefunds: number;
   usedTicketExceptions: number;
 }
 
@@ -327,7 +328,9 @@ export async function executeEventCancellation(
     }
 
     const effectiveReason =
-      normalizedReason ?? existingRequest?.reason ?? "Ban tổ chức/Quản trị hủy sự kiện";
+      normalizedReason ??
+      (existingRequest?.status === "PENDING" ? existingRequest.reason : undefined) ??
+      "Ban tổ chức/Quản trị hủy sự kiện";
 
     // 3. Transition event to CANCELLED
     await tx
@@ -431,6 +434,7 @@ export async function executeEventCancellation(
 
     let autoApprovedRefunds = 0;
     let createdCancellationRefunds = 0;
+    let retryableRefunds = 0;
     let usedTicketExceptions = 0;
 
     if (paidOrders.length > 0) {
@@ -481,8 +485,16 @@ export async function executeEventCancellation(
           });
         }
 
-        await executeRefundTransferForApprovedRefund(tx, existingRefund.id, adminId);
-        autoApprovedRefunds += 1;
+        const transferResult = await executeRefundTransferForApprovedRefund(
+          tx,
+          existingRefund.id,
+          adminId,
+        );
+        if (transferResult.status === "RETRYABLE") {
+          retryableRefunds += 1;
+        } else {
+          autoApprovedRefunds += 1;
+        }
       }
 
       // 5b. Create & complete EVENT_CANCELLATION refunds for remaining ACTIVE tickets per PAID order
@@ -547,8 +559,16 @@ export async function executeEventCancellation(
           })),
         );
 
-        await executeRefundTransferForApprovedRefund(tx, createdRefund.id, adminId);
-        createdCancellationRefunds += 1;
+        const transferResult = await executeRefundTransferForApprovedRefund(
+          tx,
+          createdRefund.id,
+          adminId,
+        );
+        if (transferResult.status === "RETRYABLE") {
+          retryableRefunds += 1;
+        } else {
+          createdCancellationRefunds += 1;
+        }
       }
 
       // 5c. Flag USED tickets as exceptions (do NOT auto-refund)
@@ -595,6 +615,7 @@ export async function executeEventCancellation(
         cancelledPendingOrders,
         autoApprovedRefunds,
         createdCancellationRefunds,
+        retryableRefunds,
         usedTicketExceptions,
         fromPendingRequest: Boolean(input?.fromPendingRequest),
         reason: effectiveReason,
@@ -608,6 +629,7 @@ export async function executeEventCancellation(
       cancelledPendingOrders,
       autoApprovedRefunds,
       createdCancellationRefunds,
+      retryableRefunds,
       usedTicketExceptions,
     };
   });

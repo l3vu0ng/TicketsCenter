@@ -800,6 +800,7 @@ describe.skipIf(!dbReady)("event cancellation & cascade refund integration", () 
       cancelledPendingOrders: 1,
       autoApprovedRefunds: 1,
       createdCancellationRefunds: 2,
+      retryableRefunds: 0,
       usedTicketExceptions: 1,
     });
 

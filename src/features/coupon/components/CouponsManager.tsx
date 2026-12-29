@@ -386,10 +386,13 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
           <span className="small fw-medium">{feedback.text}</span>
           <button
             type="button"
-            className="btn-close"
+            className="btn btn-tc-outline p-0 d-inline-flex align-items-center justify-content-center flex-shrink-0"
+            style={{ width: 44, height: 44, minHeight: 44 }}
             aria-label="Đóng thông báo"
             onClick={() => setFeedback(null)}
-          />
+          >
+            <i className="fa-solid fa-xmark" aria-hidden="true" />
+          </button>
         </div>
       ) : null}
 

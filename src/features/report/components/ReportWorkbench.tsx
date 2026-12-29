@@ -309,7 +309,7 @@ export function ReportWorkbench({
           <div className="row g-3">
             <div className="col-6 col-xl-3">
               <KpiCard
-                label="Sự kiện / Đơn PAID"
+                label="Sự kiện / Đơn đã thanh toán"
                 value={report.summary.totalEvents.toLocaleString("vi-VN")}
                 sublabel={`${report.summary.totalPaidOrders.toLocaleString("vi-VN")} đơn đã thanh toán`}
               />
@@ -395,7 +395,7 @@ export function ReportWorkbench({
 
         {report.type === "COHORT_REVENUE" ? (
           report.rows.length === 0 ? (
-            <EmptyReportState description="Chưa ghi nhận đơn hàng PAID nào trong khoảng ngày lọc." />
+            <EmptyReportState description="Chưa ghi nhận đơn hàng đã thanh toán nào trong khoảng ngày lọc." />
           ) : (
             <div className="table-responsive" tabIndex={0} aria-label="Bảng chi tiết doanh thu Cohort">
               <table className="table table-hover align-middle mb-0 small tc-tabular">
@@ -546,7 +546,7 @@ export function ReportWorkbench({
                       Đơn
                     </th>
                     <th scope="col" className="text-end">
-                      Vé (Hợp lệ / Soát / Hoàn)
+                      Vé (Hoạt động / Soát / Hoàn)
                     </th>
                     <th scope="col" className="text-end">
                       Doanh thu gộp
