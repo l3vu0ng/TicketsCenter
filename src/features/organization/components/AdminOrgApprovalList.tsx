@@ -6,7 +6,7 @@ import { ConfirmModal } from "@/components/ConfirmModal";
 import { StatusPill } from "@/components/StatusPill";
 import type { PlannedEventSummary } from "@/db/schema";
 import { approveOrgAction, rejectOrgAction } from "@/features/organization/actions";
-import { formatVnd } from "@/lib/money";
+import { formatCurrencyVnd } from "@/lib/money";
 import type { OrgStatus } from "@/lib/session";
 import { formatVnDateTime } from "@/lib/time";
 
@@ -115,7 +115,7 @@ export function AdminOrgApprovalList({
 
       setFeedback({
         type: "success",
-        text: `Đã phê duyệt hồ sơ "${approveTarget.name}", cấp quyền Quản lý cho ${approveTarget.requesterName} và tạo chính sách hoa hồng ${parsedRate}% + ${formatVnd(parsedFee)}.`,
+        text: `Đã phê duyệt hồ sơ "${approveTarget.name}", cấp quyền Quản lý cho ${approveTarget.requesterName} và tạo chính sách hoa hồng ${parsedRate}% + ${formatCurrencyVnd(parsedFee)}.`,
       });
       setApproveTarget(null);
       router.refresh();
@@ -254,7 +254,7 @@ export function AdminOrgApprovalList({
                       {org.status === "APPROVED" && org.latestCommission ? (
                         <span className="tc-tabular fw-semibold">
                           {Number(org.latestCommission.ratePercent)}% +{" "}
-                          {formatVnd(org.latestCommission.fixedFee)}
+                          {formatCurrencyVnd(org.latestCommission.fixedFee)}
                         </span>
                       ) : org.status === "REJECTED" && org.rejectionReason ? (
                         <span className="text-danger">{org.rejectionReason}</span>
