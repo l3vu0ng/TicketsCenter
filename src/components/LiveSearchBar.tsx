@@ -401,9 +401,9 @@ export function LiveSearchBar({
                             <i className="fa-solid fa-ticket opacity-50" aria-hidden="true" />
                           )}
                         </div>
-                        <div className="min-w-0 flex-grow-1">
-                          <div className="d-flex align-items-center gap-2">
-                            <span className="fw-bold small text-dark text-truncate">
+                        <div className="tc-search-suggest-body">
+                          <div className="tc-search-suggest-title-row">
+                            <span className="tc-search-suggest-title fw-bold small text-dark">
                               {highlightMatch(item.title, trimmedQuery)}
                             </span>
                             {item.isSoldOut ? (
@@ -414,11 +414,11 @@ export function LiveSearchBar({
                               <span className="tc-suggest-tag tc-suggest-tag-hot">Hot</span>
                             ) : null}
                           </div>
-                          <div className="tc-search-suggest-meta text-truncate tc-tabular">
+                          <div className="tc-search-suggest-meta tc-tabular">
                             {formatVnDateTime(item.startTimeIso)} · {item.venueName}
                           </div>
                         </div>
-                        <div className="tc-price small text-nowrap tc-tabular">
+                        <div className="tc-price tc-search-suggest-price small tc-tabular">
                           {item.minPrice !== null ? formatVnd(item.minPrice) : "Cập nhật"}
                         </div>
                       </Link>
@@ -435,10 +435,10 @@ export function LiveSearchBar({
               className="tc-search-suggest-footer"
               onClick={() => navigateToCatalogSearch(trimmedQuery)}
             >
-              <span>
+              <span className="tc-search-suggest-footer-text">
                 Xem tất cả kết quả cho <strong>&ldquo;{trimmedQuery}&rdquo;</strong>
               </span>
-              <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+              <i className="fa-solid fa-arrow-right flex-shrink-0" aria-hidden="true" />
             </button>
           ) : null}
         </div>

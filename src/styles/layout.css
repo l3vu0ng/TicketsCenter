@@ -95,6 +95,11 @@
   top: calc(100% + 4px);
   left: 0;
   right: 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: min(72vh, 460px);
+  overflow-x: hidden;
+  overflow-y: auto;
   z-index: 1060;
   background: var(--white);
   border: 1px solid var(--black);
@@ -124,6 +129,10 @@
 }
 
 .tc-search-suggest-item {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -152,9 +161,41 @@
   overflow: hidden;
 }
 
+.tc-search-suggest-body {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tc-search-suggest-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tc-search-suggest-title {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tc-search-suggest-meta {
   font-size: 0.75rem;
   color: var(--gray-text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tc-search-suggest-price {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  text-align: right;
 }
 
 .tc-search-highlight {
@@ -188,12 +229,18 @@
 .tc-recent-chip {
   display: inline-flex;
   align-items: stretch;
+  max-width: 100%;
+  overflow: hidden;
   border: 1px solid var(--gray-border);
   background: var(--gray-surface);
   font-size: 0.78rem;
 }
 
 .tc-recent-chip-btn {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border: 0;
   background: transparent;
   padding: 4px 8px;
@@ -206,6 +253,7 @@
 }
 
 .tc-recent-chip-del {
+  flex-shrink: 0;
   border: 0;
   border-left: 1px solid var(--gray-border);
   background: transparent;
@@ -221,6 +269,8 @@
 
 .tc-search-suggest-footer {
   width: 100%;
+  max-width: 100%;
+  overflow: hidden;
   border: 0;
   border-top: 1px solid var(--black);
   background: var(--gray-surface);
@@ -228,10 +278,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   font-size: 0.82rem;
   color: var(--black);
   cursor: pointer;
   transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.tc-search-suggest-footer-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
 }
 
 .tc-search-suggest-footer:hover {
@@ -425,6 +484,10 @@
   transition:
     opacity var(--dur-ui) var(--ease-out),
     transform var(--dur-ui) var(--ease-out);
+}
+
+.tc-mobile-search-panel .tc-live-search-wrap {
+  max-width: 100%;
 }
 
 @starting-style {
