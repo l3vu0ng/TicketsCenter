@@ -311,14 +311,14 @@ export function SettlementWorkbench({
       <div className="tc-panel mb-4 d-flex flex-wrap align-items-end justify-content-between gap-3">
         <div>
           <div className="small fw-semibold text-secondary mb-2">Trạng thái bảng kê</div>
-          <nav className="tc-buyer-filter" aria-label="Lọc trạng thái quyết toán">
+          <nav className="tc-filter-tabs" aria-label="Lọc trạng thái quyết toán">
             {STATUS_TABS.map((tab) => {
               const isActive = selectedStatus === tab.key;
               return (
                 <Link
                   key={tab.key}
                   href={buildSettlementsUrl(tab.key, selectedOrgId)}
-                  className={`tc-buyer-filter-tab tc-tabular${isActive ? " is-active" : ""}`}
+                  className={`tc-filter-tab tc-tabular${isActive ? " is-active" : ""}`}
                   aria-current={isActive ? "page" : undefined}
                 >
                   {tab.label} ({counts[tab.key]})

@@ -202,12 +202,12 @@
 /* Check-in Scanner Dark Shell */
 .tc-scanner-shell {
   min-height: 100vh;
-  background: var(--black);
-  color: var(--white);
+  background: var(--scanner-bg);
+  color: var(--scanner-text);
 }
 
 .tc-scanner-topbar {
-  border-bottom: 1px solid #333333;
+  border-bottom: 1px solid var(--scanner-border);
   padding: 14px 20px;
   display: flex;
   align-items: center;

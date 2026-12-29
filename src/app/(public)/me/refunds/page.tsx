@@ -100,7 +100,7 @@ export default async function BuyerRefundsPage({ searchParams }: BuyerRefundsPag
         </div>
       ) : null}
 
-      <nav className="tc-buyer-filter mb-3" aria-label="Lọc yêu cầu hoàn vé theo trạng thái">
+      <nav className="tc-filter-tabs mb-3" aria-label="Lọc yêu cầu hoàn vé theo trạng thái">
         {REFUND_FILTER_TABS.map((tab) => {
           const isCurrent = tab.key === "ALL" ? !activeStatus : activeStatus === tab.key;
           const href = tab.key === "ALL" ? buildRefundsHref() : buildRefundsHref(tab.key);
@@ -109,7 +109,7 @@ export default async function BuyerRefundsPage({ searchParams }: BuyerRefundsPag
               key={tab.key}
               href={href}
               aria-current={isCurrent ? "page" : undefined}
-              className={`tc-buyer-filter-tab${isCurrent ? " is-active" : ""}`}
+              className={`tc-filter-tab${isCurrent ? " is-active" : ""}`}
             >
               {tab.label}
             </Link>

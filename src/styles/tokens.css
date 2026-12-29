@@ -26,6 +26,43 @@
   --status-subtle-fg: #4b5563;
   --status-subtle-bd: #e0e0e0;
 
+  --seat-held-bg: #fff4d6;
+  --seat-held-bd: #dfca8b;
+  --seat-held-fg: #856717;
+  --seat-sold-fg: #6b6b6b;
+
+  --ticket-pass-sub: #e5e5e5;
+  --ticket-pass-org: #cfcfcf;
+
+  /* Dark Scanner Mode Tokens (/check-in/[eventId] only) */
+  --scanner-bg: #111111;
+  --scanner-panel: #191919;
+  --scanner-camera: #080808;
+  --scanner-surface: #262626;
+  --scanner-border: #333333;
+  --scanner-border-strong: #525252;
+  --scanner-border-dashed: #555555;
+  --scanner-text: #ffffff;
+  --scanner-muted: #d4d4d4;
+  --scanner-muted-alt: #b5b5b5;
+  --scanner-subtle: #aaaaaa;
+  --scanner-accent: #ff4a53;
+  --scanner-archived-fg: #e5e5e5;
+  --scanner-success-bg: #0f2e1c;
+  --scanner-success-fg: #86efac;
+  --scanner-success-text: #dcfce7;
+  --scanner-success-bd: #15803d;
+  --scanner-success-bd-strong: #22c55e;
+  --scanner-amber-bg: #332406;
+  --scanner-amber-fg: #fde68a;
+  --scanner-amber-text: #fef3c7;
+  --scanner-amber-bd: #b45309;
+  --scanner-amber-bd-strong: #f59e0b;
+  --scanner-red-bg: #380b0e;
+  --scanner-red-fg: #fca5a5;
+  --scanner-red-text: #fee2e2;
+  --scanner-red-bd: #e50914;
+
   --font-main: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -200,6 +237,13 @@ body {
 }
 
 /* Typography utilities */
+h1,
+h2,
+.tc-hero-title,
+.tc-section-title {
+  text-wrap: balance;
+}
+
 .tc-mono {
   font-family: var(--font-mono);
 }

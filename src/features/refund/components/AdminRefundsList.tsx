@@ -95,7 +95,7 @@ export function AdminRefundsList({
   return (
     <div>
       {/* Status Tabs */}
-      <nav className="tc-buyer-filter mb-3" aria-label="Lọc yêu cầu hoàn tiền theo trạng thái">
+      <nav className="tc-filter-tabs mb-3" aria-label="Lọc yêu cầu hoàn tiền theo trạng thái">
         {STATUS_TABS.map((tab) => {
           const isActive = statusFilter === tab.key;
           return (
@@ -108,7 +108,7 @@ export function AdminRefundsList({
                 page: 1,
               })}
               aria-current={isActive ? "page" : undefined}
-              className={`tc-buyer-filter-tab${isActive ? " is-active" : ""}`}
+              className={`tc-filter-tab${isActive ? " is-active" : ""}`}
             >
               {tab.label}
             </Link>

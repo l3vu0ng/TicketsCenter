@@ -219,7 +219,7 @@ export function EventTicketPicker({
     });
   }
 
-  const loginHref = `/login?next=${encodeURIComponent(`/events/${eventId}`)}`;
+  const loginHref = `/login?redirect=${encodeURIComponent(`/events/${eventId}`)}`;
 
   return (
     <section id="booking-section" className="mb-5" aria-labelledby="booking-heading">
@@ -510,16 +510,14 @@ export function EventTicketPicker({
                     >
                       <span className="d-inline-flex align-items-center gap-2">
                         <span
-                          className="tc-seat-legend-swatch"
-                          style={{ background: "#ffffff", borderColor: "#e0e0e0" }}
+                          className="tc-seat-legend-swatch tc-seat-legend-available"
                           aria-hidden="true"
                         />
                         Ghế trống
                       </span>
                       <span className="d-inline-flex align-items-center gap-2">
                         <span
-                          className="tc-seat-legend-swatch"
-                          style={{ background: "#111111", borderColor: "#111111" }}
+                          className="tc-seat-legend-swatch tc-seat-legend-selected"
                           aria-hidden="true"
                         />
                         Đang chọn
@@ -527,8 +525,7 @@ export function EventTicketPicker({
                       {isVipZoneName(activeZone.name) ? (
                         <span className="d-inline-flex align-items-center gap-2">
                           <span
-                            className="tc-seat-legend-swatch"
-                            style={{ background: "#ffffff", borderColor: "#e50914" }}
+                            className="tc-seat-legend-swatch tc-seat-legend-vip"
                             aria-hidden="true"
                           />
                           Khu VIP
@@ -536,16 +533,14 @@ export function EventTicketPicker({
                       ) : null}
                       <span className="d-inline-flex align-items-center gap-2">
                         <span
-                          className="tc-seat-legend-swatch"
-                          style={{ background: "#fff4d6", borderColor: "#dfca8b" }}
+                          className="tc-seat-legend-swatch tc-seat-legend-held"
                           aria-hidden="true"
                         />
                         Đang giữ
                       </span>
                       <span className="d-inline-flex align-items-center gap-2">
                         <span
-                          className="tc-seat-legend-swatch"
-                          style={{ background: "#f2f2f2", borderColor: "#e0e0e0" }}
+                          className="tc-seat-legend-swatch tc-seat-legend-sold"
                           aria-hidden="true"
                         />
                         Đã bán

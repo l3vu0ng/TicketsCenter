@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import type { CatalogSort } from "../catalog-queries";
 import type { EventCategoryOption } from "../queries";
 
@@ -43,16 +44,19 @@ export function CatalogFilters({
   total,
 }: CatalogFiltersProps) {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
   const handleSortChange = (nextSort: string) => {
-    router.push(
-      buildCatalogUrl({
-        keyword,
-        category,
-        sort: nextSort as CatalogSort,
-        page: 1,
-      }),
-    );
+    startTransition(() => {
+      router.push(
+        buildCatalogUrl({
+          keyword,
+          category,
+          sort: nextSort as CatalogSort,
+          page: 1,
+        }),
+      );
+    });
   };
 
   return (
@@ -113,6 +117,8 @@ export function CatalogFilters({
             className="form-select"
             style={{ width: "auto", minWidth: 190 }}
             value={sort}
+            disabled={isPending}
+            aria-busy={isPending}
             onChange={(e) => handleSortChange(e.target.value)}
           >
             {SORT_OPTIONS.map((opt) => (
@@ -121,6 +127,12 @@ export function CatalogFilters({
               </option>
             ))}
           </select>
+          {isPending ? (
+            <span className="small text-secondary d-inline-flex align-items-center" role="status" aria-live="polite">
+              <i className="fa-solid fa-circle-notch fa-spin" aria-hidden="true" />
+              <span className="visually-hidden">Đang sắp xếp danh sách sự kiện…</span>
+            </span>
+          ) : null}
         </div>
       </div>
     </div>

@@ -41,18 +41,22 @@ export function LoginForm({ redirectTo, notice }: LoginFormProps) {
   return (
     <div>
       <nav className="d-flex border-bottom mb-4" aria-label="Chuyển đổi tài khoản">
-        <span className="flex-fill text-center py-2 fw-bold border-bottom border-2 border-danger text-danger small">
+        <span
+          className="flex-fill d-flex align-items-center justify-content-center fw-bold border-bottom border-2 border-danger text-danger small"
+          style={{ minHeight: 44 }}
+        >
           Đăng nhập
         </span>
         <Link
           href={redirectTo ? `/register?redirect=${encodeURIComponent(redirectTo)}` : "/register"}
-          className="flex-fill text-center py-2 fw-semibold text-secondary text-decoration-none small"
+          className="flex-fill d-flex align-items-center justify-content-center fw-semibold text-secondary text-decoration-none small"
+          style={{ minHeight: 44 }}
         >
           Đăng ký
         </Link>
       </nav>
 
-      <h1 className="h4 fw-bold mb-1">Đăng nhập</h1>
+      <h1 className="h4 fw-bold mb-1">Đăng nhập tài khoản</h1>
       <p className="text-secondary small mb-4">
         Sử dụng địa chỉ email hoặc tên đăng nhập TicketsCenter của bạn.
       </p>
@@ -115,13 +119,16 @@ export function LoginForm({ redirectTo, notice }: LoginFormProps) {
           {isPending ? "Đang đăng nhập..." : "Đăng nhập"}
         </button>
 
-        <div className="d-flex justify-content-between align-items-center small pt-2 border-top">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 small pt-2 border-top">
           <Link href="/" className="text-secondary text-decoration-none">
             ← Về trang chủ
           </Link>
-          <Link href="/verify-email" className="text-dark text-decoration-underline">
-            Xác minh email OTP
-          </Link>
+          <span className="text-secondary">
+            Chưa xác minh email?{" "}
+            <Link href="/verify-email" className="text-dark fw-semibold text-decoration-underline">
+              Nhập mã OTP
+            </Link>
+          </span>
         </div>
       </form>
     </div>

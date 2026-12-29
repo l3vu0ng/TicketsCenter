@@ -7,7 +7,7 @@ import { BuyerNavTabs } from "@/features/purchase/components/BuyerNavTabs";
 import { PrintTicketButton } from "@/features/purchase/components/PrintTicketButton";
 import { formatVnd } from "@/lib/money";
 import { requireUser } from "@/lib/session";
-import { formatVnDate, formatVnDateTime } from "@/lib/time";
+import { formatVnDateTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -61,11 +61,11 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
             <StatusPill status={ticket.status} domain="ticket" />
           </div>
           <h1 className="h3 fw-bold mb-2 text-white">{ticket.event.title}</h1>
-          <p className="mb-1 small" style={{ color: "#e5e5e5" }}>
+          <p className="mb-1 small tc-ticket-pass-sub">
             <i className="fa-solid fa-location-dot me-2" aria-hidden="true" />
             {ticket.event.venueName}
           </p>
-          <p className="mb-0 small" style={{ color: "#cfcfcf" }}>
+          <p className="mb-0 small tc-ticket-pass-org">
             Ban tổ chức: {ticket.event.organizationName}
           </p>
         </header>
@@ -105,11 +105,6 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
 
         <div className="tc-ticket-pass-body">
           <dl className="row g-3 small mb-0">
-            <dt className="col-sm-4 text-secondary fw-normal">Ngày diễn ra</dt>
-            <dd className="col-sm-8 fw-semibold tc-tabular mb-0">
-              {formatVnDate(ticket.event.startTime)}
-            </dd>
-
             <dt className="col-sm-4 text-secondary fw-normal">Thời gian</dt>
             <dd className="col-sm-8 fw-semibold tc-tabular mb-0">
               {formatVnDateTime(ticket.event.startTime)} –{" "}
@@ -165,32 +160,16 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
             </dd>
           </dl>
 
-          <div className="d-grid gap-2 mt-4 pt-3 border-top tc-no-print">
-            <div className="d-flex flex-wrap gap-2">
-              <PrintTicketButton />
-              <a
-                href={qrDownloadUrl}
-                download={`ticket-${ticket.ticketCode}-qr.png`}
-                className="btn btn-tc-outline px-4 d-inline-flex align-items-center justify-content-center gap-2"
-              >
-                <i className="fa-solid fa-download" aria-hidden="true" />
-                <span>Tải ảnh mã QR</span>
-              </a>
-            </div>
-            <div className="d-flex flex-wrap gap-3 pt-2 small">
-              <Link
-                href={`/me/orders/${ticket.orderId}`}
-                className="text-dark fw-semibold text-decoration-underline"
-              >
-                Xem chi tiết đơn hàng
-              </Link>
-              <Link
-                href="/me/tickets"
-                className="text-secondary text-decoration-underline"
-              >
-                Quay lại ví vé
-              </Link>
-            </div>
+          <div className="d-flex flex-wrap gap-2 mt-4 pt-3 border-top tc-no-print">
+            <PrintTicketButton />
+            <a
+              href={qrDownloadUrl}
+              download={`ticket-${ticket.ticketCode}-qr.png`}
+              className="btn btn-tc-outline px-4 d-inline-flex align-items-center justify-content-center gap-2"
+            >
+              <i className="fa-solid fa-download" aria-hidden="true" />
+              <span>Tải ảnh mã QR</span>
+            </a>
           </div>
         </div>
       </article>

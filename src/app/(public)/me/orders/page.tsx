@@ -78,7 +78,7 @@ export default async function BuyerOrdersPage({ searchParams }: OrdersPageProps)
         </Link>
       </div>
 
-      <nav className="tc-buyer-filter mb-3" aria-label="Lọc đơn hàng theo trạng thái">
+      <nav className="tc-filter-tabs mb-3" aria-label="Lọc đơn hàng theo trạng thái">
         {ORDER_FILTER_TABS.map((tab) => {
           const isCurrent = tab.key === "ALL" ? !activeStatus : activeStatus === tab.key;
           const href = tab.key === "ALL" ? buildOrdersHref() : buildOrdersHref(tab.key);
@@ -87,7 +87,7 @@ export default async function BuyerOrdersPage({ searchParams }: OrdersPageProps)
               key={tab.key}
               href={href}
               aria-current={isCurrent ? "page" : undefined}
-              className={`tc-buyer-filter-tab${isCurrent ? " is-active" : ""}`}
+              className={`tc-filter-tab${isCurrent ? " is-active" : ""}`}
             >
               {tab.label}
             </Link>

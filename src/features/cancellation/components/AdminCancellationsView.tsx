@@ -264,7 +264,7 @@ export function AdminCancellationsView({
       </div>
 
       {/* Status Filter Tabs */}
-      <nav className="tc-buyer-filter mb-3" aria-label="Lọc yêu cầu hủy sự kiện theo trạng thái">
+      <nav className="tc-filter-tabs mb-3" aria-label="Lọc yêu cầu hủy sự kiện theo trạng thái">
         {FILTER_TABS.map((tab) => {
           const isActive = statusFilter === tab.key;
           return (
@@ -272,7 +272,7 @@ export function AdminCancellationsView({
               key={tab.key}
               href={buildFilterHref(tab.key)}
               aria-current={isActive ? "page" : undefined}
-              className={`tc-buyer-filter-tab${isActive ? " is-active" : ""}`}
+              className={`tc-filter-tab${isActive ? " is-active" : ""}`}
             >
               <span>{tab.label}</span>
               <span className="ms-2 tc-tabular opacity-75">({tabCount(tab.key)})</span>

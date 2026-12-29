@@ -625,7 +625,7 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
         }}
       >
         {modalError ? (
-          <div role="alert" className="alert alert-danger rounded-0 py-2 px-3 small mt-2 mb-0">
+          <div role="alert" className="alert alert-danger py-2 px-3 small mt-2 mb-0">
             {modalError}
           </div>
         ) : null}
@@ -665,7 +665,7 @@ export function ZoneSeatEditor({ orgId, eventId, eventStatus, zones }: Props) {
         }}
       >
         {modalError ? (
-          <div role="alert" className="alert alert-danger rounded-0 py-2 px-3 small mt-2 mb-0">
+          <div role="alert" className="alert alert-danger py-2 px-3 small mt-2 mb-0">
             {modalError}
           </div>
         ) : null}

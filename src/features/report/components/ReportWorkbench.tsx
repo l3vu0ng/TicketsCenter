@@ -106,7 +106,7 @@ export function ReportWorkbench({
 
       {/* 4 Report Type Tabs */}
       <nav
-        className="tc-buyer-filter mb-3"
+        className="tc-filter-tabs mb-3"
         aria-label="Chọn loại báo cáo tài chính"
       >
         {REPORT_TYPES.map((type) => {
@@ -123,7 +123,7 @@ export function ReportWorkbench({
               key={type}
               href={`${basePath}?${qs}`}
               aria-current={isActive ? "page" : undefined}
-              className={`tc-buyer-filter-tab${isActive ? " is-active" : ""}`}
+              className={`tc-filter-tab${isActive ? " is-active" : ""}`}
             >
               {tabMeta.shortLabel}
             </Link>
