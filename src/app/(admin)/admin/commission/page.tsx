@@ -47,19 +47,11 @@ export default async function AdminCommissionPage({
 
   return (
     <div>
-      <div className="mb-4 pb-3 border-bottom">
+      <div className="mb-4">
         <h1 className="tc-section-title mb-2">Chính sách hoa hồng</h1>
         <p className="small text-secondary mb-0">
-          Quản lý tỷ lệ hoa hồng phần trăm và phí cố định mỗi đơn hàng theo từng Ban Tổ Chức. Các
-          quy tắc đã được gán cho sự kiện sẽ tự động bị khóa chỉnh sửa và xóa để đảm bảo toàn vẹn
-          đối soát.
+          Quản lý tỷ lệ và phí cố định mỗi đơn; chính sách đã gắn sự kiện sẽ tự động khóa.
         </p>
-      </div>
-
-      <div className="tc-callout mb-4">
-        <strong>Quy tắc khóa bất biến:</strong> Mọi chính sách đã liên kết với ít nhất 1 sự kiện
-        sẽ ở trạng thái <strong>Đã khóa</strong>. Khi cần áp dụng mức phí mới, hãy tạo một chính
-        sách khác có khoảng hiệu lực phù hợp.
       </div>
 
       <CommissionRulesManager

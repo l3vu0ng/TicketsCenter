@@ -61,11 +61,15 @@ export function RegisterForm({ redirectTo }: RegisterFormProps) {
       <nav className="d-flex border-bottom mb-4" aria-label="Chuyển đổi tài khoản">
         <Link
           href={redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login"}
-          className="flex-fill text-center py-2 fw-semibold text-secondary text-decoration-none small"
+          className="flex-fill d-flex align-items-center justify-content-center fw-semibold text-secondary text-decoration-none small"
+          style={{ minHeight: 44 }}
         >
           Đăng nhập
         </Link>
-        <span className="flex-fill text-center py-2 fw-bold border-bottom border-2 border-danger text-danger small">
+        <span
+          className="flex-fill d-flex align-items-center justify-content-center fw-bold border-bottom border-2 border-danger text-danger small"
+          style={{ minHeight: 44 }}
+        >
           Đăng ký
         </span>
       </nav>

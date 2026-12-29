@@ -5,6 +5,7 @@ import {
 } from "@/features/audit/components/AuditLogsViewer";
 import { listAuditLogsForAdmin } from "@/features/audit/queries";
 import { parseAuditLogFilterParams } from "@/features/audit/validators";
+import { getDefaultVnDateRange } from "@/features/report/validators";
 import { requireAdmin } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ export default async function AdminAuditPage({ searchParams }: AdminAuditPagePro
   const sp = await searchParams;
 
   const { filter, validationError } = parseAuditLogFilterParams(sp);
+  const defaultRange = getDefaultVnDateRange();
   const result = await listAuditLogsForAdmin(filter);
 
   const serializedRows: SerializedAuditLogRow[] = result.rows.map((row) => ({
@@ -89,6 +91,8 @@ export default async function AdminAuditPage({ searchParams }: AdminAuditPagePro
           page: filter.page,
           pageSize: filter.pageSize,
         }}
+        defaultFromDate={defaultRange.fromDate}
+        defaultToDate={defaultRange.toDate}
         validationError={validationError}
       />
     </div>

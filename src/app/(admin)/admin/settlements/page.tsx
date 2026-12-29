@@ -104,11 +104,10 @@ export default async function AdminSettlementsPage({
 
   return (
     <div>
-      <div className="mb-4 pb-3 border-bottom">
+      <div className="mb-4">
         <h1 className="tc-section-title mb-2">Quyết toán & Chi trả</h1>
         <p className="small text-secondary mb-0">
-          Tổng hợp snapshot hoa hồng theo từng đơn đã thanh toán, kiểm tra 3 điều kiện trước khi
-          chốt bảng kê và ghi nhận chi trả 1 bước mô phỏng cho Ban Tổ Chức.
+          Tổng hợp từng đơn đã thanh toán, chốt bảng kê và ghi nhận chi trả cho ban tổ chức.
         </p>
       </div>
 

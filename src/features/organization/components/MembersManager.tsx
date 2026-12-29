@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useMemo, useState, useTransition } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { StatusPill } from "@/components/StatusPill";
 import { addOrgMemberAction, updateOrgMemberAction } from "@/features/organization/actions";
 import type { OrgMemberRole, UserStatus } from "@/lib/session";
@@ -151,18 +152,12 @@ export function MembersManager({
   return (
     <div>
       {feedback ? (
-        <div
-          className={`alert alert-${feedback.type} border mb-4 d-flex justify-content-between align-items-center`}
-          role="status"
-        >
-          <span className="small">{feedback.text}</span>
-          <button
-            type="button"
-            className="btn-close"
-            aria-label="Đóng thông báo"
-            onClick={() => setFeedback(null)}
-          />
-        </div>
+        <FeedbackBanner
+          variant={feedback.type}
+          message={feedback.text}
+          onDismiss={() => setFeedback(null)}
+          className="mb-4"
+        />
       ) : null}
 
       {/* Add Member Panel */}
@@ -183,7 +178,7 @@ export function MembersManager({
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="vd: staff@company.vn hoặc hoangphuc"
+              placeholder="vd: staff@company.vn hoặc ten-dang-nhap"
               disabled={isPending}
             />
           </div>
@@ -212,20 +207,26 @@ export function MembersManager({
       </div>
 
       {/* Filter Toolbar */}
-      <div className="row g-2 mb-3 align-items-center">
+      <div className="row g-2 mb-3 align-items-end">
         <div className="col-md-5">
+          <label htmlFor="member-filter-search" className="form-label small fw-semibold mb-1">
+            Tìm kiếm
+          </label>
           <input
+            id="member-filter-search"
             type="search"
-            aria-label="Tìm thành viên"
             className="form-control"
-            placeholder="Tìm theo họ tên, username hoặc email..."
+            placeholder="Họ tên, tên đăng nhập hoặc email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
         <div className="col-sm-6 col-md-3">
+          <label htmlFor="member-filter-role" className="form-label small fw-semibold mb-1">
+            Vai trò
+          </label>
           <select
-            aria-label="Lọc theo vai trò"
+            id="member-filter-role"
             className="form-select"
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value as "ALL" | OrgMemberRole)}
@@ -236,8 +237,11 @@ export function MembersManager({
           </select>
         </div>
         <div className="col-sm-6 col-md-2">
+          <label htmlFor="member-filter-status" className="form-label small fw-semibold mb-1">
+            Trạng thái
+          </label>
           <select
-            aria-label="Lọc theo trạng thái"
+            id="member-filter-status"
             className="form-select"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as "ALL" | "ACTIVE" | "INACTIVE")}
@@ -247,7 +251,7 @@ export function MembersManager({
             <option value="INACTIVE">Vô hiệu hóa</option>
           </select>
         </div>
-        <div className="col-md-2 text-md-end small text-secondary fw-semibold tc-tabular">
+        <div className="col-md-2 text-md-end small text-secondary fw-semibold tc-tabular pb-2">
           {filteredMembers.length} / {members.length} thành viên
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import type { CatalogSort } from "../catalog-queries";
 import type { EventCategoryOption } from "../queries";
 
@@ -43,45 +44,23 @@ export function CatalogFilters({
   total,
 }: CatalogFiltersProps) {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
   const handleSortChange = (nextSort: string) => {
-    router.push(
-      buildCatalogUrl({
-        keyword,
-        category,
-        sort: nextSort as CatalogSort,
-        page: 1,
-      }),
-    );
+    startTransition(() => {
+      router.push(
+        buildCatalogUrl({
+          keyword,
+          category,
+          sort: nextSort as CatalogSort,
+          page: 1,
+        }),
+      );
+    });
   };
 
   return (
     <div className="mb-4">
-      {/* Mobile search bar (PublicHeader hides search on < md) */}
-      <form
-        action="/"
-        method="get"
-        className="tc-search-bar d-flex d-md-none mb-3"
-        role="search"
-        aria-label="Tìm kiếm sự kiện trên di động"
-      >
-        {category && <input type="hidden" name="category" value={category} />}
-        {sort !== "soonest" && <input type="hidden" name="sort" value={sort} />}
-        <input
-          key={keyword}
-          type="search"
-          name="keyword"
-          defaultValue={keyword}
-          className="form-control"
-          placeholder="Tìm sự kiện, nghệ sĩ, địa điểm..."
-          maxLength={100}
-          aria-label="Từ khóa tìm kiếm"
-        />
-        <button type="submit" className="btn btn-tc-dark px-3">
-          Tìm
-        </button>
-      </form>
-
       {/* Category pill bar */}
       <nav className="tc-category-bar mb-3" aria-label="Danh mục sự kiện">
         <Link
@@ -119,7 +98,7 @@ export function CatalogFilters({
               <Link
                 href={buildCatalogUrl({ keyword: "", category, sort, page: 1 })}
                 className="text-dark text-decoration-none fw-bold d-inline-flex align-items-center justify-content-center px-2"
-                style={{ minHeight: 36, minWidth: 36 }}
+                style={{ minHeight: 44, minWidth: 44 }}
                 aria-label="Xóa từ khóa tìm kiếm"
               >
                 ×
@@ -138,6 +117,8 @@ export function CatalogFilters({
             className="form-select"
             style={{ width: "auto", minWidth: 190 }}
             value={sort}
+            disabled={isPending}
+            aria-busy={isPending}
             onChange={(e) => handleSortChange(e.target.value)}
           >
             {SORT_OPTIONS.map((opt) => (
@@ -146,6 +127,12 @@ export function CatalogFilters({
               </option>
             ))}
           </select>
+          {isPending ? (
+            <span className="small text-secondary d-inline-flex align-items-center" role="status" aria-live="polite">
+              <i className="fa-solid fa-circle-notch fa-spin" aria-hidden="true" />
+              <span className="visually-hidden">Đang sắp xếp danh sách sự kiện…</span>
+            </span>
+          ) : null}
         </div>
       </div>
     </div>

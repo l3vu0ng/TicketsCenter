@@ -57,11 +57,11 @@ export default async function AdminReportsPage({
 
   return (
     <div>
-      <div className="mb-4 pb-3 border-bottom">
+      <div className="mb-4">
         <h1 className="tc-section-title mb-2">Báo cáo toàn sàn</h1>
         <p className="small text-secondary mb-0">
-          Theo dõi doanh thu Cohort, dòng tiền thực, bán vé theo sự kiện và công nợ quyết toán trên
-          toàn bộ các tổ chức đã duyệt theo múi giờ Việt Nam (UTC+7).
+          Theo dõi doanh thu theo ngày mua, dòng tiền thực tế, bán vé và công nợ quyết toán toàn
+          sàn.
         </p>
       </div>
 

@@ -3,16 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState, useTransition } from "react";
-import { ConfirmModal } from "@/components/ConfirmModal";
 import { StatusPill } from "@/components/StatusPill";
 import {
   applyCouponAction,
   initiatePaymentAction,
   removeCouponAction,
 } from "@/features/payment/actions";
-import { formatVnd } from "@/lib/money";
+import { formatCurrencyVnd, formatVnd } from "@/lib/money";
 import { isSafeCheckoutRedirectUrl } from "@/lib/redirect";
-import { cancelHoldAction } from "../actions";
 import { HoldCountdownBar } from "./HoldCountdownBar";
 
 export interface CheckoutWorkbenchItem {
@@ -87,12 +85,9 @@ export function CheckoutWorkbench({
     text: string;
   } | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
-  const [cancelModalOpen, setCancelModalOpen] = useState(false);
-  const [cancelError, setCancelError] = useState<string | null>(null);
 
   const [isCouponPending, startCouponTransition] = useTransition();
   const [isPaymentPending, startPaymentTransition] = useTransition();
-  const [isCancelPending, startCancelTransition] = useTransition();
 
   const couponControlsDisabled =
     hasPendingPayment || isCouponPending || isPaymentPending || subtotalAmount === 0;
@@ -167,20 +162,6 @@ export function CheckoutWorkbench({
       }
 
       window.location.assign(res.data.checkoutUrl);
-    });
-  }
-
-  function handleConfirmCancelHold() {
-    setCancelError(null);
-    startCancelTransition(async () => {
-      const res = await cancelHoldAction({ holdId });
-      if (!res.ok) {
-        setCancelError(res.error);
-        return;
-      }
-      setCancelModalOpen(false);
-      router.push(`/events/${eventId}`);
-      router.refresh();
     });
   }
 
@@ -305,7 +286,7 @@ export function CheckoutWorkbench({
                 </table>
               </div>
 
-              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 mt-3 border-top">
+              <div className="d-flex flex-wrap align-items-center justify-content-start gap-2 pt-3 mt-3 border-top">
                 <Link
                   href={`/events/${eventId}`}
                   className="btn btn-tc-outline px-3 d-inline-flex align-items-center"
@@ -313,18 +294,6 @@ export function CheckoutWorkbench({
                   <i className="fa-solid fa-arrow-left me-2" aria-hidden="true" />
                   Xem lại sự kiện
                 </Link>
-                <button
-                  type="button"
-                  className="btn btn-outline-danger px-3"
-                  disabled={isPaymentPending || isCancelPending}
-                  onClick={() => {
-                    setCancelError(null);
-                    setCancelModalOpen(true);
-                  }}
-                >
-                  <i className="fa-regular fa-trash-can me-2" aria-hidden="true" />
-                  Hủy giữ chỗ
-                </button>
               </div>
             </div>
           </section>
@@ -448,7 +417,7 @@ export function CheckoutWorkbench({
 
                 <dt className="col-6 fw-normal text-secondary">Giảm giá</dt>
                 <dd className="col-6 text-end fw-semibold text-success mb-1">
-                  {discountAmount > 0 ? `-${formatVnd(discountAmount)}` : "0 ₫"}
+                  {discountAmount > 0 ? `-${formatVnd(discountAmount)}` : formatCurrencyVnd(0)}
                 </dd>
 
                 <dt className="col-6 fw-bold border-top pt-2 mt-2">Tổng thanh toán</dt>
@@ -462,19 +431,23 @@ export function CheckoutWorkbench({
                 <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
                   <span className="small fw-bold text-uppercase">Phương thức thanh toán</span>
                   {totalAmount === 0 ? (
-                    <StatusPill status="ACTIVE" label="Miễn phí 0 ₫" variant="success" />
+                    <StatusPill
+                      status="ACTIVE"
+                      label={`Miễn phí ${formatCurrencyVnd(0)}`}
+                      variant="success"
+                    />
                   ) : displayProvider === "PAYOS" ? (
                     <StatusPill status="PAID" label="VietQR / payOS" variant="neutral" />
                   ) : (
-                    <StatusPill status="PENDING" label="MOCK (Thử nghiệm)" variant="amber" />
+                    <StatusPill status="PENDING" label="Thanh toán thử nghiệm" variant="amber" />
                   )}
                 </div>
                 <p className="small text-secondary mb-0">
                   {totalAmount === 0
-                    ? "Đơn hàng 0 ₫ sẽ được xác nhận và phát hành vé điện tử ngay lập tức."
+                    ? `Đơn hàng ${formatCurrencyVnd(0)} sẽ được xác nhận và phát hành vé điện tử ngay lập tức.`
                     : displayProvider === "PAYOS"
                       ? "Quét mã VietQR qua ứng dụng ngân hàng hoặc ví điện tử trên cổng payOS."
-                      : "Môi trường thử nghiệm sử dụng cổng mô phỏng thanh toán nội bộ (MOCK)."}
+                      : "Môi trường thử nghiệm dùng cổng thanh toán mô phỏng nội bộ."}
                 </p>
               </div>
 
@@ -487,7 +460,7 @@ export function CheckoutWorkbench({
               <button
                 type="button"
                 className="btn btn-tc-primary w-100 fw-bold"
-                disabled={isPaymentPending || isCouponPending || isCancelPending}
+                disabled={isPaymentPending || isCouponPending}
                 onClick={handleInitiatePayment}
               >
                 {isPaymentPending
@@ -502,29 +475,6 @@ export function CheckoutWorkbench({
           </aside>
         </div>
       </div>
-
-      <ConfirmModal
-        open={cancelModalOpen}
-        title="Hủy lượt giữ chỗ hiện tại?"
-        description="Toàn bộ ghế và số lượng vé bạn đang giữ sẽ được giải phóng ngay lập tức và đơn hàng chưa thanh toán sẽ bị hủy."
-        confirmLabel="Xác nhận hủy giữ chỗ"
-        cancelLabel="Tiếp tục thanh toán"
-        variant="danger"
-        loading={isCancelPending}
-        onConfirm={handleConfirmCancelHold}
-        onClose={() => {
-          if (!isCancelPending) {
-            setCancelError(null);
-            setCancelModalOpen(false);
-          }
-        }}
-      >
-        {cancelError ? (
-          <div className="alert alert-danger py-2 small mb-0" role="alert">
-            {cancelError}
-          </div>
-        ) : null}
-      </ConfirmModal>
     </>
   );
 }

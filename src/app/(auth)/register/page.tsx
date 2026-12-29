@@ -6,10 +6,10 @@ export const metadata: Metadata = {
 };
 
 interface RegisterPageProps {
-  searchParams: Promise<{ redirect?: string }>;
+  searchParams: Promise<{ redirect?: string; next?: string }>;
 }
 
 export default async function RegisterPage({ searchParams }: RegisterPageProps) {
   const params = await searchParams;
-  return <RegisterForm redirectTo={params.redirect} />;
+  return <RegisterForm redirectTo={params.redirect ?? params.next} />;
 }

@@ -488,7 +488,7 @@ export function AdminRefundReviewPanel({ detail }: Props) {
                     <td>
                       <strong className="d-block">{t.zoneName}</strong>
                       <span className="text-secondary">
-                        {t.seatLabel ?? "Vé tự do / Standing"}
+                        {t.seatLabel ?? "Vé đứng (tự do)"}
                       </span>
                     </td>
                     <td className="text-end tc-tabular">{formatVnd(t.paidAmount)}</td>

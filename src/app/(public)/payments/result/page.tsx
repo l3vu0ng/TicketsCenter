@@ -166,7 +166,7 @@ export default async function PaymentResultPage({ searchParams }: PaymentResultP
 
                 <dt className="col-sm-4 text-secondary">Cổng thanh toán</dt>
                 <dd className="col-sm-8 mb-1">
-                  {result.latestPayment.provider === "PAYOS" ? "payOS (VietQR)" : "MOCK"}
+                  {result.latestPayment.provider === "PAYOS" ? "payOS (VietQR)" : "Thanh toán thử nghiệm"}
                   {" · "}
                   <StatusPill status={result.latestPayment.status} />
                 </dd>

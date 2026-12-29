@@ -204,7 +204,7 @@ export function RefundRequestForm({ orders, initialOrderId }: RefundRequestFormP
                     <div>
                       <span className="tc-mono fw-semibold d-block">{ticket.ticketCode}</span>
                       <span className="small text-secondary">
-                        {ticket.zoneName} · {ticket.seatLabel ?? "Vé tự do / Standing"}
+                        {ticket.zoneName} · {ticket.seatLabel ?? "Vé đứng (tự do)"}
                       </span>
                     </div>
                   </div>

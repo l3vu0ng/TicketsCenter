@@ -1,7 +1,7 @@
 "use client";
 
 import type { Html5Qrcode } from "html5-qrcode";
-import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { formatVnDateTime } from "@/lib/time";
 import {
   type SerializedRecentCheckInLog,
@@ -38,24 +38,74 @@ export interface QrScannerWorkbenchProps {
   initialLogs: SerializedRecentCheckInLog[];
 }
 
+const SCAN_MODES: ScanMode[] = ["camera", "file", "manual"];
 const SAME_CODE_DEBOUNCE_MS = 2500;
 
-const WINDOW_BADGE: Record<CheckInWindowState, { label: string; bg: string; color: string; border: string }> = {
-  OPEN: { label: "Đang mở soát vé", bg: "#0f2e1c", color: "#86efac", border: "#15803d" },
-  NOT_YET_OPEN: { label: "Chưa tới giờ mở cổng", bg: "#332406", color: "#fde68a", border: "#b45309" },
-  ENDED: { label: "Đã kết thúc", bg: "#262626", color: "#d4d4d4", border: "#525252" },
-  CANCELLED: { label: "Sự kiện đã hủy", bg: "#380b0e", color: "#fca5a5", border: "#e50914" },
-  UNAVAILABLE: { label: "Chưa mở soát vé", bg: "#262626", color: "#d4d4d4", border: "#525252" },
+function mapCameraErrorMessage(err: unknown): string {
+  const name = err instanceof Error ? err.name.toLowerCase() : "";
+  const raw = err instanceof Error ? err.message.toLowerCase() : String(err ?? "").toLowerCase();
+
+  if (
+    name.includes("notallowed") ||
+    name.includes("permission") ||
+    raw.includes("permission") ||
+    raw.includes("denied")
+  ) {
+    return "Trình duyệt chưa được cấp quyền dùng camera. Hãy cho phép quyền camera trong cài đặt trình duyệt rồi thử lại, hoặc chuyển sang tab Ảnh QR / Nhập mã.";
+  }
+
+  if (
+    name.includes("notfound") ||
+    name.includes("devicesnotfound") ||
+    raw.includes("no camera") ||
+    raw.includes("not found")
+  ) {
+    return "Không tìm thấy camera trên thiết bị này. Vui lòng chuyển sang tab Ảnh QR hoặc Nhập mã để tiếp tục soát vé.";
+  }
+
+  if (name.includes("notreadable") || name.includes("trackstart") || raw.includes("in use")) {
+    return "Camera đang được ứng dụng khác sử dụng hoặc tạm thời không phản hồi. Hãy đóng ứng dụng khác rồi thử lại, hoặc chuyển sang tab Ảnh QR / Nhập mã.";
+  }
+
+  if (name.includes("security") || raw.includes("https") || raw.includes("secure context")) {
+    return "Trình duyệt chỉ cho phép mở camera trên kết nối bảo mật (HTTPS). Vui lòng mở đúng địa chỉ bảo mật hoặc chuyển sang tab Ảnh QR / Nhập mã.";
+  }
+
+  return "Không thể khởi động camera. Vui lòng kiểm tra quyền truy cập camera của trình duyệt hoặc chuyển sang tab Ảnh QR / Nhập mã.";
+}
+
+const WINDOW_BADGE: Record<CheckInWindowState, { label: string; className: string }> = {
+  OPEN: { label: "Đang mở soát vé", className: "tc-scanner-badge-open" },
+  NOT_YET_OPEN: { label: "Chưa tới giờ mở cổng", className: "tc-scanner-badge-warn" },
+  ENDED: { label: "Đã kết thúc", className: "tc-scanner-badge-ended" },
+  CANCELLED: { label: "Sự kiện đã hủy", className: "tc-scanner-badge-cancelled" },
+  UNAVAILABLE: { label: "Chưa mở soát vé", className: "tc-scanner-badge-unavailable" },
 };
 
-function resultTone(result: CheckInDbResult): { bg: string; fg: string; border: string; badge: string } {
+function resultTone(result: CheckInDbResult): {
+  panelClass: string;
+  logBadgeClass: string;
+  badge: string;
+} {
   if (result === "SUCCESS") {
-    return { bg: "#0f2e1c", fg: "#dcfce7", border: "#22c55e", badge: "Hợp lệ" };
+    return {
+      panelClass: "tc-scanner-result-success",
+      logBadgeClass: "tc-scanner-log-badge-success",
+      badge: "Hợp lệ",
+    };
   }
   if (result === "ALREADY_USED") {
-    return { bg: "#332406", fg: "#fef3c7", border: "#f59e0b", badge: "Đã dùng" };
+    return {
+      panelClass: "tc-scanner-result-amber",
+      logBadgeClass: "tc-scanner-log-badge-amber",
+      badge: "Đã dùng",
+    };
   }
-  return { bg: "#380b0e", fg: "#fee2e2", border: "#e50914", badge: "Từ chối" };
+  return {
+    panelClass: "tc-scanner-result-red",
+    logBadgeClass: "tc-scanner-log-badge-red",
+    badge: "Từ chối",
+  };
 }
 
 function playBeep(isSuccess: boolean, audioCtxRef: { current: AudioContext | null }) {
@@ -119,6 +169,31 @@ export function QrScannerWorkbench({
   const lastDecodedRef = useRef<{ code: string; at: number }>({ code: "", at: 0 });
   const audioCtxRef = useRef<AudioContext | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const modeTabRefs = useRef<Record<ScanMode, HTMLButtonElement | null>>({
+    camera: null,
+    file: null,
+    manual: null,
+  });
+
+  function handleModeTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, currentMode: ScanMode) {
+    const index = SCAN_MODES.indexOf(currentMode);
+    let nextIndex = -1;
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % SCAN_MODES.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + SCAN_MODES.length) % SCAN_MODES.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = SCAN_MODES.length - 1;
+    }
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    const nextMode = SCAN_MODES[nextIndex];
+    if (!nextMode) return;
+    setMode(nextMode);
+    modeTabRefs.current[nextMode]?.focus();
+  }
 
   const stopCamera = useCallback(async () => {
     cameraAttemptRef.current += 1;
@@ -244,13 +319,7 @@ export function QrScannerWorkbench({
       setCameraActive(true);
     } catch (err) {
       if (cameraAttemptRef.current !== attemptId) return;
-      const msg =
-        err instanceof Error && err.message
-          ? err.message
-          : "Không thể truy cập camera. Vui lòng cấp quyền camera hoặc chuyển sang tải ảnh / nhập mã thủ công.";
-      setCameraError(
-        `Không thể khởi động camera: ${msg}. Hãy đảm bảo truy cập qua HTTPS và đã cấp quyền camera.`,
-      );
+      setCameraError(mapCameraErrorMessage(err));
       await stopCamera();
     } finally {
       if (cameraAttemptRef.current === attemptId) {
@@ -331,50 +400,23 @@ export function QrScannerWorkbench({
   return (
     <div>
       {/* Header metadata */}
-      <div className="mb-4 pb-3" style={{ borderBottom: "1px solid #333333" }}>
+      <div className="tc-scanner-header mb-4 pb-3">
         <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <span
-            className="px-2 py-1 small fw-bold text-uppercase"
-            style={{
-              background: windowBadge.bg,
-              color: windowBadge.color,
-              border: `1px solid ${windowBadge.border}`,
-              fontSize: "0.7rem",
-              letterSpacing: "0.06em",
-            }}
-          >
+          <span className={`tc-scanner-badge ${windowBadge.className}`}>
             {windowBadge.label}
           </span>
           {event.archivedAt ? (
-            <span
-              className="px-2 py-1 small fw-bold text-uppercase"
-              style={{
-                background: "#262626",
-                color: "#e5e5e5",
-                border: "1px solid #525252",
-                fontSize: "0.7rem",
-                letterSpacing: "0.06em",
-              }}
-            >
+            <span className="tc-scanner-badge tc-scanner-badge-archived">
               Đã lưu trữ · Vé hợp lệ vẫn check-in
             </span>
           ) : null}
-          <span
-            className="px-2 py-1 small fw-bold text-uppercase"
-            style={{
-              background: "#191919",
-              color: "#d4d4d4",
-              border: "1px solid #333333",
-              fontSize: "0.7rem",
-              letterSpacing: "0.06em",
-            }}
-          >
+          <span className="tc-scanner-badge">
             {memberRole === "MANAGER" ? "Quản lý" : "Nhân viên soát vé"}
           </span>
         </div>
 
         <h1 className="h4 fw-bold text-white mb-1">{event.title}</h1>
-        <p className="small mb-0 tc-tabular" style={{ color: "#b5b5b5" }}>
+        <p className="tc-scanner-meta small mb-0 tc-tabular">
           {event.organizationName} · {event.venueName} · Mở cổng:{" "}
           {formatVnDateTime(event.checkInOpenAt)} · Bắt đầu: {formatVnDateTime(event.startTime)} ·
           Kết thúc: {formatVnDateTime(event.endTime)}
@@ -382,77 +424,60 @@ export function QrScannerWorkbench({
       </div>
 
       {!windowOpen ? (
-        <div
-          role="alert"
-          className="mb-4 p-3 small"
-          style={{
-            background: "#332406",
-            border: "1px solid #b45309",
-            color: "#fef3c7",
-          }}
-        >
+        <div role="alert" className="tc-scanner-alert-warn mb-4 p-3 small">
           <i className="fa-solid fa-clock me-2" aria-hidden="true" />
           {windowState === "CANCELLED"
-            ? "Sự kiện đã bị hủy. Mọi lượt quét mới sẽ bị từ chối và ghi nhận EVENT_CANCELLED."
-            : "Hiện đang ngoài khung giờ soát vé (mở trước giờ bắt đầu 60 phút, đóng khi sự kiện kết thúc). Mọi lượt quét mới sẽ bị từ chối với mã OUTSIDE_WINDOW."}
+            ? "Sự kiện đã hủy. Mọi lượt quét mới sẽ bị từ chối với trạng thái Sự kiện đã hủy."
+            : "Ngoài giờ mở cổng (mở trước 60 phút và đóng khi sự kiện kết thúc). Mọi lượt quét mới sẽ bị từ chối."}
         </div>
       ) : null}
 
       <div className="row g-4 mb-4">
         {/* Left: 3-mode Scanner Controls */}
         <div className="col-lg-6">
-          <section
-            className="p-4 h-100"
-            style={{ background: "#191919", border: "1px solid #333333" }}
-          >
+          <section className="tc-scanner-panel p-4 h-100">
             <div className="d-flex flex-wrap gap-2 mb-3" role="tablist" aria-label="Chế độ soát vé">
               <button
+                ref={(el) => {
+                  modeTabRefs.current.camera = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={mode === "camera"}
-                className="btn px-3 flex-fill"
-                style={{
-                  minHeight: 44,
-                  background: mode === "camera" ? "#e50914" : "#080808",
-                  border: `1px solid ${mode === "camera" ? "#e50914" : "#333333"}`,
-                  color: "#ffffff",
-                  fontWeight: 600,
-                }}
+                tabIndex={mode === "camera" ? 0 : -1}
+                className={`btn tc-scanner-tab px-3 flex-fill${mode === "camera" ? " is-active" : ""}`}
                 onClick={() => setMode("camera")}
+                onKeyDown={(e) => handleModeTabKeyDown(e, "camera")}
               >
                 <i className="fa-solid fa-camera me-2" aria-hidden="true" />
                 Camera
               </button>
               <button
+                ref={(el) => {
+                  modeTabRefs.current.file = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={mode === "file"}
-                className="btn px-3 flex-fill"
-                style={{
-                  minHeight: 44,
-                  background: mode === "file" ? "#e50914" : "#080808",
-                  border: `1px solid ${mode === "file" ? "#e50914" : "#333333"}`,
-                  color: "#ffffff",
-                  fontWeight: 600,
-                }}
+                tabIndex={mode === "file" ? 0 : -1}
+                className={`btn tc-scanner-tab px-3 flex-fill${mode === "file" ? " is-active" : ""}`}
                 onClick={() => setMode("file")}
+                onKeyDown={(e) => handleModeTabKeyDown(e, "file")}
               >
                 <i className="fa-solid fa-image me-2" aria-hidden="true" />
                 Ảnh QR
               </button>
               <button
+                ref={(el) => {
+                  modeTabRefs.current.manual = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={mode === "manual"}
-                className="btn px-3 flex-fill"
-                style={{
-                  minHeight: 44,
-                  background: mode === "manual" ? "#e50914" : "#080808",
-                  border: `1px solid ${mode === "manual" ? "#e50914" : "#333333"}`,
-                  color: "#ffffff",
-                  fontWeight: 600,
-                }}
+                tabIndex={mode === "manual" ? 0 : -1}
+                className={`btn tc-scanner-tab px-3 flex-fill${mode === "manual" ? " is-active" : ""}`}
                 onClick={() => setMode("manual")}
+                onKeyDown={(e) => handleModeTabKeyDown(e, "manual")}
               >
                 <i className="fa-solid fa-keyboard me-2" aria-hidden="true" />
                 Nhập mã
@@ -464,20 +489,13 @@ export function QrScannerWorkbench({
 
             {mode === "camera" ? (
               <div>
-                <div
-                  className="position-relative mb-3 d-flex align-items-center justify-content-center"
-                  style={{
-                    minHeight: 260,
-                    background: "#080808",
-                    border: "1px solid #333333",
-                  }}
-                >
+                <div className="tc-scanner-viewport position-relative mb-3 d-flex align-items-center justify-content-center">
                   <div id={readerId} className="w-100" />
                   {!cameraActive && !cameraStarting ? (
-                    <div className="position-absolute text-center px-3" style={{ color: "#aaaaaa" }}>
+                    <div className="tc-scanner-subtle position-absolute text-center px-3">
                       <i className="fa-solid fa-qrcode fa-2x mb-2 d-block" aria-hidden="true" />
                       <span className="small">
-                        Nhấn &ldquo;Bật camera&rdquo; để bắt đầu quét QR (debounce 2,5 giây chống gửi lặp).
+                        Nhấn &ldquo;Bật camera&rdquo; để bắt đầu quét QR (tự động chống quét trùng liên tiếp).
                       </span>
                     </div>
                   ) : null}
@@ -491,13 +509,7 @@ export function QrScannerWorkbench({
                 <div className="d-flex gap-2 mb-3">
                   <button
                     type="button"
-                    className="btn flex-fill fw-bold"
-                    style={{
-                      minHeight: 44,
-                      background: cameraActive ? "#262626" : "#e50914",
-                      border: `1px solid ${cameraActive ? "#333333" : "#e50914"}`,
-                      color: "#ffffff",
-                    }}
+                    className={`btn flex-fill fw-bold ${cameraActive ? "tc-scanner-btn-active" : "tc-scanner-btn-primary"}`}
                     disabled={cameraActive || cameraStarting}
                     onClick={() => void startCamera()}
                   >
@@ -506,13 +518,7 @@ export function QrScannerWorkbench({
                   </button>
                   <button
                     type="button"
-                    className="btn flex-fill fw-bold"
-                    style={{
-                      minHeight: 44,
-                      background: "#080808",
-                      border: "1px solid #333333",
-                      color: "#ffffff",
-                    }}
+                    className="btn tc-scanner-btn-dark flex-fill fw-bold"
                     disabled={!cameraActive && !cameraStarting}
                     onClick={() => void stopCamera()}
                   >
@@ -522,15 +528,11 @@ export function QrScannerWorkbench({
                 </div>
 
                 {cameraError ? (
-                  <div
-                    role="alert"
-                    className="p-3 small mb-2"
-                    style={{ background: "#380b0e", border: "1px solid #e50914", color: "#fee2e2" }}
-                  >
+                  <div role="alert" className="tc-scanner-alert-error p-3 small mb-2">
                     {cameraError}
                   </div>
                 ) : null}
-                <p className="small mb-0" style={{ color: "#aaaaaa" }}>
+                <p className="tc-scanner-subtle small mb-0">
                   Camera cần quyền truy cập trình duyệt và kết nối HTTPS (hoặc localhost).
                 </p>
               </div>
@@ -538,19 +540,8 @@ export function QrScannerWorkbench({
 
             {mode === "file" ? (
               <div>
-                <div
-                  className="p-4 text-center mb-3"
-                  style={{
-                    minHeight: 220,
-                    background: "#080808",
-                    border: "1px dashed #555555",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  <i className="fa-solid fa-file-image fa-2x mb-3" style={{ color: "#aaaaaa" }} aria-hidden="true" />
+                <div className="tc-scanner-dropzone p-4 text-center mb-3">
+                  <i className="fa-solid fa-file-image fa-2x mb-3 tc-scanner-subtle" aria-hidden="true" />
                   <label htmlFor="qr-file-upload" className="form-label text-white fw-semibold mb-2">
                     Chọn ảnh chứa mã QR trên thiết bị
                   </label>
@@ -559,18 +550,11 @@ export function QrScannerWorkbench({
                     id="qr-file-upload"
                     type="file"
                     accept="image/*"
-                    className="form-control"
+                    className="form-control tc-scanner-input"
                     disabled={submitting}
                     onChange={(e) => void handleFileChange(e)}
-                    style={{
-                      maxWidth: 360,
-                      minHeight: 44,
-                      background: "#191919",
-                      borderColor: "#333333",
-                      color: "#ffffff",
-                    }}
                   />
-                  <span className="small mt-2" style={{ color: "#aaaaaa" }}>
+                  <span className="tc-scanner-subtle small mt-2">
                     Ảnh được giải mã trực tiếp trên trình duyệt, không tải lên máy chủ.
                   </span>
                 </div>
@@ -580,7 +564,7 @@ export function QrScannerWorkbench({
             {mode === "manual" ? (
               <form onSubmit={handleManualSubmit}>
                 <label htmlFor="manual-code-input" className="form-label small fw-semibold text-white">
-                  Nhập mã vé (ví dụ: TC-ABC123) hoặc nội dung QR đã ký
+                  Nhập mã vé (ví dụ: TC-ABC123) hoặc mã QR vé điện tử
                 </label>
                 <textarea
                   id="manual-code-input"
@@ -592,24 +576,12 @@ export function QrScannerWorkbench({
                   onChange={(e) => setManualInput(e.target.value)}
                   disabled={submitting}
                   placeholder="TC-..."
-                  className="form-control mb-3 tc-mono"
-                  style={{
-                    background: "#080808",
-                    border: "1px solid #333333",
-                    color: "#ffffff",
-                    resize: "vertical",
-                  }}
+                  className="form-control tc-scanner-textarea mb-3 tc-mono"
                 />
                 <button
                   type="submit"
-                  className="btn w-100 fw-bold"
+                  className="btn tc-scanner-btn-primary w-100 fw-bold"
                   disabled={submitting || manualInput.trim().length === 0}
-                  style={{
-                    minHeight: 44,
-                    background: "#e50914",
-                    border: "1px solid #e50914",
-                    color: "#ffffff",
-                  }}
                 >
                   {submitting ? "Đang kiểm tra…" : "Kiểm tra vé"}
                 </button>
@@ -617,32 +589,22 @@ export function QrScannerWorkbench({
             ) : null}
 
             {actionError ? (
-              <div
-                role="alert"
-                className="mt-3 p-3 small"
-                style={{ background: "#380b0e", border: "1px solid #e50914", color: "#fee2e2" }}
-              >
+              <div role="alert" className="tc-scanner-alert-error mt-3 p-3 small">
                 {actionError}
               </div>
             ) : null}
 
-            <div
-              className="mt-3 pt-3 d-flex align-items-center justify-content-between gap-2"
-              style={{ borderTop: "1px solid #333333" }}
-            >
-              <label
-                className="d-inline-flex align-items-center gap-2 small mb-0"
-                style={{ minHeight: 44, color: "#d4d4d4" }}
-              >
+            <div className="tc-scanner-divider-top mt-3 pt-3 d-flex align-items-center justify-content-between gap-2">
+              <label className="tc-scanner-sound-label d-inline-flex align-items-center gap-2 small mb-0">
                 <input
                   type="checkbox"
                   checked={soundEnabled}
                   onChange={(e) => setSoundEnabled(e.target.checked)}
                 />
-                Âm thanh phản hồi (880Hz / 220Hz)
+                Âm thanh báo kết quả
               </label>
               {submitting ? (
-                <span className="small fw-semibold" style={{ color: "#e50914" }}>
+                <span className="tc-scanner-accent small fw-semibold">
                   Đang xác thực…
                 </span>
               ) : null}
@@ -655,54 +617,28 @@ export function QrScannerWorkbench({
           <section
             role="status"
             aria-live="polite"
-            className="p-4"
-            style={
-              outcome
-                ? {
-                    background: resultTone(outcome.result).bg,
-                    border: `2px solid ${resultTone(outcome.result).border}`,
-                    color: resultTone(outcome.result).fg,
-                    minHeight: 230,
-                  }
-                : {
-                    background: "#191919",
-                    border: "1px solid #333333",
-                    color: "#ffffff",
-                    minHeight: 230,
-                  }
-            }
+            data-detail-code={outcome?.detailCode}
+            className={`tc-scanner-result p-4${outcome ? ` ${resultTone(outcome.result).panelClass}` : ""}`}
           >
             {!outcome ? (
               <div className="h-100 d-flex flex-column justify-content-center">
-                <h2 className="h6 text-uppercase fw-bold mb-2" style={{ letterSpacing: "0.06em" }}>
+                <h2 className="h6 text-uppercase fw-bold mb-2 tc-scanner-heading-caps">
                   Sẵn sàng soát vé
                 </h2>
-                <p className="small mb-0" style={{ color: "#b5b5b5" }}>
-                  Quét mã QR hoặc nhập mã vé để kiểm tra chữ ký HMAC-SHA256 và cập nhật trạng thái
-                  vào cửa một lần duy nhất.
+                <p className="tc-scanner-meta small mb-0">
+                  Quét mã QR vé điện tử hoặc nhập mã vé để xác thực và ghi nhận khách vào cửa một
+                  lần duy nhất.
                 </p>
               </div>
             ) : (
               <div>
                 <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                  <span
-                    className="tc-mono small fw-bold px-2 py-1"
-                    style={{
-                      background: "rgba(0,0,0,0.35)",
-                      border: "1px solid rgba(255,255,255,0.2)",
-                    }}
-                  >
-                    {outcome.detailCode}
+                  <span className="tc-scanner-result-badge small fw-bold text-uppercase px-2 py-1">
+                    {resultTone(outcome.result).badge}
                   </span>
                   <button
                     type="button"
-                    className="btn btn-sm px-3"
-                    style={{
-                      minHeight: 44,
-                      background: "rgba(0,0,0,0.3)",
-                      border: "1px solid rgba(255,255,255,0.35)",
-                      color: "#ffffff",
-                    }}
+                    className="btn tc-scanner-btn-overlay btn-sm px-3"
                     onClick={() => {
                       setOutcome(null);
                       setActionError(null);
@@ -729,10 +665,7 @@ export function QrScannerWorkbench({
 
                 {outcome.detailCode !== "WRONG_EVENT" &&
                 (outcome.buyerName || outcome.zoneName || outcome.seatLabel || outcome.usedAt) ? (
-                  <dl
-                    className="row g-2 mb-0 small pt-3"
-                    style={{ borderTop: "1px solid rgba(255,255,255,0.2)" }}
-                  >
+                  <dl className="tc-scanner-result-dl row g-2 mb-0 small pt-3">
                     {outcome.buyerName ? (
                       <>
                         <dt className="col-4 opacity-75">Người mua</dt>
@@ -766,38 +699,29 @@ export function QrScannerWorkbench({
           </section>
 
           {/* Check-in progress */}
-          <section
-            className="p-4 flex-grow-1"
-            style={{ background: "#191919", border: "1px solid #333333" }}
-          >
+          <section className="tc-scanner-panel p-4 flex-grow-1">
             <div className="d-flex justify-content-between align-items-baseline mb-2">
-              <h2 className="h6 text-uppercase fw-bold text-white mb-0" style={{ letterSpacing: "0.06em" }}>
+              <h2 className="h6 text-uppercase fw-bold text-white mb-0 tc-scanner-heading-caps">
                 Tiến độ vào cửa
               </h2>
               <span className="h5 fw-bold text-white mb-0 tc-tabular">
                 {stats.totalUsed.toLocaleString("vi-VN")} /{" "}
                 {stats.totalIssued.toLocaleString("vi-VN")}{" "}
-                <span className="small fw-normal" style={{ color: "#aaaaaa" }}>
+                <span className="small fw-normal tc-scanner-subtle">
                   ({progressPct}%)
                 </span>
               </span>
             </div>
 
-            <div
-              className="mb-3"
-              style={{ width: "100%", height: 10, background: "#080808", border: "1px solid #333333" }}
-            >
+            <div className="tc-scanner-progress-track mb-3">
               <div
-                style={{
-                  width: `${progressPct}%`,
-                  height: "100%",
-                  background: "#e50914",
-                }}
+                className="tc-scanner-progress-fill"
+                style={{ width: `${progressPct}%` }}
               />
             </div>
 
             {stats.zones.length === 0 ? (
-              <p className="small mb-0" style={{ color: "#aaaaaa" }}>
+              <p className="tc-scanner-subtle small mb-0">
                 Chưa có dữ liệu khu vực vé.
               </p>
             ) : (
@@ -808,13 +732,13 @@ export function QrScannerWorkbench({
                     <div key={z.zoneId} className="small">
                       <div className="d-flex justify-content-between mb-1">
                         <span className="text-white fw-semibold">{z.zoneName}</span>
-                        <span className="tc-tabular" style={{ color: "#d4d4d4" }}>
+                        <span className="tc-tabular tc-scanner-muted">
                           {z.used.toLocaleString("vi-VN")} / {z.issued.toLocaleString("vi-VN")} (
                           {pct}%)
                         </span>
                       </div>
-                      <div style={{ width: "100%", height: 6, background: "#080808" }}>
-                        <div style={{ width: `${pct}%`, height: "100%", background: "#525252" }} />
+                      <div className="tc-scanner-zone-track">
+                        <div className="tc-scanner-zone-fill" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );
@@ -826,23 +750,20 @@ export function QrScannerWorkbench({
       </div>
 
       {/* Recent check-in logs (STRICT: never raw QR, ticketCode, ticketId, or WRONG_EVENT buyer details) */}
-      <section className="p-4" style={{ background: "#191919", border: "1px solid #333333" }}>
+      <section className="tc-scanner-panel p-4">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-          <h2 className="h6 text-uppercase fw-bold text-white mb-0" style={{ letterSpacing: "0.06em" }}>
+          <h2 className="h6 text-uppercase fw-bold text-white mb-0 tc-scanner-heading-caps">
             25 lượt soát vé gần nhất
           </h2>
-          <span className="small" style={{ color: "#aaaaaa" }}>
+          <span className="tc-scanner-subtle small">
             Múi giờ Việt Nam (UTC+7)
           </span>
         </div>
 
         <div className="table-responsive">
-          <table
-            className="table table-dark table-sm align-middle mb-0"
-            style={{ ["--bs-table-bg" as string]: "transparent" }}
-          >
+          <table className="table table-dark table-sm align-middle mb-0 tc-scanner-table">
             <thead>
-              <tr style={{ borderColor: "#333333", color: "#b5b5b5" }}>
+              <tr>
                 <th scope="col">Thời gian</th>
                 <th scope="col">Kết quả</th>
                 <th scope="col">Khu / Ghế</th>
@@ -852,7 +773,7 @@ export function QrScannerWorkbench({
             <tbody>
               {recentLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="text-center py-4 small" style={{ color: "#aaaaaa" }}>
+                  <td colSpan={4} className="text-center py-4 small tc-scanner-subtle">
                     Chưa có lượt soát vé nào cho sự kiện này.
                   </td>
                 </tr>
@@ -864,30 +785,22 @@ export function QrScannerWorkbench({
                       ? "—"
                       : [log.zoneName, log.seatLabel].filter(Boolean).join(" / ") || "—";
                   return (
-                    <tr key={log.id} style={{ borderColor: "#333333" }}>
-                      <td className="small tc-tabular text-nowrap" style={{ color: "#d4d4d4" }}>
+                    <tr key={log.id}>
+                      <td className="small tc-tabular text-nowrap tc-scanner-muted">
                         {formatVnDateTime(log.scannedAt)}
                       </td>
                       <td>
-                        <span
-                          className="d-inline-block px-2 py-1 small fw-bold me-2"
-                          style={{
-                            background: tone.bg,
-                            color: tone.fg,
-                            border: `1px solid ${tone.border}`,
-                            fontSize: "0.7rem",
-                          }}
-                        >
+                        <span className={`tc-scanner-log-badge ${tone.logBadgeClass} me-2`}>
                           {tone.badge}
                         </span>
                         <span className="small text-white">
                           {getCheckInDetailLabel(log.detailCode)}
                         </span>
                       </td>
-                      <td className="small" style={{ color: "#d4d4d4" }}>
+                      <td className="small tc-scanner-muted">
                         {locationText}
                       </td>
-                      <td className="small" style={{ color: "#d4d4d4" }}>
+                      <td className="small tc-scanner-muted">
                         {log.staffName}
                       </td>
                     </tr>

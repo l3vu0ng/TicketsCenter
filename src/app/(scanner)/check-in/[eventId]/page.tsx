@@ -26,29 +26,15 @@ export default async function ScannerPage({
   } catch (err) {
     if (err instanceof CheckInServiceError && err.code === "FORBIDDEN") {
       return (
-        <div
-          className="p-4 p-md-5 text-center mx-auto"
-          style={{
-            maxWidth: 600,
-            background: "#191919",
-            border: "1px solid #e50914",
-          }}
-        >
-          <i className="fa-solid fa-shield-halved fa-2x mb-3" style={{ color: "#e50914" }} aria-hidden="true" />
+        <div className="tc-scanner-forbidden p-4 p-md-5 text-center mx-auto">
+          <i className="tc-scanner-forbidden-icon fa-solid fa-shield-halved fa-2x mb-3" aria-hidden="true" />
           <h1 className="h4 fw-bold text-white mb-2">Không có quyền soát vé</h1>
-          <p className="small mb-4" style={{ color: "#d4d4d4" }}>
+          <p className="tc-scanner-muted small mb-4">
             {err.message}
           </p>
           <Link
             href="/check-in"
-            className="btn px-4 d-inline-flex align-items-center"
-            style={{
-              minHeight: 44,
-              background: "#e50914",
-              border: "1px solid #e50914",
-              color: "#ffffff",
-              fontWeight: 600,
-            }}
+            className="btn tc-scanner-btn-primary px-4 d-inline-flex align-items-center"
           >
             <i className="fa-solid fa-arrow-left me-2" aria-hidden="true" />
             Quay lại chọn sự kiện

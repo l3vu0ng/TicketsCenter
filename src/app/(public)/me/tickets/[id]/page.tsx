@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { StatusPill } from "@/components/StatusPill";
-import {
-  getBuyerTicketDetail,
-  type TicketStatus,
-} from "@/features/purchase/buyer-queries";
+import { StatusPill, TICKET_STATUS_META } from "@/components/StatusPill";
+import { getBuyerTicketDetail } from "@/features/purchase/buyer-queries";
 import { BuyerNavTabs } from "@/features/purchase/components/BuyerNavTabs";
 import { PrintTicketButton } from "@/features/purchase/components/PrintTicketButton";
 import { formatVnd } from "@/lib/money";
 import { requireUser } from "@/lib/session";
-import { formatVnDate, formatVnDateTime } from "@/lib/time";
+import { formatVnDateTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -21,14 +18,6 @@ export const metadata: Metadata = {
 interface TicketDetailPageProps {
   params: Promise<{ id: string }>;
 }
-
-const TICKET_STATUS_LABEL: Record<TicketStatus, string> = {
-  ACTIVE: "Hiệu lực",
-  USED: "Đã sử dụng",
-  REFUND_PENDING: "Chờ hoàn",
-  REFUNDED: "Đã hoàn",
-  INVALIDATED: "Vô hiệu",
-};
 
 export default async function BuyerTicketDetailPage({ params }: TicketDetailPageProps) {
   const user = await requireUser({ redirectOnFail: true });
@@ -69,17 +58,14 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
         <header className="tc-ticket-pass-header">
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <span className="tc-ticket-pass-eyebrow mb-0">Vé điện tử · TicketsCenter</span>
-            <StatusPill
-              status={ticket.status}
-              label={TICKET_STATUS_LABEL[ticket.status]}
-            />
+            <StatusPill status={ticket.status} domain="ticket" />
           </div>
           <h1 className="h3 fw-bold mb-2 text-white">{ticket.event.title}</h1>
-          <p className="mb-1 small" style={{ color: "#e5e5e5" }}>
+          <p className="mb-1 small tc-ticket-pass-sub">
             <i className="fa-solid fa-location-dot me-2" aria-hidden="true" />
             {ticket.event.venueName}
           </p>
-          <p className="mb-0 small" style={{ color: "#cfcfcf" }}>
+          <p className="mb-0 small tc-ticket-pass-org">
             Ban tổ chức: {ticket.event.organizationName}
           </p>
         </header>
@@ -110,7 +96,8 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
             </div>
           ) : ticket.status !== "ACTIVE" ? (
             <div className="tc-callout text-start mt-3" role="alert">
-              Vé hiện ở trạng thái <strong>{TICKET_STATUS_LABEL[ticket.status]}</strong> và
+              Vé hiện ở trạng thái{" "}
+              <strong>{TICKET_STATUS_META[ticket.status]?.label ?? ticket.status}</strong> và
               không còn hiệu lực check-in.
             </div>
           ) : null}
@@ -118,11 +105,6 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
 
         <div className="tc-ticket-pass-body">
           <dl className="row g-3 small mb-0">
-            <dt className="col-sm-4 text-secondary fw-normal">Ngày diễn ra</dt>
-            <dd className="col-sm-8 fw-semibold tc-tabular mb-0">
-              {formatVnDate(ticket.event.startTime)}
-            </dd>
-
             <dt className="col-sm-4 text-secondary fw-normal">Thời gian</dt>
             <dd className="col-sm-8 fw-semibold tc-tabular mb-0">
               {formatVnDateTime(ticket.event.startTime)} –{" "}
@@ -139,7 +121,7 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
 
             <dt className="col-sm-4 text-secondary fw-normal">Chỗ ngồi</dt>
             <dd className="col-sm-8 fw-bold text-danger tc-mono mb-0">
-              {ticket.seatLabel ?? "Vé tự do / Standing"}
+              {ticket.seatLabel ?? "Vé đứng (tự do)"}
             </dd>
 
             <dt className="col-sm-4 text-secondary fw-normal">Người sở hữu</dt>
@@ -178,32 +160,16 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
             </dd>
           </dl>
 
-          <div className="d-grid gap-2 mt-4 pt-3 border-top tc-no-print">
-            <div className="d-flex flex-wrap gap-2">
-              <PrintTicketButton />
-              <a
-                href={qrDownloadUrl}
-                download={`ticket-${ticket.ticketCode}-qr.png`}
-                className="btn btn-tc-outline px-4 d-inline-flex align-items-center justify-content-center gap-2"
-              >
-                <i className="fa-solid fa-download" aria-hidden="true" />
-                <span>Tải ảnh mã QR</span>
-              </a>
-            </div>
-            <div className="d-flex flex-wrap gap-3 pt-2 small">
-              <Link
-                href={`/me/orders/${ticket.orderId}`}
-                className="text-dark fw-semibold text-decoration-underline"
-              >
-                Xem chi tiết đơn hàng
-              </Link>
-              <Link
-                href="/me/tickets"
-                className="text-secondary text-decoration-underline"
-              >
-                Quay lại ví vé
-              </Link>
-            </div>
+          <div className="d-flex flex-wrap gap-2 mt-4 pt-3 border-top tc-no-print">
+            <PrintTicketButton />
+            <a
+              href={qrDownloadUrl}
+              download={`ticket-${ticket.ticketCode}-qr.png`}
+              className="btn btn-tc-outline px-4 d-inline-flex align-items-center justify-content-center gap-2"
+            >
+              <i className="fa-solid fa-download" aria-hidden="true" />
+              <span>Tải ảnh mã QR</span>
+            </a>
           </div>
         </div>
       </article>

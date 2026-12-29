@@ -41,7 +41,7 @@ function buildOrdersHref(status?: OrderStatus, page?: number): string {
 }
 
 function getProviderLabel(provider: "PAYOS" | "MOCK"): string {
-  return provider === "PAYOS" ? "payOS (VietQR)" : "MOCK";
+  return provider === "PAYOS" ? "payOS (VietQR)" : "Thanh toán thử nghiệm";
 }
 
 export default async function BuyerOrdersPage({ searchParams }: OrdersPageProps) {
@@ -78,7 +78,7 @@ export default async function BuyerOrdersPage({ searchParams }: OrdersPageProps)
         </Link>
       </div>
 
-      <nav className="tc-buyer-filter mb-3" aria-label="Lọc đơn hàng theo trạng thái">
+      <nav className="tc-filter-tabs mb-3" aria-label="Lọc đơn hàng theo trạng thái">
         {ORDER_FILTER_TABS.map((tab) => {
           const isCurrent = tab.key === "ALL" ? !activeStatus : activeStatus === tab.key;
           const href = tab.key === "ALL" ? buildOrdersHref() : buildOrdersHref(tab.key);
@@ -87,7 +87,7 @@ export default async function BuyerOrdersPage({ searchParams }: OrdersPageProps)
               key={tab.key}
               href={href}
               aria-current={isCurrent ? "page" : undefined}
-              className={`tc-buyer-filter-tab${isCurrent ? " is-active" : ""}`}
+              className={`tc-filter-tab${isCurrent ? " is-active" : ""}`}
             >
               {tab.label}
             </Link>
@@ -161,18 +161,26 @@ export default async function BuyerOrdersPage({ searchParams }: OrdersPageProps)
                   </p>
 
                   <div className="d-flex flex-wrap align-items-center gap-2 small">
-                    <span className="tc-pill tc-tabular">{order.itemCount} vé</span>
+                    <span className="text-secondary fw-semibold tc-tabular">
+                      {order.itemCount} vé
+                    </span>
                     {order.couponCode ? (
-                      <span className="tc-pill tc-mono">
-                        <i className="fa-solid fa-tag" aria-hidden="true" />
-                        {order.couponCode}
-                      </span>
+                      <>
+                        <span className="text-secondary" aria-hidden="true">·</span>
+                        <span className="tc-mono text-dark">
+                          <i className="fa-solid fa-tag text-secondary me-1" aria-hidden="true" />
+                          {order.couponCode}
+                        </span>
+                      </>
                     ) : null}
                     {order.latestPayment ? (
-                      <span className="text-secondary">
-                        {getProviderLabel(order.latestPayment.provider)} ·{" "}
-                        <StatusPill status={order.latestPayment.status} />
-                      </span>
+                      <>
+                        <span className="text-secondary" aria-hidden="true">·</span>
+                        <span className="text-secondary">
+                          {getProviderLabel(order.latestPayment.provider)}{" "}
+                          <StatusPill status={order.latestPayment.status} />
+                        </span>
+                      </>
                     ) : null}
                   </div>
                 </div>

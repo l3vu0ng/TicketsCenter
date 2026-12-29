@@ -67,25 +67,25 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const hasActiveFilter = params.keyword.length > 0 || params.category.length > 0;
 
   return (
-    <section className="container py-4 py-md-5">
-      <div className="mb-4">
-        <p className="text-uppercase small fw-bold text-secondary mb-1">TicketsCenter</p>
-        <h1 className="tc-section-title mb-0">Khám phá sự kiện</h1>
-      </div>
-
+    <section className="container py-4">
       {loadError || !catalog ? (
-        <div className="tc-panel tc-panel-accent" role="alert">
-          <h2 className="h5 fw-bold mb-2">Không thể tải danh sách sự kiện</h2>
-          <p className="text-secondary mb-3">
-            Hệ thống tạm thời gặp sự cố kết nối dữ liệu. Vui lòng thử tải lại trang sau ít phút.
-          </p>
-          <Link href="/" className="btn btn-tc-outline px-4 d-inline-flex align-items-center">
-            Thử tải lại
-          </Link>
-        </div>
+        <>
+          <h1 className="tc-section-title mb-4">Khám phá sự kiện</h1>
+          <div className="tc-panel tc-panel-accent" role="alert">
+            <h2 className="h5 fw-bold mb-2">Không thể tải danh sách sự kiện</h2>
+            <p className="text-secondary mb-3">
+              Hệ thống tạm thời gặp sự cố kết nối dữ liệu. Vui lòng thử tải lại trang sau ít phút.
+            </p>
+            <Link href="/" className="btn btn-tc-outline px-4 d-inline-flex align-items-center">
+              Thử tải lại
+            </Link>
+          </div>
+        </>
       ) : (
         <>
           {showHero && <HeroCarousel items={heroSlides} />}
+
+          <h1 className="tc-section-title mb-4">Khám phá sự kiện</h1>
 
           <CatalogFilters
             categories={catalog.categories}

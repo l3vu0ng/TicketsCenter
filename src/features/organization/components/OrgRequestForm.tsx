@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState, useTransition } from "react";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { StatusPill } from "@/components/StatusPill";
 import type { PlannedEventSummary } from "@/db/schema";
 import { submitOrgRequestAction } from "@/features/organization/actions";
@@ -98,32 +99,29 @@ export function OrgRequestForm({ defaultEmail, existingRequests }: OrgRequestFor
       ) : null}
 
       {hasApprovedRequest ? (
-        <div className="alert alert-success border mb-4 small d-flex align-items-center justify-content-between gap-2">
-          <span>
-            <i className="fa-solid fa-circle-check me-2" aria-hidden="true" />
-            Bạn đã có tổ chức được phê duyệt.
-          </span>
-          <Link
-            href="/organizer"
-            className="btn btn-sm btn-tc-dark px-3 text-nowrap d-inline-flex align-items-center"
-          >
-            Vào cổng BTC
-          </Link>
-        </div>
+        <FeedbackBanner
+          variant="success"
+          className="mb-4"
+          message={
+            <div className="d-flex flex-wrap align-items-center gap-3">
+              <span>Bạn đã có tổ chức được phê duyệt.</span>
+              <Link
+                href="/organizer"
+                className="btn btn-sm btn-tc-dark px-3 text-nowrap d-inline-flex align-items-center"
+              >
+                Vào cổng BTC
+              </Link>
+            </div>
+          }
+        />
       ) : null}
 
       {error ? (
-        <div className="alert alert-danger border mb-4 small" role="alert">
-          <i className="fa-solid fa-triangle-exclamation me-2" aria-hidden="true" />
-          {error}
-        </div>
+        <FeedbackBanner variant="danger" message={error} className="mb-4" />
       ) : null}
 
       {successMsg ? (
-        <div className="alert alert-success border mb-4 small" role="status">
-          <i className="fa-solid fa-circle-check me-2" aria-hidden="true" />
-          {successMsg}
-        </div>
+        <FeedbackBanner variant="success" message={successMsg} className="mb-4" />
       ) : null}
 
       {!hasPendingRequest ? (

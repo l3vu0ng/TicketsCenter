@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
-import { MAX_HOLD_TICKETS, formatVnd } from "@/lib/money";
+import { type KeyboardEvent as ReactKeyboardEvent, useMemo, useRef, useState, useTransition } from "react";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
+import { MAX_HOLD_TICKETS, formatCurrencyVnd, formatVnd } from "@/lib/money";
 import { formatVnDateTime } from "@/lib/time";
 import { createHoldAction } from "../actions";
 import type { EventSaleWindowState, SeatInventoryItem, ZoneInventoryItem } from "../queries";
@@ -46,6 +47,27 @@ export function EventTicketPicker({
   const [standingQuantities, setStandingQuantities] = useState<Record<string, number>>({});
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const zoneTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  function handleZoneTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, index: number) {
+    if (zones.length === 0) return;
+    let nextIndex = -1;
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % zones.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + zones.length) % zones.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = zones.length - 1;
+    }
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    const nextZone = zones[nextIndex];
+    if (!nextZone) return;
+    setActiveZoneId(nextZone.id);
+    zoneTabRefs.current[nextZone.id]?.focus();
+  }
 
   const canSelect = saleState === "ON_SALE" && userState === "VERIFIED" && !hasActiveHold;
 
@@ -197,7 +219,7 @@ export function EventTicketPicker({
     });
   }
 
-  const loginHref = `/login?next=${encodeURIComponent(`/events/${eventId}`)}`;
+  const loginHref = `/login?redirect=${encodeURIComponent(`/events/${eventId}`)}`;
 
   return (
     <section id="booking-section" className="mb-5" aria-labelledby="booking-heading">
@@ -207,8 +229,7 @@ export function EventTicketPicker({
             Chọn vé &amp; Sơ đồ vị trí
           </h2>
           <p className="small text-secondary mb-0">
-            Tồn kho được đối chiếu trực tiếp từ máy chủ. Thời hạn giữ chỗ 10 phút bắt đầu sau khi
-            xác nhận.
+            Tồn kho được đối chiếu trực tiếp từ máy chủ.
           </p>
         </div>
         <button
@@ -226,47 +247,45 @@ export function EventTicketPicker({
 
       {/* Sale window / auth / active-hold guidance banners */}
       {saleState === "UPCOMING_SALE" ? (
-        <div className="alert alert-warning border mb-4" role="status">
-          <strong className="d-block mb-1">Chưa đến thời gian mở bán vé</strong>
-          <span className="small tc-tabular">
-            Mở bán từ {formatVnDateTime(saleStartIso)} đến {formatVnDateTime(saleEndIso)} (giờ Việt
-            Nam).
-          </span>
-        </div>
+        <FeedbackBanner
+          variant="warning"
+          className="mb-4"
+          message={
+            <>
+              <strong className="d-block mb-1">Chưa đến thời gian mở bán vé</strong>
+              <span className="tc-tabular fw-normal">
+                Mở bán từ {formatVnDateTime(saleStartIso)} đến {formatVnDateTime(saleEndIso)} (giờ
+                Việt Nam).
+              </span>
+            </>
+          }
+        />
       ) : null}
 
       {saleState === "SALE_ENDED" ? (
-        <div className="alert alert-secondary border mb-4" role="status">
-          <strong className="d-block mb-1">Đã kết thúc thời gian bán vé</strong>
-          <span className="small tc-tabular">
+        <div
+          className="mb-4 px-3 py-3 small"
+          style={{
+            backgroundColor: "var(--status-subtle-bg)",
+            color: "var(--status-subtle-fg)",
+            border: "1px solid var(--status-subtle-bd)",
+          }}
+          role="status"
+        >
+          <strong className="d-block mb-1 text-dark">Đã kết thúc thời gian bán vé</strong>
+          <span className="tc-tabular">
             Cổng bán vé đã đóng vào lúc {formatVnDateTime(saleEndIso)}.
           </span>
         </div>
       ) : null}
 
       {saleState === "ON_SALE" && userState === "GUEST" ? (
-        <div className="tc-panel tc-panel-accent mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div>
-            <p className="fw-bold mb-1">Đăng nhập để giữ chỗ và mua vé</p>
-            <p className="small text-secondary mb-0">
-              Bạn có thể xem trước các khu vực và sơ đồ ghế bên dưới. Vui lòng đăng nhập để chọn vé
-              và giữ chỗ 10 phút.
-            </p>
-          </div>
-          <div className="d-flex flex-wrap gap-2">
-            <Link
-              href={loginHref}
-              className="btn btn-tc-primary px-4 d-inline-flex align-items-center"
-            >
-              Đăng nhập để giữ chỗ
-            </Link>
-            <Link
-              href={`/register?redirect=${encodeURIComponent(`/events/${eventId}`)}`}
-              className="btn btn-tc-outline px-3 d-inline-flex align-items-center"
-            >
-              Tạo tài khoản
-            </Link>
-          </div>
+        <div className="tc-panel tc-panel-accent mb-4">
+          <p className="fw-bold mb-1">Đăng nhập để giữ chỗ và mua vé</p>
+          <p className="small text-secondary mb-0">
+            Bạn có thể xem trước sơ đồ khu vực và ghế bên dưới, sau đó đăng nhập ở khung bên phải
+            để chọn vé.
+          </p>
         </div>
       ) : null}
 
@@ -288,7 +307,15 @@ export function EventTicketPicker({
       ) : null}
 
       {saleState === "ON_SALE" && userState === "VERIFIED" && hasActiveHold ? (
-        <div className="alert alert-dark border mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3" role="status">
+        <div
+          className="mb-4 p-3 d-flex flex-wrap align-items-center justify-content-between gap-3"
+          style={{
+            backgroundColor: "var(--gray-bg)",
+            color: "var(--black)",
+            border: "1px solid var(--black)",
+          }}
+          role="status"
+        >
           <div>
             <strong className="d-block mb-1">Bạn đang có một lượt giữ chỗ đang hoạt động</strong>
             <span className="small">
@@ -319,7 +346,7 @@ export function EventTicketPicker({
                 1. Chọn khu vực vé ({zones.length})
               </p>
               <div className="tc-zone-tabs" role="tablist" aria-label="Danh sách khu vực vé">
-                {zones.map((zone) => {
+                {zones.map((zone, zoneIndex) => {
                   const isActive = activeZone?.id === zone.id;
                   const pickedCount = selectedCountByZone.get(zone.id) ?? 0;
                   const soldOut = zone.availableQuantity <= 0;
@@ -327,13 +354,18 @@ export function EventTicketPicker({
                   return (
                     <button
                       key={zone.id}
+                      ref={(el) => {
+                        zoneTabRefs.current[zone.id] = el;
+                      }}
                       id={`zone-tab-${zone.id}`}
                       type="button"
                       role="tab"
                       aria-selected={isActive}
                       aria-controls={`zone-panel-${zone.id}`}
+                      tabIndex={isActive ? 0 : -1}
                       className={`tc-zone-tab${isActive ? " is-active" : ""}`}
                       onClick={() => setActiveZoneId(zone.id)}
+                      onKeyDown={(e) => handleZoneTabKeyDown(e, zoneIndex)}
                     >
                       <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
                         <span className="fw-bold small text-truncate">{zone.name}</span>
@@ -378,8 +410,7 @@ export function EventTicketPicker({
                     <div>
                       <p className="fw-semibold mb-1">Số lượng vé đứng</p>
                       <p className="small text-secondary mb-0">
-                        Chọn tối đa {MAX_HOLD_TICKETS} vé cho toàn bộ lượt giữ chỗ (kết hợp nhiều
-                        khu vực).
+                        Có thể kết hợp nhiều khu vực trong cùng một lượt chọn.
                       </p>
                     </div>
                     <div className="d-flex align-items-center gap-2">
@@ -479,16 +510,14 @@ export function EventTicketPicker({
                     >
                       <span className="d-inline-flex align-items-center gap-2">
                         <span
-                          className="tc-seat-legend-swatch"
-                          style={{ background: "#ffffff", borderColor: "#e0e0e0" }}
+                          className="tc-seat-legend-swatch tc-seat-legend-available"
                           aria-hidden="true"
                         />
                         Ghế trống
                       </span>
                       <span className="d-inline-flex align-items-center gap-2">
                         <span
-                          className="tc-seat-legend-swatch"
-                          style={{ background: "#111111", borderColor: "#111111" }}
+                          className="tc-seat-legend-swatch tc-seat-legend-selected"
                           aria-hidden="true"
                         />
                         Đang chọn
@@ -496,8 +525,7 @@ export function EventTicketPicker({
                       {isVipZoneName(activeZone.name) ? (
                         <span className="d-inline-flex align-items-center gap-2">
                           <span
-                            className="tc-seat-legend-swatch"
-                            style={{ background: "#ffffff", borderColor: "#e50914" }}
+                            className="tc-seat-legend-swatch tc-seat-legend-vip"
                             aria-hidden="true"
                           />
                           Khu VIP
@@ -505,16 +533,14 @@ export function EventTicketPicker({
                       ) : null}
                       <span className="d-inline-flex align-items-center gap-2">
                         <span
-                          className="tc-seat-legend-swatch"
-                          style={{ background: "#fff4d6", borderColor: "#dfca8b" }}
+                          className="tc-seat-legend-swatch tc-seat-legend-held"
                           aria-hidden="true"
                         />
                         Đang giữ
                       </span>
                       <span className="d-inline-flex align-items-center gap-2">
                         <span
-                          className="tc-seat-legend-swatch"
-                          style={{ background: "#f2f2f2", borderColor: "#e0e0e0" }}
+                          className="tc-seat-legend-swatch tc-seat-legend-sold"
                           aria-hidden="true"
                         />
                         Đã bán
@@ -606,7 +632,7 @@ export function EventTicketPicker({
               <div className="d-flex align-items-baseline justify-content-between mb-2">
                 <span className="text-secondary small">Tạm tính</span>
                 <strong className="tc-price fs-4 tc-tabular">
-                  {totalSelected === 0 ? "0 ₫" : formatVnd(subtotalAmount)}
+                  {totalSelected === 0 ? formatCurrencyVnd(0) : formatVnd(subtotalAmount)}
                 </strong>
               </div>
 
@@ -615,9 +641,12 @@ export function EventTicketPicker({
               </p>
 
               {feedbackError ? (
-                <div className="alert alert-danger py-2 small mb-3" role="alert">
-                  {feedbackError}
-                </div>
+                <FeedbackBanner
+                  variant="danger"
+                  message={feedbackError}
+                  onDismiss={() => setFeedbackError(null)}
+                  className="mb-3"
+                />
               ) : null}
 
               {userState === "GUEST" ? (

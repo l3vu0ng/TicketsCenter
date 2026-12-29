@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useState, useTransition } from "react";
+import { Fragment, useMemo, useState, useTransition } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { StatusPill } from "@/components/StatusPill";
 import {
   confirmSettlementAction,
@@ -109,13 +110,7 @@ function buildSettlementsUrl(status: SettlementStatusFilter, orgId: string): str
 }
 
 function renderSettlementStatusPill(status: SettlementStatus) {
-  if (status === "PAID") {
-    return <StatusPill status="PAID" variant="success" label="Đã chi trả" />;
-  }
-  if (status === "CONFIRMED") {
-    return <StatusPill status="CONFIRMED" variant="amber" label="Đã chốt" />;
-  }
-  return <StatusPill status="DRAFT" variant="neutral" label="Bản nháp" />;
+  return <StatusPill status={status} domain="settlement" />;
 }
 
 export function SettlementWorkbench({
@@ -135,6 +130,26 @@ export function SettlementWorkbench({
   );
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [busyEventId, setBusyEventId] = useState<string | null>(null);
+  const [keyword, setKeyword] = useState("");
+
+  const normalizedKeyword = keyword.trim().toLowerCase();
+  const visibleSettlements = useMemo(() => {
+    if (!normalizedKeyword) return settlements;
+    return settlements.filter(
+      (item) =>
+        item.eventTitle.toLowerCase().includes(normalizedKeyword) ||
+        item.organizationName.toLowerCase().includes(normalizedKeyword),
+    );
+  }, [settlements, normalizedKeyword]);
+
+  const visibleUnsettledEvents = useMemo(() => {
+    if (!normalizedKeyword) return unsettledEvents;
+    return unsettledEvents.filter(
+      (ev) =>
+        ev.title.toLowerCase().includes(normalizedKeyword) ||
+        ev.organizationName.toLowerCase().includes(normalizedKeyword),
+    );
+  }, [unsettledEvents, normalizedKeyword]);
 
   // Confirm modal state
   const [confirmTarget, setConfirmTarget] = useState<SerializedSettlementItem | null>(null);
@@ -206,7 +221,7 @@ export function SettlementWorkbench({
       const text =
         result.data.status === "PAID"
           ? `Đã chốt quyết toán "${confirmTarget.eventTitle}". Thực trả bằng 0 ₫ nên bảng kê tự động chuyển sang Đã chi trả (không tạo lệnh chi).`
-          : `Đã chốt quyết toán "${confirmTarget.eventTitle}" với số tiền thực trả ${formatCurrencyVnd(result.data.netPayable)}. Bạn có thể thực hiện chi trả 1 bước.`;
+          : `Đã chốt quyết toán "${confirmTarget.eventTitle}" với số tiền thực trả ${formatCurrencyVnd(result.data.netPayable)}. Bạn có thể ghi nhận chi trả.`;
 
       setFeedback({ type: "success", text });
       setConfirmTarget(null);
@@ -284,54 +299,26 @@ export function SettlementWorkbench({
   return (
     <div>
       {feedback ? (
-        <div
-          className="mb-4 d-flex justify-content-between align-items-center gap-3 px-3 py-2"
-          style={
-            feedback.type === "success"
-              ? {
-                  backgroundColor: "var(--status-success-bg)",
-                  color: "var(--status-success-fg)",
-                  border: "1px solid var(--status-success-bd)",
-                }
-              : {
-                  backgroundColor: "var(--status-red-bg)",
-                  color: "var(--status-red-fg)",
-                  border: "1px solid var(--status-red-bd)",
-                }
-          }
-          role={feedback.type === "success" ? "status" : "alert"}
-        >
-          <span className="small fw-semibold">{feedback.text}</span>
-          <button
-            type="button"
-            className="btn btn-sm border-0 p-0 d-inline-flex align-items-center justify-content-center flex-shrink-0"
-            style={{
-              width: 44,
-              height: 44,
-              minWidth: 44,
-              minHeight: 44,
-              color: "inherit",
-            }}
-            aria-label="Đóng thông báo"
-            onClick={() => setFeedback(null)}
-          >
-            <i className="fa-solid fa-xmark fs-6" aria-hidden="true" />
-          </button>
-        </div>
+        <FeedbackBanner
+          variant={feedback.type}
+          message={feedback.text}
+          onDismiss={() => setFeedback(null)}
+          className="mb-4"
+        />
       ) : null}
 
       {/* Filter Bar */}
       <div className="tc-panel mb-4 d-flex flex-wrap align-items-end justify-content-between gap-3">
         <div>
           <div className="small fw-semibold text-secondary mb-2">Trạng thái bảng kê</div>
-          <nav className="tc-buyer-filter" aria-label="Lọc trạng thái quyết toán">
+          <nav className="tc-filter-tabs" aria-label="Lọc trạng thái quyết toán">
             {STATUS_TABS.map((tab) => {
               const isActive = selectedStatus === tab.key;
               return (
                 <Link
                   key={tab.key}
                   href={buildSettlementsUrl(tab.key, selectedOrgId)}
-                  className={`tc-buyer-filter-tab tc-tabular${isActive ? " is-active" : ""}`}
+                  className={`tc-filter-tab tc-tabular${isActive ? " is-active" : ""}`}
                   aria-current={isActive ? "page" : undefined}
                 >
                   {tab.label} ({counts[tab.key]})
@@ -341,33 +328,48 @@ export function SettlementWorkbench({
           </nav>
         </div>
 
-        <div style={{ minWidth: 250, maxWidth: 360 }} className="flex-grow-1 flex-lg-grow-0">
-          <label htmlFor="settlement-org-filter" className="form-label small fw-semibold mb-1">
-            Lọc theo tổ chức
-          </label>
-          <select
-            id="settlement-org-filter"
-            className="form-select"
-            value={selectedOrgId}
-            onChange={(e) => handleOrgChange(e.target.value)}
-          >
-            <option value="">Tất cả tổ chức</option>
-            {organizations.map((org) => (
-              <option key={org.id} value={org.id}>
-                {org.name}
-              </option>
-            ))}
-          </select>
+        <div className="d-flex flex-wrap align-items-end gap-3 flex-grow-1 flex-lg-grow-0">
+          <div style={{ minWidth: 220, maxWidth: 300 }} className="flex-grow-1">
+            <label htmlFor="settlement-search-input" className="form-label small fw-semibold mb-1">
+              Tìm kiếm
+            </label>
+            <input
+              id="settlement-search-input"
+              type="search"
+              className="form-control"
+              placeholder="Tên sự kiện hoặc tổ chức..."
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+            />
+          </div>
+          <div style={{ minWidth: 220, maxWidth: 300 }} className="flex-grow-1">
+            <label htmlFor="settlement-org-filter" className="form-label small fw-semibold mb-1">
+              Lọc theo tổ chức
+            </label>
+            <select
+              id="settlement-org-filter"
+              className="form-select"
+              value={selectedOrgId}
+              onChange={(e) => handleOrgChange(e.target.value)}
+            >
+              <option value="">Tất cả tổ chức</option>
+              {organizations.map((org) => (
+                <option key={org.id} value={org.id}>
+                  {org.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
       {/* Section 1: Unsettled Eligible Events */}
-      {unsettledEvents.length > 0 ? (
+      {visibleUnsettledEvents.length > 0 ? (
         <section className="tc-panel mb-4" aria-labelledby="unsettled-events-heading">
           <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <div>
               <h2 id="unsettled-events-heading" className="h6 fw-bold mb-1">
-                Sự kiện chưa khởi tạo quyết toán ({unsettledEvents.length})
+                Sự kiện chưa khởi tạo quyết toán ({visibleUnsettledEvents.length})
               </h2>
               <p className="small text-secondary mb-0">
                 Các sự kiện đã xuất bản hoặc đã hủy và đã gán chính sách hoa hồng nhưng chưa có
@@ -391,7 +393,7 @@ export function SettlementWorkbench({
                 </tr>
               </thead>
               <tbody>
-                {unsettledEvents.map((ev) => {
+                {visibleUnsettledEvents.map((ev) => {
                   const rowBusy = isPending && busyEventId === ev.eventId;
                   return (
                     <tr key={ev.eventId}>
@@ -431,7 +433,7 @@ export function SettlementWorkbench({
       <section className="tc-panel p-0" aria-labelledby="settlements-table-heading">
         <div className="px-3 py-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h2 id="settlements-table-heading" className="h6 fw-bold mb-0">
-            Danh sách bảng kê quyết toán ({settlements.length})
+            Danh sách bảng kê quyết toán ({visibleSettlements.length})
           </h2>
           <span className="small text-secondary tc-tabular">
             Đối chiếu lúc {formatVnDateTime(renderedAtIso)}
@@ -453,14 +455,14 @@ export function SettlementWorkbench({
               </tr>
             </thead>
             <tbody>
-              {settlements.length === 0 ? (
+              {visibleSettlements.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="text-center py-5 text-secondary">
                     Chưa có bảng kê quyết toán nào phù hợp với bộ lọc hiện tại.
                   </td>
                 </tr>
               ) : (
-                settlements.map((item) => {
+                visibleSettlements.map((item) => {
                   const isExpanded = Boolean(expandedIds[item.id]);
                   const isRecalcBusy = isPending && busyEventId === item.eventId;
                   const isBlocked = item.status === "DRAFT" && item.blockers.length > 0;
@@ -606,7 +608,7 @@ export function SettlementWorkbench({
                                   disabled={isPending}
                                   onClick={() => openPayoutModal(item)}
                                 >
-                                  Chi trả 1 bước
+                                  Ghi nhận chi trả
                                 </button>
                               ) : null}
                             </div>
@@ -636,7 +638,7 @@ export function SettlementWorkbench({
                                 <div className="bg-white border p-3">
                                   <div className="d-flex justify-content-between align-items-center mb-2">
                                     <h3 className="small fw-bold text-uppercase mb-0">
-                                      Chi tiết snapshot theo đơn ({item.snapshots.length})
+                                      Chi tiết từng đơn ({item.snapshots.length})
                                     </h3>
                                     <span className="small text-secondary">
                                       Mỗi đơn chỉ tính phí cố định 1 lần; miễn phí khi hoàn 100%.
@@ -801,13 +803,7 @@ export function SettlementWorkbench({
         }
       >
         {confirmModalError ? (
-          <div
-            className="alert alert-danger small py-2 mb-3"
-            style={{ border: "1px solid var(--status-red-bd)" }}
-            role="alert"
-          >
-            {confirmModalError}
-          </div>
+          <FeedbackBanner variant="danger" message={confirmModalError} className="mb-3" />
         ) : null}
 
         {confirmTarget ? (
@@ -853,18 +849,18 @@ export function SettlementWorkbench({
               </div>
             ) : (
               <p className="small text-secondary mb-0">
-                Hệ thống sẽ tính lại snapshot và kiểm tra đủ 3 điều kiện chặn ngay trong cùng giao
-                dịch trước khi chuyển trạng thái sang <strong>Đã chốt</strong>.
+                Hệ thống sẽ tính lại chi tiết đơn hàng và kiểm tra đủ 3 điều kiện chặn ngay trong
+                cùng giao dịch trước khi chuyển trạng thái sang <strong>Đã chốt</strong>.
               </p>
             )}
           </>
         ) : null}
       </ConfirmModal>
 
-      {/* 1-Step Simulated Payout Modal */}
+      {/* Payout Modal */}
       <ConfirmModal
         open={Boolean(payoutTarget)}
-        title="Chi trả 1 bước (mô phỏng)"
+        title="Ghi nhận chi trả"
         confirmLabel="Xác nhận chi trả"
         variant="danger"
         loading={isPending}
@@ -880,13 +876,7 @@ export function SettlementWorkbench({
         }
       >
         {payoutModalError ? (
-          <div
-            className="alert alert-danger small py-2 mb-3"
-            style={{ border: "1px solid var(--status-red-bd)" }}
-            role="alert"
-          >
-            {payoutModalError}
-          </div>
+          <FeedbackBanner variant="danger" message={payoutModalError} className="mb-3" />
         ) : null}
 
         {payoutTarget ? (

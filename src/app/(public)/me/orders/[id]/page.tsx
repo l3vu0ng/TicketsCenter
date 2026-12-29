@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusPill } from "@/components/StatusPill";
-import {
-  getBuyerOrderDetail,
-  type TicketStatus,
-} from "@/features/purchase/buyer-queries";
+import { getBuyerOrderDetail } from "@/features/purchase/buyer-queries";
 import { BuyerNavTabs } from "@/features/purchase/components/BuyerNavTabs";
 import { formatVnd } from "@/lib/money";
 import { requireUser } from "@/lib/session";
@@ -20,14 +17,6 @@ export const metadata: Metadata = {
 interface OrderDetailPageProps {
   params: Promise<{ id: string }>;
 }
-
-const TICKET_STATUS_LABEL: Record<TicketStatus, string> = {
-  ACTIVE: "Hiệu lực",
-  USED: "Đã sử dụng",
-  REFUND_PENDING: "Chờ hoàn",
-  REFUNDED: "Đã hoàn",
-  INVALIDATED: "Vô hiệu",
-};
 
 function getProviderLabel(provider: "PAYOS" | "MOCK"): string {
   return provider === "PAYOS" ? "payOS (VietQR)" : "MOCK";
@@ -232,10 +221,7 @@ export default async function BuyerOrderDetailPage({ params }: OrderDetailPagePr
                     </td>
                     <td className="text-end tc-tabular">{formatVnd(ticket.paidAmount)}</td>
                     <td>
-                      <StatusPill
-                        status={ticket.status}
-                        label={TICKET_STATUS_LABEL[ticket.status]}
-                      />
+                      <StatusPill status={ticket.status} domain="ticket" />
                       {ticket.usedAt ? (
                         <span className="d-block text-secondary mt-1 tc-tabular">
                           Check-in: {formatVnDateTime(ticket.usedAt)}
