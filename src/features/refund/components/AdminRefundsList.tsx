@@ -214,7 +214,7 @@ export function AdminRefundsList({
                       <span className="tc-mono text-secondary">{item.orderCode}</span>
                     </td>
                     <td>
-                      <span className="tc-pill">{getRefundPurposeLabel(item.purpose)}</span>
+                      <span className="text-dark">{getRefundPurposeLabel(item.purpose)}</span>
                     </td>
                     <td>
                       <strong className="d-block">{item.buyerName}</strong>

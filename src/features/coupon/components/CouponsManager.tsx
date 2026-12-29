@@ -124,11 +124,11 @@ function validateFormClientSide(form: CouponFormState): string | null {
     }
   } else {
     if (form.fixedAmountInput.trim() === "") {
-      return "Vui lòng nhập số tiền giảm cố định (VNĐ).";
+      return "Vui lòng nhập số tiền giảm cố định (VND).";
     }
     const fixed = parseStrictIntegerInput(form.fixedAmountInput);
     if (fixed === null || fixed <= 0) {
-      return "Số tiền giảm cố định phải là số nguyên lớn hơn 0 (VNĐ).";
+      return "Số tiền giảm cố định phải là số nguyên lớn hơn 0 (VND).";
     }
   }
 
@@ -136,7 +136,7 @@ function validateFormClientSide(form: CouponFormState): string | null {
   if (rawCap !== "") {
     const cap = parseStrictIntegerInput(rawCap);
     if (cap === null || cap < 0) {
-      return "Mức giảm tối đa phải là số nguyên không âm (VNĐ).";
+      return "Mức giảm tối đa phải là số nguyên không âm (VND).";
     }
   }
 
@@ -507,7 +507,7 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
                               : "—"}
                         </div>
                         <div className="small text-secondary">
-                          {coupon.discountType === "PERCENTAGE" ? "Phần trăm (%)" : "Số tiền cố định (VNĐ)"}
+                          {coupon.discountType === "PERCENTAGE" ? "Phần trăm (%)" : "Số tiền cố định (VND)"}
                         </div>
                       </td>
                       <td className="py-3 tc-tabular small">
@@ -667,7 +667,7 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
                       }}
                     >
                       <option value="PERCENTAGE">Phần trăm (%)</option>
-                      <option value="FIXED_AMOUNT">Số tiền cố định (VNĐ)</option>
+                      <option value="FIXED_AMOUNT">Số tiền cố định (VND)</option>
                     </select>
                   </div>
 
@@ -702,7 +702,7 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
                         htmlFor="coupon-fixed-input"
                         className="form-label small fw-bold text-uppercase"
                       >
-                        Số tiền giảm cố định (VNĐ) <span className="text-danger">*</span>
+                        Số tiền giảm cố định (VND) <span className="text-danger">*</span>
                       </label>
                       <input
                         id="coupon-fixed-input"
@@ -727,7 +727,7 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
                       htmlFor="coupon-max-discount-input"
                       className="form-label small fw-bold text-uppercase"
                     >
-                      Mức giảm tối đa (VNĐ)
+                      Mức giảm tối đa (VND)
                     </label>
                     <input
                       id="coupon-max-discount-input"

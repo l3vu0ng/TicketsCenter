@@ -8,7 +8,7 @@ import {
   type EventSaleWindowState,
   getEventDetailWithInventory,
 } from "@/features/purchase/queries";
-import { MAX_HOLD_TICKETS, formatVnd } from "@/lib/money";
+import { formatVnd } from "@/lib/money";
 import { getCurrentUser } from "@/lib/session";
 import { formatVnDateTime } from "@/lib/time";
 
@@ -136,13 +136,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
               <dd className="col-sm-8 mb-1">{event.organization.name}</dd>
 
               <dt className="col-sm-4 text-secondary fw-semibold">Thời gian bán vé</dt>
-              <dd className="col-sm-8 mb-1 tc-tabular">
+              <dd className="col-sm-8 mb-0 tc-tabular">
                 {formatVnDateTime(event.saleStart)} — {formatVnDateTime(event.saleEnd)}
-              </dd>
-
-              <dt className="col-sm-4 text-secondary fw-semibold">Quy định giữ chỗ</dt>
-              <dd className="col-sm-8 mb-0">
-                Tối đa {MAX_HOLD_TICKETS} vé / lượt · Giữ chỗ 10 phút sau khi xác nhận
               </dd>
             </dl>
 
@@ -177,66 +172,67 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           activeHoldEventId={event.activeUserHold?.eventId ?? null}
         />
 
-        {/* Event Description & Zone Summary Table */}
-        <section className="row g-4" aria-labelledby="event-info-heading">
-          <div className="col-lg-7">
-            <h2 id="event-info-heading" className="tc-section-title">
-              Thông tin sự kiện
-            </h2>
-            <div className="tc-panel">
-              <p className="mb-0 lh-lg" style={{ whiteSpace: "pre-line" }}>
-                {event.description}
-              </p>
-            </div>
+        {/* Event Description & Collapsible Zone Summary Table */}
+        <section aria-labelledby="event-info-heading">
+          <h2 id="event-info-heading" className="tc-section-title">
+            Thông tin sự kiện
+          </h2>
+          <div className="tc-panel mb-3">
+            <p className="mb-0 lh-lg" style={{ whiteSpace: "pre-line" }}>
+              {event.description}
+            </p>
           </div>
 
-          <div className="col-lg-5">
-            <h2 className="tc-section-title">Bảng giá &amp; Tình trạng khu vực</h2>
-            <div className="tc-panel p-0">
-              <div className="table-responsive">
-                <table className="table table-sm align-middle mb-0">
-                  <thead className="table-light">
-                    <tr>
-                      <th scope="col" className="ps-3 py-2">
-                        Khu vực
-                      </th>
-                      <th scope="col" className="py-2">
-                        Loại
-                      </th>
-                      <th scope="col" className="py-2 text-end">
-                        Giá vé
-                      </th>
-                      <th scope="col" className="pe-3 py-2 text-end">
-                        Còn trống
-                      </th>
+          <details className="tc-panel p-0">
+            <summary
+              className="px-4 py-3 fw-bold small"
+              style={{ cursor: "pointer", minHeight: 44 }}
+            >
+              Xem bảng giá tất cả khu vực ({event.zones.length})
+            </summary>
+            <div className="table-responsive border-top">
+              <table className="table table-sm align-middle mb-0">
+                <thead className="table-light">
+                  <tr>
+                    <th scope="col" className="ps-4 py-2">
+                      Khu vực
+                    </th>
+                    <th scope="col" className="py-2">
+                      Loại
+                    </th>
+                    <th scope="col" className="py-2 text-end">
+                      Giá vé
+                    </th>
+                    <th scope="col" className="pe-4 py-2 text-end">
+                      Còn trống
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {event.zones.map((zone) => (
+                    <tr key={zone.id}>
+                      <td className="ps-4 py-2 fw-semibold">{zone.name}</td>
+                      <td className="py-2 small text-secondary">
+                        {zone.type === "SEATED" ? "Ghế ngồi" : "Vé đứng"}
+                      </td>
+                      <td className="py-2 text-end fw-semibold tc-tabular">
+                        {formatVnd(zone.price)}
+                      </td>
+                      <td className="pe-4 py-2 text-end tc-tabular">
+                        {zone.availableQuantity > 0 ? (
+                          <span className="text-success fw-semibold">
+                            {zone.availableQuantity.toLocaleString("vi-VN")}
+                          </span>
+                        ) : (
+                          <span className="text-secondary">Hết vé</span>
+                        )}
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {event.zones.map((zone) => (
-                      <tr key={zone.id}>
-                        <td className="ps-3 py-2 fw-semibold">{zone.name}</td>
-                        <td className="py-2 small text-secondary">
-                          {zone.type === "SEATED" ? "Ghế ngồi" : "Vé đứng"}
-                        </td>
-                        <td className="py-2 text-end fw-semibold tc-tabular">
-                          {formatVnd(zone.price)}
-                        </td>
-                        <td className="pe-3 py-2 text-end tc-tabular">
-                          {zone.availableQuantity > 0 ? (
-                            <span className="text-success fw-semibold">
-                              {zone.availableQuantity.toLocaleString("vi-VN")}
-                            </span>
-                          ) : (
-                            <span className="text-secondary">Hết vé</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
+          </details>
         </section>
       </article>
     </>

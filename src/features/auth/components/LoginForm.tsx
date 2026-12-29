@@ -81,7 +81,7 @@ export function LoginForm({ redirectTo, notice }: LoginFormProps) {
             className="form-control"
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
-            placeholder="name@example.com hoặc username"
+            placeholder="name@example.com hoặc tên đăng nhập"
             autoComplete="username"
             required
           />

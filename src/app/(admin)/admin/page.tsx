@@ -44,12 +44,12 @@ export default async function AdminDashboardPage() {
 
   return (
     <div>
-      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 pb-3 border-bottom">
+      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div>
           <h1 className="tc-section-title mb-2">Tổng quan hệ thống</h1>
           <p className="small text-secondary mb-0">
-            Theo dõi 4 hàng đợi cần xử lý, quy mô toàn sàn và dòng tiền theo múi giờ Việt Nam (ngày
-            hôm nay: <strong className="tc-tabular">{data.today.vnDateLabel}</strong>).
+            Theo dõi hàng đợi cần xử lý, quy mô toàn sàn và dòng tiền theo giờ Việt Nam (hôm nay:{" "}
+            <strong className="tc-tabular">{data.today.vnDateLabel}</strong>).
           </p>
         </div>
         <Link
@@ -73,19 +73,9 @@ export default async function AdminDashboardPage() {
                     hasPending ? "tc-panel-accent" : ""
                   }`}
                 >
-                  <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-                    <span
-                      className="small text-secondary text-uppercase fw-bold"
-                      style={{ fontSize: "0.7rem", letterSpacing: "0.06em" }}
-                    >
-                      <i className={`fa-solid ${q.icon} me-2`} aria-hidden="true" />
-                      {q.label}
-                    </span>
-                    {hasPending ? (
-                      <span className="tc-pill tc-pill-red tc-tabular">{q.count}</span>
-                    ) : (
-                      <span className="tc-pill tc-tabular">0</span>
-                    )}
+                  <div className="tc-kpi-label mb-2">
+                    <i className={`fa-solid ${q.icon} me-2`} aria-hidden="true" />
+                    {q.label}
                   </div>
                   <div
                     className={`h2 fw-bold mb-1 tc-tabular ${
@@ -107,12 +97,7 @@ export default async function AdminDashboardPage() {
         <div className="row g-3">
           <div className="col-6 col-lg-3">
             <div className="tc-panel h-100 p-3">
-              <div
-                className="small text-secondary text-uppercase fw-bold mb-1"
-                style={{ fontSize: "0.7rem", letterSpacing: "0.06em" }}
-              >
-                Người dùng
-              </div>
+              <div className="tc-kpi-label mb-1">Người dùng</div>
               <div className="h3 fw-bold mb-0 tc-tabular">
                 {data.scale.totalUsers.toLocaleString("vi-VN")}
               </div>
@@ -120,12 +105,7 @@ export default async function AdminDashboardPage() {
           </div>
           <div className="col-6 col-lg-3">
             <div className="tc-panel h-100 p-3">
-              <div
-                className="small text-secondary text-uppercase fw-bold mb-1"
-                style={{ fontSize: "0.7rem", letterSpacing: "0.06em" }}
-              >
-                Tổ chức đã duyệt
-              </div>
+              <div className="tc-kpi-label mb-1">Tổ chức đã duyệt</div>
               <div className="h3 fw-bold mb-0 tc-tabular">
                 {data.scale.approvedOrganizations.toLocaleString("vi-VN")}
               </div>
@@ -133,12 +113,7 @@ export default async function AdminDashboardPage() {
           </div>
           <div className="col-6 col-lg-3">
             <div className="tc-panel h-100 p-3">
-              <div
-                className="small text-secondary text-uppercase fw-bold mb-1"
-                style={{ fontSize: "0.7rem", letterSpacing: "0.06em" }}
-              >
-                Sự kiện công khai
-              </div>
+              <div className="tc-kpi-label mb-1">Sự kiện công khai</div>
               <div className="h3 fw-bold mb-0 tc-tabular">
                 {data.scale.publishedEvents.toLocaleString("vi-VN")}
               </div>
@@ -146,12 +121,7 @@ export default async function AdminDashboardPage() {
           </div>
           <div className="col-6 col-lg-3">
             <div className="tc-panel h-100 p-3">
-              <div
-                className="small text-secondary text-uppercase fw-bold mb-1"
-                style={{ fontSize: "0.7rem", letterSpacing: "0.06em" }}
-              >
-                Vé hợp lệ / Đã dùng
-              </div>
+              <div className="tc-kpi-label mb-1">Vé hợp lệ / Đã dùng</div>
               <div className="h3 fw-bold mb-0 tc-tabular">
                 {(data.scale.activeTickets + data.scale.usedTickets).toLocaleString("vi-VN")}
               </div>
@@ -176,7 +146,7 @@ export default async function AdminDashboardPage() {
                 </span>
               </div>
               <dl className="row g-2 mb-0 tc-tabular">
-                <dt className="col-6 text-secondary fw-normal small">Tổng thu (Gross)</dt>
+                <dt className="col-6 text-secondary fw-normal small">Tổng thu</dt>
                 <dd className="col-6 text-end fw-bold text-danger mb-0">
                   {formatCurrencyVnd(data.cumulative.grossRevenue)}
                 </dd>
@@ -184,7 +154,7 @@ export default async function AdminDashboardPage() {
                 <dd className="col-6 text-end mb-0">
                   {formatCurrencyVnd(data.cumulative.completedRefunds)}
                 </dd>
-                <dt className="col-6 fw-bold small pt-2 border-top">Dòng tiền ròng (Net)</dt>
+                <dt className="col-6 fw-bold small pt-2 border-top">Dòng tiền ròng</dt>
                 <dd className="col-6 text-end fw-bold h5 mb-0 pt-2 border-top">
                   {formatCurrencyVnd(data.cumulative.netCashflow)}
                 </dd>
@@ -202,7 +172,7 @@ export default async function AdminDashboardPage() {
                 </span>
               </div>
               <dl className="row g-2 mb-0 tc-tabular">
-                <dt className="col-6 text-secondary fw-normal small">Tổng thu (Gross)</dt>
+                <dt className="col-6 text-secondary fw-normal small">Tổng thu</dt>
                 <dd className="col-6 text-end fw-bold text-danger mb-0">
                   {formatCurrencyVnd(data.today.grossRevenue)}
                 </dd>
@@ -210,7 +180,7 @@ export default async function AdminDashboardPage() {
                 <dd className="col-6 text-end mb-0">
                   {formatCurrencyVnd(data.today.completedRefunds)}
                 </dd>
-                <dt className="col-6 fw-bold small pt-2 border-top">Dòng tiền ròng (Net)</dt>
+                <dt className="col-6 fw-bold small pt-2 border-top">Dòng tiền ròng</dt>
                 <dd className="col-6 text-end fw-bold h5 mb-0 pt-2 border-top">
                   {formatCurrencyVnd(data.today.netCashflow)}
                 </dd>
@@ -236,13 +206,13 @@ export default async function AdminDashboardPage() {
                 <tr>
                   <th scope="col">Ngày (VN)</th>
                   <th scope="col" className="text-end">
-                    Tổng thu (Gross)
+                    Tổng thu
                   </th>
                   <th scope="col" className="text-end">
                     Hoàn tiền hoàn tất
                   </th>
                   <th scope="col" className="text-end">
-                    Thực nhận (Net)
+                    Thực nhận
                   </th>
                 </tr>
               </thead>

@@ -61,6 +61,7 @@ type ModalState =
 export function OrganizerEventList({ orgId, items, counts, initialStatus }: Props) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"ALL" | EventStatus>(initialStatus);
+  const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const [modal, setModal] = useState<ModalState>(null);
   const [modalError, setModalError] = useState<string | null>(null);
@@ -71,9 +72,16 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
   );
 
   const filtered = useMemo(() => {
-    if (activeTab === "ALL") return items;
-    return items.filter((item) => item.status === activeTab);
-  }, [items, activeTab]);
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (activeTab !== "ALL" && item.status !== activeTab) return false;
+      if (q) {
+        const hay = `${item.title} ${item.venueName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [items, activeTab, searchQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -155,28 +163,47 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
         />
       ) : null}
 
-      <div className="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Lọc trạng thái sự kiện">
-        {tabs.map((tab) => {
-          const active = activeTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              className={`btn px-3 d-inline-flex align-items-center gap-2 ${
-                active ? "btn-tc-dark" : "btn-tc-outline"
-              }`}
-              onClick={() => {
-                setActiveTab(tab.key);
-                setPage(1);
-              }}
-            >
-              <span>{tab.label}</span>
-              <span className="tc-tabular small opacity-75">({tab.count})</span>
-            </button>
-          );
-        })}
+      <div className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+        <div className="d-flex flex-wrap gap-2" role="tablist" aria-label="Lọc trạng thái sự kiện">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`btn px-3 d-inline-flex align-items-center gap-2 ${
+                  active ? "btn-tc-dark" : "btn-tc-outline"
+                }`}
+                onClick={() => {
+                  setActiveTab(tab.key);
+                  setPage(1);
+                }}
+              >
+                <span>{tab.label}</span>
+                <span className="tc-tabular small opacity-75">({tab.count})</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ minWidth: 240, maxWidth: 320 }} className="flex-grow-1 flex-lg-grow-0">
+          <label htmlFor="organizer-event-search" className="form-label small fw-semibold mb-1">
+            Tìm kiếm
+          </label>
+          <input
+            id="organizer-event-search"
+            type="search"
+            className="form-control"
+            placeholder="Tên sự kiện hoặc địa điểm..."
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(1);
+            }}
+          />
+        </div>
       </div>
 
       <div className="tc-panel p-0">

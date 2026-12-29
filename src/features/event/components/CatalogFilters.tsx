@@ -57,31 +57,6 @@ export function CatalogFilters({
 
   return (
     <div className="mb-4">
-      {/* Mobile search bar (PublicHeader hides search on < md) */}
-      <form
-        action="/"
-        method="get"
-        className="tc-search-bar d-flex d-md-none mb-3"
-        role="search"
-        aria-label="Tìm kiếm sự kiện trên di động"
-      >
-        {category && <input type="hidden" name="category" value={category} />}
-        {sort !== "soonest" && <input type="hidden" name="sort" value={sort} />}
-        <input
-          key={keyword}
-          type="search"
-          name="keyword"
-          defaultValue={keyword}
-          className="form-control"
-          placeholder="Tìm sự kiện, nghệ sĩ, địa điểm..."
-          maxLength={100}
-          aria-label="Từ khóa tìm kiếm"
-        />
-        <button type="submit" className="btn btn-tc-dark px-3">
-          Tìm
-        </button>
-      </form>
-
       {/* Category pill bar */}
       <nav className="tc-category-bar mb-3" aria-label="Danh mục sự kiện">
         <Link

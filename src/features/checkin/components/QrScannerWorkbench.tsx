@@ -1,7 +1,7 @@
 "use client";
 
 import type { Html5Qrcode } from "html5-qrcode";
-import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { formatVnDateTime } from "@/lib/time";
 import {
   type SerializedRecentCheckInLog,
@@ -38,6 +38,7 @@ export interface QrScannerWorkbenchProps {
   initialLogs: SerializedRecentCheckInLog[];
 }
 
+const SCAN_MODES: ScanMode[] = ["camera", "file", "manual"];
 const SAME_CODE_DEBOUNCE_MS = 2500;
 
 function mapCameraErrorMessage(err: unknown): string {
@@ -152,6 +153,31 @@ export function QrScannerWorkbench({
   const lastDecodedRef = useRef<{ code: string; at: number }>({ code: "", at: 0 });
   const audioCtxRef = useRef<AudioContext | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const modeTabRefs = useRef<Record<ScanMode, HTMLButtonElement | null>>({
+    camera: null,
+    file: null,
+    manual: null,
+  });
+
+  function handleModeTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, currentMode: ScanMode) {
+    const index = SCAN_MODES.indexOf(currentMode);
+    let nextIndex = -1;
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % SCAN_MODES.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + SCAN_MODES.length) % SCAN_MODES.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = SCAN_MODES.length - 1;
+    }
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    const nextMode = SCAN_MODES[nextIndex];
+    if (!nextMode) return;
+    setMode(nextMode);
+    modeTabRefs.current[nextMode]?.focus();
+  }
 
   const stopCamera = useCallback(async () => {
     cameraAttemptRef.current += 1;
@@ -434,9 +460,13 @@ export function QrScannerWorkbench({
           >
             <div className="d-flex flex-wrap gap-2 mb-3" role="tablist" aria-label="Chế độ soát vé">
               <button
+                ref={(el) => {
+                  modeTabRefs.current.camera = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={mode === "camera"}
+                tabIndex={mode === "camera" ? 0 : -1}
                 className="btn px-3 flex-fill"
                 style={{
                   minHeight: 44,
@@ -446,14 +476,19 @@ export function QrScannerWorkbench({
                   fontWeight: 600,
                 }}
                 onClick={() => setMode("camera")}
+                onKeyDown={(e) => handleModeTabKeyDown(e, "camera")}
               >
                 <i className="fa-solid fa-camera me-2" aria-hidden="true" />
                 Camera
               </button>
               <button
+                ref={(el) => {
+                  modeTabRefs.current.file = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={mode === "file"}
+                tabIndex={mode === "file" ? 0 : -1}
                 className="btn px-3 flex-fill"
                 style={{
                   minHeight: 44,
@@ -463,14 +498,19 @@ export function QrScannerWorkbench({
                   fontWeight: 600,
                 }}
                 onClick={() => setMode("file")}
+                onKeyDown={(e) => handleModeTabKeyDown(e, "file")}
               >
                 <i className="fa-solid fa-image me-2" aria-hidden="true" />
                 Ảnh QR
               </button>
               <button
+                ref={(el) => {
+                  modeTabRefs.current.manual = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={mode === "manual"}
+                tabIndex={mode === "manual" ? 0 : -1}
                 className="btn px-3 flex-fill"
                 style={{
                   minHeight: 44,
@@ -480,6 +520,7 @@ export function QrScannerWorkbench({
                   fontWeight: 600,
                 }}
                 onClick={() => setMode("manual")}
+                onKeyDown={(e) => handleModeTabKeyDown(e, "manual")}
               >
                 <i className="fa-solid fa-keyboard me-2" aria-hidden="true" />
                 Nhập mã

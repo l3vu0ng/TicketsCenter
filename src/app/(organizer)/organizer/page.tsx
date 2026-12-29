@@ -19,12 +19,11 @@ export default async function OrganizerDashboardPage() {
 
   return (
     <div>
-      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 pb-3 border-bottom">
+      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div>
           <h1 className="tc-section-title mb-2">Tổng quan – {activeOrg.organizationName}</h1>
           <p className="small text-secondary mb-0">
-            Theo dõi nhanh hiệu suất bán vé, dòng tiền ròng (Gross trừ hoàn tiền hoàn tất) và sự
-            kiện gần đây theo múi giờ Việt Nam (UTC+7).
+            Theo dõi hiệu suất bán vé, dòng tiền ròng và sự kiện gần đây theo giờ Việt Nam (UTC+7).
           </p>
         </div>
         <div className="d-flex flex-wrap gap-2">
@@ -49,9 +48,7 @@ export default async function OrganizerDashboardPage() {
       <div className="row g-3 mb-4">
         <div className="col-6 col-lg">
           <div className="tc-panel h-100 p-3">
-            <div className="small text-secondary text-uppercase fw-bold mb-1" style={{ fontSize: "0.7rem", letterSpacing: "0.06em" }}>
-              Tổng sự kiện
-            </div>
+            <div className="tc-kpi-label mb-1">Tổng sự kiện</div>
             <div className="h3 fw-bold mb-0 tc-tabular">
               {data.kpis.totalEvents.toLocaleString("vi-VN")}
             </div>
@@ -59,9 +56,7 @@ export default async function OrganizerDashboardPage() {
         </div>
         <div className="col-6 col-lg">
           <div className="tc-panel h-100 p-3">
-            <div className="small text-secondary text-uppercase fw-bold mb-1" style={{ fontSize: "0.7rem", letterSpacing: "0.06em" }}>
-              Chờ duyệt
-            </div>
+            <div className="tc-kpi-label mb-1">Chờ duyệt</div>
             <div className="h3 fw-bold mb-0 tc-tabular">
               {data.kpis.pendingEvents.toLocaleString("vi-VN")}
             </div>
@@ -69,9 +64,7 @@ export default async function OrganizerDashboardPage() {
         </div>
         <div className="col-6 col-lg">
           <div className="tc-panel h-100 p-3">
-            <div className="small text-secondary text-uppercase fw-bold mb-1" style={{ fontSize: "0.7rem", letterSpacing: "0.06em" }}>
-              Đơn đã thanh toán
-            </div>
+            <div className="tc-kpi-label mb-1">Đơn đã thanh toán</div>
             <div className="h3 fw-bold mb-0 tc-tabular">
               {data.kpis.paidOrdersCount.toLocaleString("vi-VN")}
             </div>
@@ -79,9 +72,7 @@ export default async function OrganizerDashboardPage() {
         </div>
         <div className="col-6 col-lg">
           <div className="tc-panel tc-panel-accent h-100 p-3">
-            <div className="small text-secondary text-uppercase fw-bold mb-1" style={{ fontSize: "0.7rem", letterSpacing: "0.06em" }}>
-              Doanh thu lũy kế
-            </div>
+            <div className="tc-kpi-label mb-1">Doanh thu lũy kế</div>
             <div className="h4 fw-bold mb-0 tc-tabular text-danger">
               {formatCurrencyVnd(data.kpis.grossRevenue)}
             </div>
@@ -89,9 +80,7 @@ export default async function OrganizerDashboardPage() {
         </div>
         <div className="col-12 col-lg">
           <div className="tc-panel h-100 p-3">
-            <div className="small text-secondary text-uppercase fw-bold mb-1" style={{ fontSize: "0.7rem", letterSpacing: "0.06em" }}>
-              Dòng tiền ròng lũy kế
-            </div>
+            <div className="tc-kpi-label mb-1">Dòng tiền ròng lũy kế</div>
             <div className="h4 fw-bold mb-0 tc-tabular">
               {formatCurrencyVnd(data.kpis.netCashflow)}
             </div>
@@ -120,13 +109,13 @@ export default async function OrganizerDashboardPage() {
                 <tr>
                   <th scope="col">Ngày (VN)</th>
                   <th scope="col" className="text-end">
-                    Tổng thu (Gross)
+                    Tổng thu
                   </th>
                   <th scope="col" className="text-end">
                     Hoàn tiền hoàn tất
                   </th>
                   <th scope="col" className="text-end">
-                    Thực nhận (Net)
+                    Thực nhận
                   </th>
                 </tr>
               </thead>

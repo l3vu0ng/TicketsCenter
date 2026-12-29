@@ -1,18 +1,32 @@
 import Link from "next/link";
-import { type NavItem, PortalSidebar } from "@/components/PortalSidebar";
+import { PortalFooter } from "@/components/PortalFooter";
+import { type NavGroup, PortalSidebar } from "@/components/PortalSidebar";
 import { logoutAction } from "@/features/auth/actions";
 import { requireAdmin } from "@/lib/session";
 
-const ADMIN_NAV: NavItem[] = [
-  { href: "/admin", label: "Tổng quan", icon: "fa-gauge-high" },
-  { href: "/admin/organizations", label: "Tổ chức", icon: "fa-building" },
-  { href: "/admin/events", label: "Sự kiện", icon: "fa-calendar-check" },
-  { href: "/admin/refunds", label: "Hoàn vé", icon: "fa-rotate-left" },
-  { href: "/admin/reports", label: "Báo cáo", icon: "fa-chart-column" },
-  { href: "/admin/commission", label: "Hoa hồng", icon: "fa-percent" },
-  { href: "/admin/settlements", label: "Quyết toán", icon: "fa-scale-balanced" },
-  { href: "/admin/audit", label: "Nhật ký", icon: "fa-scroll" },
-  { href: "/admin/cancellations", label: "Yêu cầu hủy", icon: "fa-ban" },
+const ADMIN_NAV_GROUPS: NavGroup[] = [
+  {
+    heading: "Vận hành",
+    items: [
+      { href: "/admin", label: "Tổng quan", icon: "fa-gauge-high" },
+      { href: "/admin/organizations", label: "Tổ chức", icon: "fa-building" },
+      { href: "/admin/events", label: "Sự kiện", icon: "fa-calendar-check" },
+      { href: "/admin/cancellations", label: "Yêu cầu hủy", icon: "fa-ban" },
+      { href: "/admin/refunds", label: "Hoàn vé", icon: "fa-rotate-left" },
+    ],
+  },
+  {
+    heading: "Tài chính",
+    items: [
+      { href: "/admin/commission", label: "Hoa hồng", icon: "fa-percent" },
+      { href: "/admin/settlements", label: "Quyết toán", icon: "fa-scale-balanced" },
+      { href: "/admin/reports", label: "Báo cáo", icon: "fa-chart-column" },
+    ],
+  },
+  {
+    heading: "Hệ thống",
+    items: [{ href: "/admin/audit", label: "Nhật ký", icon: "fa-scroll" }],
+  },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -26,7 +40,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/admin" className="tc-brand">
               TicketsCenter
             </Link>
-            <span className="tc-pill tc-pill-red">Quản Trị Hệ Thống</span>
+            <span className="tc-pill tc-pill-red">Quản trị hệ thống</span>
           </div>
           <div className="d-flex align-items-center gap-2">
             <span className="small text-secondary d-none d-lg-inline me-2">
@@ -50,10 +64,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
       </header>
       <div className="tc-portal-shell">
-        <PortalSidebar title="Quản lý hệ thống" items={ADMIN_NAV} />
-        <main id="main-content" className="tc-portal-main">
-          {children}
-        </main>
+        <PortalSidebar title="Quản lý hệ thống" groups={ADMIN_NAV_GROUPS} />
+        <div className="tc-portal-content">
+          <main id="main-content" className="tc-portal-main">
+            {children}
+          </main>
+          <PortalFooter />
+        </div>
       </div>
     </div>
   );

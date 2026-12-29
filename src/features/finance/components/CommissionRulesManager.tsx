@@ -492,7 +492,7 @@ export function CommissionRulesManager({
 
           <div className="col-sm-6">
             <label htmlFor="commission-fee-input" className="form-label small fw-semibold">
-              Phí cố định / đơn (VNĐ) <span className="text-danger">*</span>
+              Phí cố định / đơn (VND) <span className="text-danger">*</span>
             </label>
             <input
               id="commission-fee-input"

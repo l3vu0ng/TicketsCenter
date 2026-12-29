@@ -137,7 +137,7 @@ export function ReportWorkbench({
           <h2 id="report-filter-heading" className="h6 fw-bold mb-0">
             Bộ lọc báo cáo
           </h2>
-          <span className="tc-pill">Giờ Việt Nam (UTC+7) · VND</span>
+          <span className="small text-secondary">Giờ Việt Nam (UTC+7) · VND</span>
         </div>
 
         <form
@@ -205,23 +205,28 @@ export function ReportWorkbench({
             <a
               href={exportHref}
               className="btn btn-tc-primary px-4 d-inline-flex align-items-center"
-              title="Tải tệp CSV theo bộ lọc đang hiển thị (chống chèn công thức bảng tính)"
+              title="Tải tệp CSV theo bộ lọc đang hiển thị"
               download
             >
               <i className="fa-solid fa-file-csv me-2" aria-hidden="true" />
-              Xuất CSV an toàn
+              Xuất CSV
             </a>
           </div>
         </form>
 
-        <p className="small text-secondary mb-0 mt-3 pt-3 border-top">
-          <strong className="text-dark">
-            {meta.label} ({formatDateKeyToVnDisplay(filter.fromDate)} –{" "}
-            {formatDateKeyToVnDisplay(filter.toDate)}
-            {selectedOrgName ? ` · ${selectedOrgName}` : ""}):
-          </strong>{" "}
-          {meta.basisDescription}
-        </p>
+        <details className="mt-3 pt-3 border-top">
+          <summary className="small fw-semibold text-dark" style={{ cursor: "pointer" }}>
+            Cách tính số liệu báo cáo
+          </summary>
+          <p className="small text-secondary mb-0 mt-2">
+            <strong className="text-dark">
+              {meta.label} ({formatDateKeyToVnDisplay(filter.fromDate)} –{" "}
+              {formatDateKeyToVnDisplay(filter.toDate)}
+              {selectedOrgName ? ` · ${selectedOrgName}` : ""}):
+            </strong>{" "}
+            {meta.basisDescription}
+          </p>
+        </details>
       </section>
 
       {/* KPI Summary Strip */}
@@ -236,19 +241,19 @@ export function ReportWorkbench({
             </div>
             <div className="col-6 col-xl-3">
               <KpiCard
-                label="Doanh thu gộp (Gross)"
+                label="Doanh thu gộp"
                 value={formatCurrencyVnd(report.summary.totalGrossRevenue)}
               />
             </div>
             <div className="col-6 col-xl-3">
               <KpiCard
-                label="Hoàn vé khách (Cohort)"
+                label="Hoàn vé khách"
                 value={formatCurrencyVnd(report.summary.totalCompletedRefunds)}
               />
             </div>
             <div className="col-6 col-xl-3">
               <KpiCard
-                label="Doanh thu ròng (Net)"
+                label="Doanh thu ròng"
                 value={formatCurrencyVnd(report.summary.totalNetRevenue)}
                 accent
                 valueClassName={
@@ -390,7 +395,7 @@ export function ReportWorkbench({
           report.rows.length === 0 ? (
             <EmptyReportState description="Chưa ghi nhận đơn hàng đã thanh toán nào trong khoảng ngày lọc." />
           ) : (
-            <div className="table-responsive" tabIndex={0} aria-label="Bảng chi tiết doanh thu Cohort">
+            <div className="table-responsive" tabIndex={0} aria-label="Bảng chi tiết doanh thu theo ngày mua">
               <table className="table table-hover align-middle mb-0 small tc-tabular">
                 <thead className="table-light">
                   <tr>
@@ -454,7 +459,7 @@ export function ReportWorkbench({
           report.rows.length === 0 ? (
             <EmptyReportState description="Không có giao dịch thu tiền hoặc hoàn tiền hoàn tất nào trong khoảng ngày lọc." />
           ) : (
-            <div className="table-responsive" tabIndex={0} aria-label="Bảng chi tiết dòng tiền thực">
+            <div className="table-responsive" tabIndex={0} aria-label="Bảng chi tiết dòng tiền thực tế">
               <table className="table table-hover align-middle mb-0 small tc-tabular">
                 <thead className="table-light">
                   <tr>

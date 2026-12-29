@@ -10,6 +10,14 @@
   border-top: 3px solid var(--primary);
 }
 
+.tc-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gray-text);
+}
+
 .tc-callout {
   background: #fff5f5;
   border-left: 3px solid var(--primary);
@@ -484,13 +492,13 @@
 }
 
 .tc-result-banner-success {
-  background: #f2fbf5;
-  border-top: 3px solid #16794b;
+  background: var(--status-success-bg);
+  border-top: 3px solid var(--status-success-fg);
 }
 
 .tc-result-banner-warning {
-  background: #fffaf0;
-  border-top: 3px solid #b7791f;
+  background: var(--status-amber-bg);
+  border-top: 3px solid var(--status-amber-fg);
 }
 
 .tc-result-banner-danger {

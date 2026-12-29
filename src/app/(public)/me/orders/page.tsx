@@ -41,7 +41,7 @@ function buildOrdersHref(status?: OrderStatus, page?: number): string {
 }
 
 function getProviderLabel(provider: "PAYOS" | "MOCK"): string {
-  return provider === "PAYOS" ? "payOS (VietQR)" : "MOCK";
+  return provider === "PAYOS" ? "payOS (VietQR)" : "Thanh toán thử nghiệm";
 }
 
 export default async function BuyerOrdersPage({ searchParams }: OrdersPageProps) {
@@ -161,18 +161,26 @@ export default async function BuyerOrdersPage({ searchParams }: OrdersPageProps)
                   </p>
 
                   <div className="d-flex flex-wrap align-items-center gap-2 small">
-                    <span className="tc-pill tc-tabular">{order.itemCount} vé</span>
+                    <span className="text-secondary fw-semibold tc-tabular">
+                      {order.itemCount} vé
+                    </span>
                     {order.couponCode ? (
-                      <span className="tc-pill tc-mono">
-                        <i className="fa-solid fa-tag" aria-hidden="true" />
-                        {order.couponCode}
-                      </span>
+                      <>
+                        <span className="text-secondary" aria-hidden="true">·</span>
+                        <span className="tc-mono text-dark">
+                          <i className="fa-solid fa-tag text-secondary me-1" aria-hidden="true" />
+                          {order.couponCode}
+                        </span>
+                      </>
                     ) : null}
                     {order.latestPayment ? (
-                      <span className="text-secondary">
-                        {getProviderLabel(order.latestPayment.provider)} ·{" "}
-                        <StatusPill status={order.latestPayment.status} />
-                      </span>
+                      <>
+                        <span className="text-secondary" aria-hidden="true">·</span>
+                        <span className="text-secondary">
+                          {getProviderLabel(order.latestPayment.provider)}{" "}
+                          <StatusPill status={order.latestPayment.status} />
+                        </span>
+                      </>
                     ) : null}
                   </div>
                 </div>

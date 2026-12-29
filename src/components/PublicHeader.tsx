@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCurrentUser, type SessionUser } from "@/lib/session";
+import { MobileSearchToggle } from "./MobileSearchToggle";
 import { UserMenu } from "./UserMenu";
 
 export async function PublicHeader() {
@@ -32,6 +33,7 @@ export async function PublicHeader() {
         </form>
 
         <nav className="d-flex align-items-center gap-2" aria-label="Tài khoản">
+          <MobileSearchToggle />
           {user ? (
             <>
               <Link

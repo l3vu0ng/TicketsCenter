@@ -30,15 +30,15 @@ export interface ReportTypeMeta {
 export const REPORT_TYPE_META: Record<ReportType, ReportTypeMeta> = {
   COHORT_REVENUE: {
     type: "COHORT_REVENUE",
-    label: "Doanh thu Cohort",
-    shortLabel: "Doanh thu Cohort",
+    label: "Doanh thu theo ngày mua",
+    shortLabel: "Doanh thu theo ngày mua",
     basisDescription:
       "Gom các đơn đã thanh toán theo ngày thanh toán (giờ Việt Nam UTC+7) trong khoảng lọc, khấu trừ toàn bộ khoản hoàn vé khách hoàn tất trước mốc kết thúc — kể cả khi hoàn tiền diễn ra vào ngày sau đó.",
   },
   CASH_FLOW: {
     type: "CASH_FLOW",
-    label: "Dòng tiền thực (Cash Flow)",
-    shortLabel: "Dòng tiền thực (Cash Flow)",
+    label: "Dòng tiền thực tế",
+    shortLabel: "Dòng tiền thực tế",
     basisDescription:
       "Ghi nhận đúng dòng tiền thực tế thu vào và chi ra theo từng ngày giờ Việt Nam (UTC+7) trong khoảng lọc: tách riêng tiền thu vé hợp lệ, tiền thu bồi hoàn hoặc trùng lặp, tiền hoàn vé khách và tiền chi bồi hoàn.",
   },

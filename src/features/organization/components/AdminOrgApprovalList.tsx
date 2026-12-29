@@ -360,7 +360,7 @@ export function AdminOrgApprovalList({
 
             <div className="mb-2">
               <label htmlFor="approve-fixed-fee" className="form-label small fw-semibold">
-                Phí cố định mỗi đơn (VNĐ) <span className="text-danger">*</span>
+                Phí cố định mỗi đơn (VND) <span className="text-danger">*</span>
               </label>
               <input
                 id="approve-fixed-fee"

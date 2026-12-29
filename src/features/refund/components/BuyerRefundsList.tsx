@@ -196,7 +196,7 @@ export function BuyerRefundsList({ items }: BuyerRefundsListProps) {
                               <td>
                                 <strong>{t.zoneName}</strong>
                                 <span className="text-secondary d-block">
-                                  {t.seatLabel ?? "Vé tự do / Standing"}
+                                  {t.seatLabel ?? "Vé đứng (tự do)"}
                                 </span>
                               </td>
                               <td className="text-end tc-tabular">{formatVnd(t.paidAmount)}</td>

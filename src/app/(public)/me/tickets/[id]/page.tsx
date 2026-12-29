@@ -126,7 +126,7 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
 
             <dt className="col-sm-4 text-secondary fw-normal">Chỗ ngồi</dt>
             <dd className="col-sm-8 fw-bold text-danger tc-mono mb-0">
-              {ticket.seatLabel ?? "Vé tự do / Standing"}
+              {ticket.seatLabel ?? "Vé đứng (tự do)"}
             </dd>
 
             <dt className="col-sm-4 text-secondary fw-normal">Người sở hữu</dt>

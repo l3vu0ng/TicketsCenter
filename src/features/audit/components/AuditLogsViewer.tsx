@@ -43,6 +43,8 @@ interface AuditLogsViewerProps {
   availableActions: string[];
   availableEntityTypes: string[];
   filter: AuditFilterView;
+  defaultFromDate: string;
+  defaultToDate: string;
   validationError: string | null;
 }
 
@@ -158,6 +160,8 @@ export function AuditLogsViewer({
   availableActions,
   availableEntityTypes,
   filter,
+  defaultFromDate,
+  defaultToDate,
   validationError,
 }: AuditLogsViewerProps) {
   const router = useRouter();
@@ -197,8 +201,8 @@ export function AuditLogsViewer({
   }
 
   function handleReset() {
-    setFromDate(filter.fromDate);
-    setToDate(filter.toDate);
+    setFromDate(defaultFromDate);
+    setToDate(defaultToDate);
     setAction("");
     setEntityType("");
     setActorSearch("");
@@ -360,7 +364,7 @@ export function AuditLogsViewer({
               type="text"
               className="form-control"
               maxLength={100}
-              placeholder="Tên, email hoặc username..."
+              placeholder="Tên, email hoặc tên đăng nhập..."
               value={actorSearch}
               onChange={(e) => setActorSearch(e.target.value)}
             />
