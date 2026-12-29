@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { MAX_HOLD_TICKETS, formatVnd } from "@/lib/money";
 import { formatVnDateTime } from "@/lib/time";
 import { createHoldAction } from "../actions";
@@ -226,19 +227,33 @@ export function EventTicketPicker({
 
       {/* Sale window / auth / active-hold guidance banners */}
       {saleState === "UPCOMING_SALE" ? (
-        <div className="alert alert-warning border mb-4" role="status">
-          <strong className="d-block mb-1">Chưa đến thời gian mở bán vé</strong>
-          <span className="small tc-tabular">
-            Mở bán từ {formatVnDateTime(saleStartIso)} đến {formatVnDateTime(saleEndIso)} (giờ Việt
-            Nam).
-          </span>
-        </div>
+        <FeedbackBanner
+          variant="warning"
+          className="mb-4"
+          message={
+            <>
+              <strong className="d-block mb-1">Chưa đến thời gian mở bán vé</strong>
+              <span className="tc-tabular fw-normal">
+                Mở bán từ {formatVnDateTime(saleStartIso)} đến {formatVnDateTime(saleEndIso)} (giờ
+                Việt Nam).
+              </span>
+            </>
+          }
+        />
       ) : null}
 
       {saleState === "SALE_ENDED" ? (
-        <div className="alert alert-secondary border mb-4" role="status">
-          <strong className="d-block mb-1">Đã kết thúc thời gian bán vé</strong>
-          <span className="small tc-tabular">
+        <div
+          className="mb-4 px-3 py-3 small"
+          style={{
+            backgroundColor: "var(--status-subtle-bg)",
+            color: "var(--status-subtle-fg)",
+            border: "1px solid var(--status-subtle-bd)",
+          }}
+          role="status"
+        >
+          <strong className="d-block mb-1 text-dark">Đã kết thúc thời gian bán vé</strong>
+          <span className="tc-tabular">
             Cổng bán vé đã đóng vào lúc {formatVnDateTime(saleEndIso)}.
           </span>
         </div>
@@ -288,7 +303,15 @@ export function EventTicketPicker({
       ) : null}
 
       {saleState === "ON_SALE" && userState === "VERIFIED" && hasActiveHold ? (
-        <div className="alert alert-dark border mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3" role="status">
+        <div
+          className="mb-4 p-3 d-flex flex-wrap align-items-center justify-content-between gap-3"
+          style={{
+            backgroundColor: "var(--gray-bg)",
+            color: "var(--black)",
+            border: "1px solid var(--black)",
+          }}
+          role="status"
+        >
           <div>
             <strong className="d-block mb-1">Bạn đang có một lượt giữ chỗ đang hoạt động</strong>
             <span className="small">
@@ -615,9 +638,12 @@ export function EventTicketPicker({
               </p>
 
               {feedbackError ? (
-                <div className="alert alert-danger py-2 small mb-3" role="alert">
-                  {feedbackError}
-                </div>
+                <FeedbackBanner
+                  variant="danger"
+                  message={feedbackError}
+                  onDismiss={() => setFeedbackError(null)}
+                  className="mb-3"
+                />
               ) : null}
 
               {userState === "GUEST" ? (

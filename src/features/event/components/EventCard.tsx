@@ -19,18 +19,19 @@ export function EventCard({ event }: EventCardProps) {
   const detailHref = `/events/${event.id}`;
 
   return (
-    <article className="tc-event-card">
-      <Link href={detailHref} className="tc-event-cover d-block text-decoration-none">
+    <article className="tc-event-card position-relative">
+      <div className="tc-event-cover">
         {event.coverImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={event.coverImageUrl}
             alt={event.title}
+            loading="lazy"
             className="w-100 h-100 object-fit-cover"
           />
         ) : (
-          <div className="tc-event-cover-fallback">
-            <i className="fa-solid fa-ticket fa-2x mb-2 opacity-50" aria-hidden="true" />
+          <div className="tc-event-cover-fallback" aria-hidden="true">
+            <i className="fa-solid fa-ticket fa-2x mb-2 opacity-50" />
             <span className="small text-uppercase fw-bold">{event.categoryName}</span>
           </div>
         )}
@@ -38,11 +39,11 @@ export function EventCard({ event }: EventCardProps) {
         <span className="tc-event-sale-badge">
           <StatusPill status={event.saleBadge} label={badge.label} variant={badge.variant} />
         </span>
-      </Link>
+      </div>
 
       <div className="p-3 d-flex flex-column flex-grow-1">
         <h2 className="h6 fw-bold mb-2 lh-base">
-          <Link href={detailHref} className="text-dark text-decoration-none">
+          <Link href={detailHref} className="text-dark text-decoration-none stretched-link">
             {event.title}
           </Link>
         </h2>
@@ -61,12 +62,12 @@ export function EventCard({ event }: EventCardProps) {
           <span className="tc-price tc-tabular">
             {event.minPrice !== null ? `Từ ${formatVnd(event.minPrice)}` : "Đang cập nhật"}
           </span>
-          <Link
-            href={detailHref}
-            className="btn btn-tc-outline btn-sm px-3 d-inline-flex align-items-center"
+          <span
+            className="btn btn-tc-outline btn-sm px-3 d-inline-flex align-items-center pe-none"
+            aria-hidden="true"
           >
             Xem chi tiết
-          </Link>
+          </span>
         </div>
       </div>
     </article>

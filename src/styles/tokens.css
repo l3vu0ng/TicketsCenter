@@ -10,7 +10,7 @@
   --gray-subtle: #f2f2f2;
   --gray-surface: #fafafa;
   --gray-border: #e0e0e0;
-  --gray-text: #666666;
+  --gray-text: #595959;
   --gray-light: #999999;
 
   --status-success-bg: #f0fdf4;
@@ -35,6 +35,8 @@
   --bs-font-monospace: var(--font-mono);
   --bs-body-color: var(--black);
   --bs-body-bg: var(--white);
+  --bs-secondary-rgb: 89, 89, 89;
+  --bs-secondary-color: #595959;
 }
 
 *,

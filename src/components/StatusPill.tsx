@@ -2,10 +2,27 @@ import type { ReactNode } from "react";
 
 export type StatusPillVariant = "success" | "amber" | "red" | "neutral";
 
+export type StatusPillDomain = "default" | "settlement" | "ticket";
+
 interface StatusMeta {
   variant: StatusPillVariant;
   label: string;
 }
+
+export const SETTLEMENT_STATUS_META: Record<string, StatusMeta> = {
+  UNSETTLED: { variant: "neutral", label: "Chưa quyết toán" },
+  DRAFT: { variant: "neutral", label: "Bản nháp" },
+  CONFIRMED: { variant: "amber", label: "Đã chốt" },
+  PAID: { variant: "success", label: "Đã chi trả" },
+};
+
+export const TICKET_STATUS_META: Record<string, StatusMeta> = {
+  ACTIVE: { variant: "success", label: "Hiệu lực" },
+  USED: { variant: "neutral", label: "Đã sử dụng" },
+  REFUND_PENDING: { variant: "amber", label: "Chờ hoàn" },
+  REFUNDED: { variant: "neutral", label: "Đã hoàn" },
+  INVALIDATED: { variant: "red", label: "Vô hiệu" },
+};
 
 const STATUS_MAP: Record<string, StatusMeta> = {
   // Positive / live
@@ -57,14 +74,27 @@ const VARIANT_CLASS: Record<StatusPillVariant, string> = {
 
 export interface StatusPillProps {
   status: string;
+  domain?: StatusPillDomain;
   label?: ReactNode;
   variant?: StatusPillVariant;
   className?: string;
 }
 
-export function StatusPill({ status, label, variant, className }: StatusPillProps) {
+export function StatusPill({
+  status,
+  domain = "default",
+  label,
+  variant,
+  className,
+}: StatusPillProps) {
   const key = status.toUpperCase();
-  const mapped = STATUS_MAP[key];
+  const domainMap =
+    domain === "settlement"
+      ? SETTLEMENT_STATUS_META
+      : domain === "ticket"
+        ? TICKET_STATUS_META
+        : STATUS_MAP;
+  const mapped = domainMap[key] ?? STATUS_MAP[key];
   const resolvedVariant = variant ?? mapped?.variant ?? "neutral";
   const resolvedLabel = label ?? mapped?.label ?? status;
 

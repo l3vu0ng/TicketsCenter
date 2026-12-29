@@ -20,13 +20,6 @@ export interface ReportWorkbenchProps {
   filterError?: string | null;
 }
 
-const SETTLEMENT_STATUS_LABELS: Record<string, string> = {
-  UNSETTLED: "Chưa quyết toán",
-  DRAFT: "Bản nháp",
-  CONFIRMED: "Đã xác nhận",
-  PAID: "Đã chi trả",
-};
-
 function formatDateKeyToVnDisplay(dateKey: string): string {
   const parts = dateKey.split("-");
   if (parts.length !== 3) return dateKey;
@@ -597,10 +590,7 @@ export function ReportWorkbench({
                         {formatCurrencyVnd(row.netRevenue)}
                       </td>
                       <td>
-                        <StatusPill
-                          status={row.settlementStatus}
-                          label={SETTLEMENT_STATUS_LABELS[row.settlementStatus]}
-                        />
+                        <StatusPill status={row.settlementStatus} domain="settlement" />
                       </td>
                     </tr>
                   ))}
@@ -682,10 +672,7 @@ export function ReportWorkbench({
                         {formatVnDateTime(row.endTime)}
                       </td>
                       <td>
-                        <StatusPill
-                          status={row.status}
-                          label={SETTLEMENT_STATUS_LABELS[row.status]}
-                        />
+                        <StatusPill status={row.status} domain="settlement" />
                       </td>
                       <td className="text-end">{formatCurrencyVnd(row.grossRevenue)}</td>
                       <td className="text-end text-secondary">

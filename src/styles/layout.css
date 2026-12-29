@@ -114,7 +114,7 @@
 
 .tc-sidebar-nav a.active {
   background: #fff0f0;
-  color: var(--primary);
+  color: #b91c1c;
   border-left-color: var(--primary);
   font-weight: 700;
 }
@@ -187,7 +187,8 @@
   }
 
   .tc-sidebar-nav a {
-    padding: 8px 12px;
+    min-height: 44px;
+    padding: 10px 14px;
     border-left: 0;
     border-bottom: 2px solid transparent;
   }

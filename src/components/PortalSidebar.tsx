@@ -24,7 +24,11 @@ export function PortalSidebar({ title, items }: { title: string; items: NavItem[
               pathname.startsWith(`${item.href}/`));
           return (
             <li key={item.href}>
-              <Link href={item.href} className={active ? "active" : undefined}>
+              <Link
+                href={item.href}
+                className={active ? "active" : undefined}
+                aria-current={active ? "page" : undefined}
+              >
                 <i className={`fa-solid ${item.icon} fa-fw`} aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>

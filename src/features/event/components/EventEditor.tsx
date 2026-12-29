@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { StatusPill } from "@/components/StatusPill";
 import { toVnDatetimeLocal } from "@/lib/time";
 import {
@@ -229,16 +230,11 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
   return (
     <div className="d-flex flex-column gap-4">
       {feedback ? (
-        <div
-          role="alert"
-          className={`p-3 border ${
-            feedback.type === "error"
-              ? "border-danger bg-danger-subtle text-danger-emphasis"
-              : "border-success bg-success-subtle text-success-emphasis"
-          }`}
-        >
-          {feedback.text}
-        </div>
+        <FeedbackBanner
+          variant={feedback.type === "error" ? "danger" : "success"}
+          message={feedback.text}
+          onDismiss={() => setFeedback(null)}
+        />
       ) : null}
 
       {status === "REJECTED" && initialEvent?.rejectionReason ? (
@@ -581,9 +577,7 @@ export function EventEditor({ orgId, categories, initialEvent }: Props) {
           </div>
         ) : null}
         {modalError ? (
-          <div role="alert" className="alert alert-danger rounded-0 py-2 px-3 small mt-3 mb-0">
-            {modalError}
-          </div>
+          <FeedbackBanner variant="danger" message={modalError} className="mt-3" />
         ) : null}
       </ConfirmModal>
     </div>

@@ -40,6 +40,39 @@ export interface QrScannerWorkbenchProps {
 
 const SAME_CODE_DEBOUNCE_MS = 2500;
 
+function mapCameraErrorMessage(err: unknown): string {
+  const name = err instanceof Error ? err.name.toLowerCase() : "";
+  const raw = err instanceof Error ? err.message.toLowerCase() : String(err ?? "").toLowerCase();
+
+  if (
+    name.includes("notallowed") ||
+    name.includes("permission") ||
+    raw.includes("permission") ||
+    raw.includes("denied")
+  ) {
+    return "Trình duyệt chưa được cấp quyền dùng camera. Hãy cho phép quyền camera trong cài đặt trình duyệt rồi thử lại, hoặc chuyển sang tab Ảnh QR / Nhập mã.";
+  }
+
+  if (
+    name.includes("notfound") ||
+    name.includes("devicesnotfound") ||
+    raw.includes("no camera") ||
+    raw.includes("not found")
+  ) {
+    return "Không tìm thấy camera trên thiết bị này. Vui lòng chuyển sang tab Ảnh QR hoặc Nhập mã để tiếp tục soát vé.";
+  }
+
+  if (name.includes("notreadable") || name.includes("trackstart") || raw.includes("in use")) {
+    return "Camera đang được ứng dụng khác sử dụng hoặc tạm thời không phản hồi. Hãy đóng ứng dụng khác rồi thử lại, hoặc chuyển sang tab Ảnh QR / Nhập mã.";
+  }
+
+  if (name.includes("security") || raw.includes("https") || raw.includes("secure context")) {
+    return "Trình duyệt chỉ cho phép mở camera trên kết nối bảo mật (HTTPS). Vui lòng mở đúng địa chỉ bảo mật hoặc chuyển sang tab Ảnh QR / Nhập mã.";
+  }
+
+  return "Không thể khởi động camera. Vui lòng kiểm tra quyền truy cập camera của trình duyệt hoặc chuyển sang tab Ảnh QR / Nhập mã.";
+}
+
 const WINDOW_BADGE: Record<CheckInWindowState, { label: string; bg: string; color: string; border: string }> = {
   OPEN: { label: "Đang mở soát vé", bg: "#0f2e1c", color: "#86efac", border: "#15803d" },
   NOT_YET_OPEN: { label: "Chưa tới giờ mở cổng", bg: "#332406", color: "#fde68a", border: "#b45309" },
@@ -244,13 +277,7 @@ export function QrScannerWorkbench({
       setCameraActive(true);
     } catch (err) {
       if (cameraAttemptRef.current !== attemptId) return;
-      const msg =
-        err instanceof Error && err.message
-          ? err.message
-          : "Không thể truy cập camera. Vui lòng cấp quyền camera hoặc chuyển sang tải ảnh / nhập mã thủ công.";
-      setCameraError(
-        `Không thể khởi động camera: ${msg}. Hãy đảm bảo truy cập qua HTTPS và đã cấp quyền camera.`,
-      );
+      setCameraError(mapCameraErrorMessage(err));
       await stopCamera();
     } finally {
       if (cameraAttemptRef.current === attemptId) {
@@ -393,8 +420,8 @@ export function QrScannerWorkbench({
         >
           <i className="fa-solid fa-clock me-2" aria-hidden="true" />
           {windowState === "CANCELLED"
-            ? "Sự kiện đã bị hủy. Mọi lượt quét mới sẽ bị từ chối và ghi nhận EVENT_CANCELLED."
-            : "Hiện đang ngoài khung giờ soát vé (mở trước giờ bắt đầu 60 phút, đóng khi sự kiện kết thúc). Mọi lượt quét mới sẽ bị từ chối với mã OUTSIDE_WINDOW."}
+            ? "Sự kiện đã hủy. Mọi lượt quét mới sẽ bị từ chối với trạng thái Sự kiện đã hủy."
+            : "Ngoài giờ mở cổng (mở trước 60 phút và đóng khi sự kiện kết thúc). Mọi lượt quét mới sẽ bị từ chối."}
         </div>
       ) : null}
 
@@ -477,7 +504,7 @@ export function QrScannerWorkbench({
                     <div className="position-absolute text-center px-3" style={{ color: "#aaaaaa" }}>
                       <i className="fa-solid fa-qrcode fa-2x mb-2 d-block" aria-hidden="true" />
                       <span className="small">
-                        Nhấn &ldquo;Bật camera&rdquo; để bắt đầu quét QR (debounce 2,5 giây chống gửi lặp).
+                        Nhấn &ldquo;Bật camera&rdquo; để bắt đầu quét QR (tự động chống quét trùng liên tiếp).
                       </span>
                     </div>
                   ) : null}
@@ -580,7 +607,7 @@ export function QrScannerWorkbench({
             {mode === "manual" ? (
               <form onSubmit={handleManualSubmit}>
                 <label htmlFor="manual-code-input" className="form-label small fw-semibold text-white">
-                  Nhập mã vé (ví dụ: TC-ABC123) hoặc nội dung QR đã ký
+                  Nhập mã vé (ví dụ: TC-ABC123) hoặc mã QR vé điện tử
                 </label>
                 <textarea
                   id="manual-code-input"
@@ -639,10 +666,10 @@ export function QrScannerWorkbench({
                   checked={soundEnabled}
                   onChange={(e) => setSoundEnabled(e.target.checked)}
                 />
-                Âm thanh phản hồi (880Hz / 220Hz)
+                Âm thanh báo kết quả
               </label>
               {submitting ? (
-                <span className="small fw-semibold" style={{ color: "#e50914" }}>
+                <span className="small fw-semibold" style={{ color: "#ff4a53" }}>
                   Đang xác thực…
                 </span>
               ) : null}
@@ -655,6 +682,7 @@ export function QrScannerWorkbench({
           <section
             role="status"
             aria-live="polite"
+            data-detail-code={outcome?.detailCode}
             className="p-4"
             style={
               outcome
@@ -678,21 +706,22 @@ export function QrScannerWorkbench({
                   Sẵn sàng soát vé
                 </h2>
                 <p className="small mb-0" style={{ color: "#b5b5b5" }}>
-                  Quét mã QR hoặc nhập mã vé để kiểm tra chữ ký HMAC-SHA256 và cập nhật trạng thái
-                  vào cửa một lần duy nhất.
+                  Quét mã QR vé điện tử hoặc nhập mã vé để xác thực và ghi nhận khách vào cửa một
+                  lần duy nhất.
                 </p>
               </div>
             ) : (
               <div>
                 <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                   <span
-                    className="tc-mono small fw-bold px-2 py-1"
+                    className="small fw-bold text-uppercase px-2 py-1"
                     style={{
                       background: "rgba(0,0,0,0.35)",
-                      border: "1px solid rgba(255,255,255,0.2)",
+                      border: "1px solid rgba(255,255,255,0.25)",
+                      letterSpacing: "0.06em",
                     }}
                   >
-                    {outcome.detailCode}
+                    {resultTone(outcome.result).badge}
                   </span>
                   <button
                     type="button"

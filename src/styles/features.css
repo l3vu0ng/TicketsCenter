@@ -184,23 +184,39 @@
 .tc-hero-dots {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 6px;
+  gap: 0;
+  padding: 0 2px;
 }
 
 .tc-hero-dot {
-  width: 10px;
-  height: 10px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.45);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
-.tc-hero-dot.is-active {
+.tc-hero-dot::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.tc-hero-dot:hover::after {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.tc-hero-dot.is-active::after {
+  width: 12px;
+  height: 12px;
   background: var(--white);
-  transform: scale(1.25);
 }
 
 /* Category Navigation Bar (UI-01) */
@@ -317,7 +333,7 @@
 .tc-seat-sold {
   background: var(--gray-subtle);
   border-color: var(--gray-border);
-  color: var(--gray-light);
+  color: #6b6b6b;
   text-decoration: line-through;
   cursor: not-allowed;
 }

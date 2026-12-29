@@ -119,7 +119,7 @@ export function CatalogFilters({
               <Link
                 href={buildCatalogUrl({ keyword: "", category, sort, page: 1 })}
                 className="text-dark text-decoration-none fw-bold d-inline-flex align-items-center justify-content-center px-2"
-                style={{ minHeight: 36, minWidth: 36 }}
+                style={{ minHeight: 44, minWidth: 44 }}
                 aria-label="Xóa từ khóa tìm kiếm"
               >
                 ×

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { StatusPill } from "@/components/StatusPill";
 import type { PlannedEventSummary } from "@/db/schema";
 import { approveOrgAction, rejectOrgAction } from "@/features/organization/actions";
@@ -162,18 +163,12 @@ export function AdminOrgApprovalList({
   return (
     <div>
       {feedback ? (
-        <div
-          className={`alert alert-${feedback.type} border mb-4 d-flex justify-content-between align-items-center`}
-          role="status"
-        >
-          <span className="small">{feedback.text}</span>
-          <button
-            type="button"
-            className="btn-close"
-            aria-label="Đóng thông báo"
-            onClick={() => setFeedback(null)}
-          />
-        </div>
+        <FeedbackBanner
+          variant={feedback.type}
+          message={feedback.text}
+          onDismiss={() => setFeedback(null)}
+          className="mb-4"
+        />
       ) : null}
 
       <div className="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Lọc trạng thái hồ sơ">
@@ -342,9 +337,7 @@ export function AdminOrgApprovalList({
             ) : null}
 
             {modalError ? (
-              <div className="alert alert-danger border small py-2 mb-3" role="alert">
-                {modalError}
-              </div>
+              <FeedbackBanner variant="danger" message={modalError} className="mb-3" />
             ) : null}
 
             <div className="mb-3">
@@ -404,9 +397,7 @@ export function AdminOrgApprovalList({
         }
       >
         {modalError ? (
-          <div className="alert alert-danger border small py-2 mb-3" role="alert">
-            {modalError}
-          </div>
+          <FeedbackBanner variant="danger" message={modalError} className="mb-3" />
         ) : null}
 
         <div className="mb-1">

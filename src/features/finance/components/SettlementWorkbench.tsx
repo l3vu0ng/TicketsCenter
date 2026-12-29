@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useState, useTransition } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { StatusPill } from "@/components/StatusPill";
 import {
   confirmSettlementAction,
@@ -109,13 +110,7 @@ function buildSettlementsUrl(status: SettlementStatusFilter, orgId: string): str
 }
 
 function renderSettlementStatusPill(status: SettlementStatus) {
-  if (status === "PAID") {
-    return <StatusPill status="PAID" variant="success" label="Đã chi trả" />;
-  }
-  if (status === "CONFIRMED") {
-    return <StatusPill status="CONFIRMED" variant="amber" label="Đã chốt" />;
-  }
-  return <StatusPill status="DRAFT" variant="neutral" label="Bản nháp" />;
+  return <StatusPill status={status} domain="settlement" />;
 }
 
 export function SettlementWorkbench({
@@ -284,40 +279,12 @@ export function SettlementWorkbench({
   return (
     <div>
       {feedback ? (
-        <div
-          className="mb-4 d-flex justify-content-between align-items-center gap-3 px-3 py-2"
-          style={
-            feedback.type === "success"
-              ? {
-                  backgroundColor: "var(--status-success-bg)",
-                  color: "var(--status-success-fg)",
-                  border: "1px solid var(--status-success-bd)",
-                }
-              : {
-                  backgroundColor: "var(--status-red-bg)",
-                  color: "var(--status-red-fg)",
-                  border: "1px solid var(--status-red-bd)",
-                }
-          }
-          role={feedback.type === "success" ? "status" : "alert"}
-        >
-          <span className="small fw-semibold">{feedback.text}</span>
-          <button
-            type="button"
-            className="btn btn-sm border-0 p-0 d-inline-flex align-items-center justify-content-center flex-shrink-0"
-            style={{
-              width: 44,
-              height: 44,
-              minWidth: 44,
-              minHeight: 44,
-              color: "inherit",
-            }}
-            aria-label="Đóng thông báo"
-            onClick={() => setFeedback(null)}
-          >
-            <i className="fa-solid fa-xmark fs-6" aria-hidden="true" />
-          </button>
-        </div>
+        <FeedbackBanner
+          variant={feedback.type}
+          message={feedback.text}
+          onDismiss={() => setFeedback(null)}
+          className="mb-4"
+        />
       ) : null}
 
       {/* Filter Bar */}
@@ -801,13 +768,7 @@ export function SettlementWorkbench({
         }
       >
         {confirmModalError ? (
-          <div
-            className="alert alert-danger small py-2 mb-3"
-            style={{ border: "1px solid var(--status-red-bd)" }}
-            role="alert"
-          >
-            {confirmModalError}
-          </div>
+          <FeedbackBanner variant="danger" message={confirmModalError} className="mb-3" />
         ) : null}
 
         {confirmTarget ? (
@@ -880,13 +841,7 @@ export function SettlementWorkbench({
         }
       >
         {payoutModalError ? (
-          <div
-            className="alert alert-danger small py-2 mb-3"
-            style={{ border: "1px solid var(--status-red-bd)" }}
-            role="alert"
-          >
-            {payoutModalError}
-          </div>
+          <FeedbackBanner variant="danger" message={payoutModalError} className="mb-3" />
         ) : null}
 
         {payoutTarget ? (

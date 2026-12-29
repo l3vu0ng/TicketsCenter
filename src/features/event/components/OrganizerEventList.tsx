@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { Pagination } from "@/components/Pagination";
 import { StatusPill } from "@/components/StatusPill";
 import {
@@ -146,16 +147,12 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
   return (
     <div>
       {feedback ? (
-        <div
-          role="alert"
-          className={`mb-4 p-3 border ${
-            feedback.type === "error"
-              ? "border-danger bg-danger-subtle text-danger-emphasis"
-              : "border-success bg-success-subtle text-success-emphasis"
-          }`}
-        >
-          {feedback.text}
-        </div>
+        <FeedbackBanner
+          variant={feedback.type === "error" ? "danger" : "success"}
+          message={feedback.text}
+          onDismiss={() => setFeedback(null)}
+          className="mb-4"
+        />
       ) : null}
 
       <div className="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Lọc trạng thái sự kiện">
@@ -398,9 +395,7 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
           </div>
         ) : null}
         {modalError ? (
-          <div role="alert" className="alert alert-danger rounded-0 py-2 px-3 small mt-3 mb-0">
-            {modalError}
-          </div>
+          <FeedbackBanner variant="danger" message={modalError} className="mt-3" />
         ) : null}
       </ConfirmModal>
     </div>

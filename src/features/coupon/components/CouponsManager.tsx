@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useId, useMemo, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { EditorialModal } from "@/components/EditorialModal";
 import { StatusPill } from "@/components/StatusPill";
 import { formatCurrencyVnd } from "@/lib/money";
 import { formatVnDateTime, toVnDatetimeLocal } from "@/lib/time";
@@ -159,7 +160,6 @@ function validateFormClientSide(form: CouponFormState): string | null {
 
 export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props) {
   const router = useRouter();
-  const modalTitleId = useId();
   const serverNowMs = useMemo(() => new Date(serverNowIso).getTime(), [serverNowIso]);
 
   const [activeTab, setActiveTab] = useState<FilterTab>("ALL");
@@ -182,26 +182,6 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
   const [deleteTarget, setDeleteTarget] = useState<SerializedOrganizerCoupon | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
-
-  useEffect(() => {
-    if (!editorMode) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !editorBusy) {
-        setEditorMode(null);
-        setEditorError(null);
-      }
-    };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [editorMode, editorBusy]);
 
   const counts = useMemo(() => {
     let active = 0;
@@ -620,52 +600,26 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
       </div>
 
       {/* Create / Edit Modal */}
-      {editorMode ? (
-        <div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
-          style={{ backgroundColor: "rgba(17, 17, 17, 0.65)", zIndex: 1060 }}
-          role="presentation"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget && !editorBusy) {
-              setEditorMode(null);
-              setEditorError(null);
-            }
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={modalTitleId}
-            className="bg-white border border-dark w-100 overflow-auto"
-            style={{
-              maxWidth: 640,
-              maxHeight: "92vh",
-              borderRadius: 0,
-              borderTop: "3px solid var(--primary)",
-            }}
-          >
-            <div className="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
-              <h2 id={modalTitleId} className="h5 mb-0 fw-bold">
-                {editorMode.type === "create"
-                  ? "Tạo mã khuyến mãi"
-                  : `Sửa mã khuyến mãi ${editorMode.coupon.code}`}
-              </h2>
-              <button
-                type="button"
-                className="btn btn-sm border-0 p-0 d-inline-flex align-items-center justify-content-center"
-                style={{ width: 44, height: 44, minHeight: 44 }}
-                aria-label="Đóng"
-                disabled={editorBusy}
-                onClick={() => {
-                  setEditorMode(null);
-                  setEditorError(null);
-                }}
-              >
-                <i className="fa-solid fa-xmark fs-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveCoupon} noValidate>
+      <EditorialModal
+        open={editorMode !== null}
+        title={
+          editorMode?.type === "create"
+            ? "Tạo mã khuyến mãi"
+            : editorMode
+              ? `Sửa mã khuyến mãi ${editorMode.coupon.code}`
+              : ""
+        }
+        variant="dark"
+        busy={editorBusy}
+        maxWidth={640}
+        scrollable
+        onClose={() => {
+          setEditorMode(null);
+          setEditorError(null);
+        }}
+      >
+        {editorMode ? (
+          <form onSubmit={handleSaveCoupon} noValidate>
               <div className="px-4 py-3">
                 <div className="row g-3">
                   <div className="col-md-6">
@@ -908,9 +862,8 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      ) : null}
+        ) : null}
+      </EditorialModal>
 
       {/* Delete Confirm Modal */}
       <ConfirmModal

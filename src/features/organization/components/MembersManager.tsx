@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useMemo, useState, useTransition } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { StatusPill } from "@/components/StatusPill";
 import { addOrgMemberAction, updateOrgMemberAction } from "@/features/organization/actions";
 import type { OrgMemberRole, UserStatus } from "@/lib/session";
@@ -151,18 +152,12 @@ export function MembersManager({
   return (
     <div>
       {feedback ? (
-        <div
-          className={`alert alert-${feedback.type} border mb-4 d-flex justify-content-between align-items-center`}
-          role="status"
-        >
-          <span className="small">{feedback.text}</span>
-          <button
-            type="button"
-            className="btn-close"
-            aria-label="Đóng thông báo"
-            onClick={() => setFeedback(null)}
-          />
-        </div>
+        <FeedbackBanner
+          variant={feedback.type}
+          message={feedback.text}
+          onDismiss={() => setFeedback(null)}
+          className="mb-4"
+        />
       ) : null}
 
       {/* Add Member Panel */}

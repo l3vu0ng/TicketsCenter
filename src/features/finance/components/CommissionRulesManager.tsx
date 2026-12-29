@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { StatusPill } from "@/components/StatusPill";
 import {
   createCommissionRuleAction,
@@ -40,6 +41,12 @@ export interface CommissionRulesManagerProps {
   selectedOrgId: string;
   renderedAtIso: string;
 }
+
+const ORG_STATUS_LABELS: Record<OrgStatus, string> = {
+  APPROVED: "Đã duyệt",
+  PENDING_APPROVAL: "Chờ duyệt",
+  REJECTED: "Từ chối",
+};
 
 function getDefaultWindowLocals(): { from: string; to: string } {
   const now = new Date();
@@ -258,40 +265,12 @@ export function CommissionRulesManager({
   return (
     <div>
       {feedback ? (
-        <div
-          className="mb-4 d-flex justify-content-between align-items-center gap-3 px-3 py-2"
-          style={
-            feedback.type === "success"
-              ? {
-                  backgroundColor: "var(--status-success-bg)",
-                  color: "var(--status-success-fg)",
-                  border: "1px solid var(--status-success-bd)",
-                }
-              : {
-                  backgroundColor: "var(--status-red-bg)",
-                  color: "var(--status-red-fg)",
-                  border: "1px solid var(--status-red-bd)",
-                }
-          }
-          role={feedback.type === "success" ? "status" : "alert"}
-        >
-          <span className="small fw-semibold">{feedback.text}</span>
-          <button
-            type="button"
-            className="btn btn-sm border-0 p-0 d-inline-flex align-items-center justify-content-center flex-shrink-0"
-            style={{
-              width: 44,
-              height: 44,
-              minWidth: 44,
-              minHeight: 44,
-              color: "inherit",
-            }}
-            aria-label="Đóng thông báo"
-            onClick={() => setFeedback(null)}
-          >
-            <i className="fa-solid fa-xmark fs-6" aria-hidden="true" />
-          </button>
-        </div>
+        <FeedbackBanner
+          variant={feedback.type}
+          message={feedback.text}
+          onDismiss={() => setFeedback(null)}
+          className="mb-4"
+        />
       ) : null}
 
       <div className="tc-panel mb-4 d-flex flex-wrap align-items-end justify-content-between gap-3">
@@ -310,7 +289,7 @@ export function CommissionRulesManager({
               {organizations.map((org) => (
                 <option key={org.id} value={org.id}>
                   {org.name}
-                  {org.status !== "APPROVED" ? ` (${org.status})` : ""}
+                  {org.status !== "APPROVED" ? ` (${ORG_STATUS_LABELS[org.status]})` : ""}
                 </option>
               ))}
             </select>
@@ -338,14 +317,16 @@ export function CommissionRulesManager({
       </div>
 
       {approvedOrgs.length === 0 ? (
-        <div
-          className="alert alert-warning small mb-4"
-          style={{ border: "1px solid var(--status-amber-bd)" }}
-          role="status"
-        >
-          Chưa có tổ chức nào ở trạng thái <strong>APPROVED</strong> để tạo chính sách hoa hồng
-          mới.
-        </div>
+        <FeedbackBanner
+          variant="warning"
+          className="mb-4"
+          message={
+            <>
+              Chưa có tổ chức nào ở trạng thái <strong>Đã duyệt</strong> để tạo chính sách hoa hồng
+              mới.
+            </>
+          }
+        />
       ) : null}
 
       <div className="tc-panel p-0">
@@ -375,7 +356,9 @@ export function CommissionRulesManager({
                     <td className="ps-3 py-3">
                       <div className="fw-bold">{rule.organizationName}</div>
                       {rule.organizationStatus !== "APPROVED" ? (
-                        <div className="small text-secondary">{rule.organizationStatus}</div>
+                        <div className="small text-secondary">
+                          {ORG_STATUS_LABELS[rule.organizationStatus]}
+                        </div>
                       ) : null}
                     </td>
                     <td className="py-3 text-end tc-tabular fw-semibold text-nowrap">
@@ -459,13 +442,7 @@ export function CommissionRulesManager({
         }
       >
         {modalError ? (
-          <div
-            className="alert alert-danger small py-2 mb-3"
-            style={{ border: "1px solid var(--status-red-bd)" }}
-            role="alert"
-          >
-            {modalError}
-          </div>
+          <FeedbackBanner variant="danger" message={modalError} className="mb-3" />
         ) : null}
 
         {formMode === "create" ? (
@@ -585,13 +562,7 @@ export function CommissionRulesManager({
         }
       >
         {modalError ? (
-          <div
-            className="alert alert-danger small py-2 mb-0"
-            style={{ border: "1px solid var(--status-red-bd)" }}
-            role="alert"
-          >
-            {modalError}
-          </div>
+          <FeedbackBanner variant="danger" message={modalError} />
         ) : (
           <p className="small text-secondary mb-0">
             Hành động này chỉ khả dụng khi chưa có sự kiện nào gắn với chính sách này và sẽ được ghi

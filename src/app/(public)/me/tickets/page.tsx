@@ -33,14 +33,6 @@ const TICKET_FILTER_TABS: Array<{ key: TicketStatus | "ALL"; label: string }> = 
   { key: "INVALIDATED", label: "Vô hiệu" },
 ];
 
-const TICKET_STATUS_LABEL: Record<TicketStatus, string> = {
-  ACTIVE: "Hiệu lực",
-  USED: "Đã sử dụng",
-  REFUND_PENDING: "Chờ hoàn",
-  REFUNDED: "Đã hoàn",
-  INVALIDATED: "Vô hiệu",
-};
-
 function buildTicketsHref(status?: TicketStatus, page?: number): string {
   const qs = new URLSearchParams();
   if (status) qs.set("status", status);
@@ -135,10 +127,7 @@ export default async function BuyerTicketsPage({ searchParams }: TicketsPageProp
                   <span className="tc-mono small text-secondary fw-semibold">
                     {ticket.ticketCode}
                   </span>
-                  <StatusPill
-                    status={ticket.status}
-                    label={TICKET_STATUS_LABEL[ticket.status]}
-                  />
+                  <StatusPill status={ticket.status} domain="ticket" />
                 </div>
 
                 <h2 className="h5 fw-bold mb-2 lh-sm">

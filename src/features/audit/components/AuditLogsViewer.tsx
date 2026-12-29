@@ -46,8 +46,90 @@ interface AuditLogsViewerProps {
   validationError: string | null;
 }
 
+const AUDIT_ACTION_LABELS: Record<string, string> = {
+  COMMISSION_RULE_CREATED: "Tạo chính sách hoa hồng",
+  COMMISSION_RULE_UPDATED: "Cập nhật chính sách hoa hồng",
+  COMMISSION_RULE_DELETED: "Xóa chính sách hoa hồng",
+  COUPON_CREATED: "Tạo mã giảm giá",
+  COUPON_UPDATED: "Cập nhật mã giảm giá",
+  COUPON_TOGGLED: "Bật / tắt mã giảm giá",
+  COUPON_DELETED: "Xóa mã giảm giá",
+  EVENT_CREATED: "Tạo sự kiện",
+  EVENT_UPDATED: "Cập nhật sự kiện",
+  EVENT_COVER_UPDATED: "Cập nhật ảnh bìa sự kiện",
+  EVENT_DELETED: "Xóa bản nháp sự kiện",
+  EVENT_SUBMITTED: "Gửi duyệt sự kiện",
+  EVENT_PUBLISHED: "Xuất bản sự kiện",
+  EVENT_REJECTED: "Từ chối sự kiện",
+  EVENT_ARCHIVED: "Lưu trữ sự kiện",
+  EVENT_UNARCHIVED: "Khôi phục sự kiện",
+  EVENT_CANCELLATION_REQUESTED: "Gửi yêu cầu hủy sự kiện",
+  EVENT_CANCELLATION_REJECTED: "Từ chối yêu cầu hủy sự kiện",
+  EVENT_CANCELLATION_USED_TICKET_EXCEPTION: "Ngoại lệ vé đã soát khi hủy sự kiện",
+  EVENT_CANCELLED: "Hủy sự kiện",
+  ORDER_CREATED: "Tạo đơn hàng",
+  ORDER_PAID_FREE: "Hoàn tất đơn miễn phí",
+  ORG_MEMBER_ADDED: "Thêm thành viên tổ chức",
+  ORG_MEMBER_REACTIVATED: "Kích hoạt lại thành viên",
+  ORG_MEMBER_UPDATED: "Cập nhật thành viên tổ chức",
+  ORGANIZATION_REQUESTED: "Gửi đăng ký tổ chức",
+  ORGANIZATION_APPROVED: "Phê duyệt tổ chức",
+  ORGANIZATION_REJECTED: "Từ chối tổ chức",
+  ORG_APPROVED: "Phê duyệt tổ chức",
+  ORG_REJECTED: "Từ chối tổ chức",
+  PAYMENT_INITIATED: "Khởi tạo thanh toán",
+  PAYMENT_CAPTURED: "Thu tiền thành công",
+  PAYMENT_FAILED: "Thanh toán thất bại",
+  PAYMENT_COMPENSATION_CREATED: "Tạo bồi hoàn thanh toán",
+  REFUND_REQUESTED: "Gửi yêu cầu hoàn vé",
+  REFUND_APPROVED: "Phê duyệt hoàn tiền",
+  REFUND_COMPLETED: "Hoàn tiền thành công",
+  REFUND_REJECTED: "Từ chối hoàn tiền",
+  REFUND_TRANSFER_FAILED: "Chuyển tiền hoàn thất bại",
+  SETTLEMENT_RECALCULATED: "Tính lại quyết toán",
+  SETTLEMENT_CONFIRMED: "Chốt quyết toán",
+  SETTLEMENT_PAID: "Đã chi trả quyết toán",
+  TICKET_HOLD_CREATED: "Giữ chỗ vé",
+  TICKET_HOLD_CANCELLED: "Hủy giữ chỗ vé",
+  ZONE_CREATED: "Tạo khu vực vé",
+  ZONE_UPDATED: "Cập nhật khu vực vé",
+  ZONE_PRICE_UPDATED: "Cập nhật giá vé",
+  ZONE_DELETED: "Xóa khu vực vé",
+  ZONE_SEATS_GENERATED: "Khởi tạo sơ đồ ghế",
+  TAMPERED: "Phát hiện mã vé bất thường",
+};
+
+const AUDIT_ENTITY_TYPE_LABELS: Record<string, string> = {
+  ORGANIZATION: "Tổ chức",
+  ORGANIZATION_MEMBER: "Thành viên tổ chức",
+  EVENT: "Sự kiện",
+  ZONE: "Khu vực vé",
+  TICKET: "Vé điện tử",
+  TICKET_HOLD: "Giữ chỗ vé",
+  ORDER: "Đơn hàng",
+  PAYMENT: "Thanh toán",
+  REFUND: "Hoàn tiền",
+  COMMISSION_RULE: "Chính sách hoa hồng",
+  SETTLEMENT: "Quyết toán",
+  COUPON: "Mã giảm giá",
+  USER: "Tài khoản",
+};
+
+function formatReadableFallback(code: string): string {
+  const words = code.replace(/_/g, " ").trim().toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : code;
+}
+
+function getActionLabel(code: string): string {
+  return AUDIT_ACTION_LABELS[code.toUpperCase()] ?? formatReadableFallback(code);
+}
+
+function getEntityTypeLabel(code: string): string {
+  return AUDIT_ENTITY_TYPE_LABELS[code.toUpperCase()] ?? formatReadableFallback(code);
+}
+
 function formatPreviewValue(value: unknown): string {
-  if (value === null) return "null";
+  if (value === null) return "Trống";
   if (typeof value === "string") {
     return value.length > 36 ? `${value.slice(0, 36)}…` : value;
   }
@@ -63,7 +145,7 @@ function formatPreviewValue(value: unknown): string {
   return String(value);
 }
 
-function truncateUuid(id: string): string {
+function truncateId(id: string): string {
   return id.length > 13 ? `${id.slice(0, 8)}…${id.slice(-4)}` : id;
 }
 
@@ -168,10 +250,9 @@ export function AuditLogsViewer({
           aria-hidden="true"
         />
         <div className="small">
-          <strong>Chỉ đọc &amp; bất biến cấp cơ sở dữ liệu:</strong> Bảng{" "}
-          <code className="tc-mono text-dark">audit_logs</code> chỉ cho phép ghi thêm (append-only)
-          và chặn mọi thao tác sửa/xóa trực tiếp. Các trường nhạy cảm (mật khẩu, token, mã QR, chữ
-          ký, số tài khoản đầy đủ) được tự động loại bỏ trước khi hiển thị.
+          <strong>Nhật ký hệ thống chỉ đọc, không thể sửa hoặc xóa.</strong> Các thông tin nhạy cảm
+          (mật khẩu, mã truy cập, mã QR, chữ ký, số tài khoản đầy đủ) được tự động ẩn trước khi
+          hiển thị.
         </div>
       </div>
 
@@ -243,7 +324,7 @@ export function AuditLogsViewer({
               <option value="">Tất cả hành động</option>
               {actionOptions.map((act) => (
                 <option key={act} value={act}>
-                  {act}
+                  {getActionLabel(act)}
                 </option>
               ))}
             </select>
@@ -263,7 +344,7 @@ export function AuditLogsViewer({
               <option value="">Tất cả đối tượng</option>
               {entityTypeOptions.map((type) => (
                 <option key={type} value={type}>
-                  {type}
+                  {getEntityTypeLabel(type)}
                 </option>
               ))}
             </select>
@@ -287,14 +368,14 @@ export function AuditLogsViewer({
 
           <div className="col-sm-6 col-lg-5">
             <label htmlFor="audit-entity-id" className="form-label small fw-semibold mb-1">
-              Mã đối tượng (UUID)
+              Mã đối tượng
             </label>
             <input
               id="audit-entity-id"
               name="entityId"
               type="text"
               className="form-control tc-mono"
-              placeholder="550e8400-e29b-41d4-a716-..."
+              placeholder="Nhập mã đối tượng..."
               value={entityId}
               onChange={(e) => setEntityId(e.target.value)}
             />
@@ -439,17 +520,21 @@ export function AuditLogsViewer({
                         </td>
 
                         <td className="py-3">
-                          <span className="tc-pill tc-mono text-dark">{row.action}</span>
+                          <span className="tc-pill text-dark" title={row.action}>
+                            {getActionLabel(row.action)}
+                          </span>
                         </td>
 
                         <td className="py-3">
-                          <div className="fw-semibold tc-mono">{row.entityType}</div>
+                          <div className="fw-semibold" title={row.entityType}>
+                            {getEntityTypeLabel(row.entityType)}
+                          </div>
                           <div
                             className="tc-mono text-secondary"
                             style={{ fontSize: "0.78rem" }}
                             title={row.entityId}
                           >
-                            {truncateUuid(row.entityId)}
+                            {truncateId(row.entityId)}
                           </div>
                         </td>
 
@@ -492,7 +577,7 @@ export function AuditLogsViewer({
                                 aria-controls={isExpanded && row.metadata ? detailId : undefined}
                                 onClick={() => toggleExpand(row.id)}
                               >
-                                {isExpanded ? "Thu gọn" : "Xem JSON"}
+                                {isExpanded ? "Thu gọn" : "Xem chi tiết"}
                               </button>
                             </div>
                           )}
@@ -505,10 +590,10 @@ export function AuditLogsViewer({
                             <div id={detailId}>
                               <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
                                 <span className="small fw-semibold text-uppercase text-secondary">
-                                  Metadata đã lọc bảo mật (chỉ đọc)
+                                  Chi tiết đã ẩn thông tin nhạy cảm (chỉ đọc)
                                 </span>
                                 <span className="small tc-mono text-secondary">
-                                  entityId: {row.entityId}
+                                  Mã đối tượng: {row.entityId}
                                 </span>
                               </div>
                               <pre

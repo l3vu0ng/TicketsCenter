@@ -96,7 +96,7 @@ export function HoldCountdownBar({
     <>
       <div className="tc-hold-bar-sticky" role="region" aria-label="Lượt giữ chỗ hiện tại">
         <div className="tc-hold-timer">
-          <div className="container d-flex flex-wrap align-items-center justify-content-between gap-3 px-0">
+          <div className="container d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div className="d-flex flex-wrap align-items-center gap-3">
               <div className="d-flex align-items-center gap-2">
                 <i className="fa-regular fa-clock text-danger" aria-hidden="true" />
