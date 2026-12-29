@@ -662,6 +662,10 @@ h2,
   font-variant-numeric: tabular-nums;
 }
 
+.min-w-0 {
+  min-width: 0 !important;
+}
+
 .tc-section-title {
   font-size: 1.35rem;
   font-weight: 800;
