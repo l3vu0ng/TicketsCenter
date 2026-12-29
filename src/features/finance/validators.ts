@@ -12,6 +12,7 @@ export type FinanceErrorCode =
   | "SETTLEMENT_BLOCKED"
   | "SETTLEMENT_NOT_CONFIRMED"
   | "PAYOUT_ALREADY_EXISTS"
+  | "CONCURRENCY_CONFLICT"
   | "FORBIDDEN";
 
 export type SettlementBlockerCode =

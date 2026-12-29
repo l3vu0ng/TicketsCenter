@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildSettlementBlockers, maskBankAccountNumber } from "../settlement-service";
+import {
+  buildSettlementBlockers,
+  isPgSerializationFailure,
+  maskBankAccountNumber,
+} from "../settlement-service";
 
 describe("maskBankAccountNumber", () => {
   it("masks bank account numbers to last 4 digits while hiding short accounts completely", () => {
@@ -56,5 +60,16 @@ describe("buildSettlementBlockers", () => {
         openRefundsCount: 0,
       }),
     ).toEqual([]);
+  });
+});
+
+describe("isPgSerializationFailure", () => {
+  it("detects PostgreSQL 40001 on direct and wrapped errors only", () => {
+    expect(isPgSerializationFailure({ code: "40001" })).toBe(true);
+    expect(isPgSerializationFailure({ cause: { code: "40001" } })).toBe(true);
+    expect(isPgSerializationFailure({ code: "23505" })).toBe(false);
+    expect(isPgSerializationFailure({ cause: { code: "23503" } })).toBe(false);
+    expect(isPgSerializationFailure(new Error("boom"))).toBe(false);
+    expect(isPgSerializationFailure(null)).toBe(false);
   });
 });
