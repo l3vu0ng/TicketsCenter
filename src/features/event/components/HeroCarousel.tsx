@@ -128,6 +128,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                   </span>
                   <Link
                     href={`/events/${slide.id}`}
+                    prefetch={false}
                     className="btn btn-tc-primary px-4 d-inline-flex align-items-center gap-2"
                     tabIndex={isCurrent ? 0 : -1}
                   >

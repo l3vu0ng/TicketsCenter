@@ -22,6 +22,7 @@ export function BuyerNavTabs({ active }: BuyerNavTabsProps) {
           <Link
             key={tab.key}
             href={tab.href}
+            prefetch={false}
             aria-current={isActive ? "page" : undefined}
             className={`tc-subnav-tab${isActive ? " is-active" : ""}`}
           >

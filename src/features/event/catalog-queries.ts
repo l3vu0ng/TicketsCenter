@@ -172,7 +172,63 @@ export async function listPublicCatalogEvents(
     .groupBy(zones.eventId)
     .as("zone_prices");
 
-  const [countRows, categoryRows] = await Promise.all([
+  const runItemQuery = (pageOffset: number) =>
+    db
+      .select({
+        id: events.id,
+        title: events.title,
+        venueName: events.venueName,
+        venueAddress: events.venueAddress,
+        coverImageUrl: events.coverImageUrl,
+        categoryName: eventCategories.name,
+        categorySlug: eventCategories.slug,
+        organizationName: organizations.name,
+        saleStart: events.saleStart,
+        saleEnd: events.saleEnd,
+        startTime: events.startTime,
+        endTime: events.endTime,
+        minPrice: minPriceSq.minPrice,
+      })
+      .from(events)
+      .innerJoin(organizations, eq(events.organizationId, organizations.id))
+      .innerJoin(eventCategories, eq(events.categoryId, eventCategories.id))
+      .leftJoin(minPriceSq, eq(events.id, minPriceSq.eventId))
+      .where(whereClause)
+      .orderBy(...buildOrderBy(sort, sql`${minPriceSq.minPrice}`))
+      .limit(pageSize)
+      .offset(pageOffset);
+
+  const shouldLoadFeatured = keyword.length === 0 && category.length === 0 && requestedPage === 1;
+
+  const featuredQuery = shouldLoadFeatured
+    ? db
+        .select({
+          id: events.id,
+          title: events.title,
+          venueName: events.venueName,
+          venueAddress: events.venueAddress,
+          coverImageUrl: events.coverImageUrl,
+          categoryName: eventCategories.name,
+          categorySlug: eventCategories.slug,
+          organizationName: organizations.name,
+          saleStart: events.saleStart,
+          saleEnd: events.saleEnd,
+          startTime: events.startTime,
+          endTime: events.endTime,
+          minPrice: minPriceSq.minPrice,
+        })
+        .from(events)
+        .innerJoin(organizations, eq(events.organizationId, organizations.id))
+        .innerJoin(eventCategories, eq(events.categoryId, eventCategories.id))
+        .leftJoin(minPriceSq, eq(events.id, minPriceSq.eventId))
+        .where(and(baseVisibility, gte(events.startTime, now)))
+        .orderBy(asc(events.startTime), asc(events.id))
+        .limit(5)
+    : Promise.resolve([]);
+
+  const initialOffset = (requestedPage - 1) * pageSize;
+
+  const [countRows, categoryRows, initialItemRows, featuredRows] = await Promise.all([
     db
       .select({ total: sql<number>`count(*)::int` })
       .from(events)
@@ -187,12 +243,16 @@ export async function listPublicCatalogEvents(
       })
       .from(eventCategories)
       .orderBy(asc(eventCategories.name)),
+    runItemQuery(initialOffset),
+    featuredQuery,
   ]);
 
   const total = countRows[0]?.total ?? 0;
   const totalPages = total === 0 ? 1 : Math.ceil(total / pageSize);
   const page = Math.min(requestedPage, totalPages);
-  const offset = (page - 1) * pageSize;
+
+  // Only re-query items if the requested page exceeded totalPages (rare out-of-range pagination)
+  const itemRows = page === requestedPage ? initialItemRows : await runItemQuery((page - 1) * pageSize);
 
   const mapRow = (row: {
     id: string;
@@ -224,61 +284,6 @@ export async function listPublicCatalogEvents(
     minPrice: row.minPrice === null || row.minPrice === undefined ? null : Number(row.minPrice),
     saleBadge: classifySaleBadge(row.saleStart, row.saleEnd, now),
   });
-
-  const itemQuery = db
-    .select({
-      id: events.id,
-      title: events.title,
-      venueName: events.venueName,
-      venueAddress: events.venueAddress,
-      coverImageUrl: events.coverImageUrl,
-      categoryName: eventCategories.name,
-      categorySlug: eventCategories.slug,
-      organizationName: organizations.name,
-      saleStart: events.saleStart,
-      saleEnd: events.saleEnd,
-      startTime: events.startTime,
-      endTime: events.endTime,
-      minPrice: minPriceSq.minPrice,
-    })
-    .from(events)
-    .innerJoin(organizations, eq(events.organizationId, organizations.id))
-    .innerJoin(eventCategories, eq(events.categoryId, eventCategories.id))
-    .leftJoin(minPriceSq, eq(events.id, minPriceSq.eventId))
-    .where(whereClause)
-    .orderBy(...buildOrderBy(sort, sql`${minPriceSq.minPrice}`))
-    .limit(pageSize)
-    .offset(offset);
-
-  const shouldLoadFeatured = keyword.length === 0 && category.length === 0 && page === 1;
-
-  const featuredQuery = shouldLoadFeatured
-    ? db
-        .select({
-          id: events.id,
-          title: events.title,
-          venueName: events.venueName,
-          venueAddress: events.venueAddress,
-          coverImageUrl: events.coverImageUrl,
-          categoryName: eventCategories.name,
-          categorySlug: eventCategories.slug,
-          organizationName: organizations.name,
-          saleStart: events.saleStart,
-          saleEnd: events.saleEnd,
-          startTime: events.startTime,
-          endTime: events.endTime,
-          minPrice: minPriceSq.minPrice,
-        })
-        .from(events)
-        .innerJoin(organizations, eq(events.organizationId, organizations.id))
-        .innerJoin(eventCategories, eq(events.categoryId, eventCategories.id))
-        .leftJoin(minPriceSq, eq(events.id, minPriceSq.eventId))
-        .where(and(baseVisibility, gte(events.startTime, now)))
-        .orderBy(asc(events.startTime), asc(events.id))
-        .limit(5)
-    : Promise.resolve([]);
-
-  const [itemRows, featuredRows] = await Promise.all([itemQuery, featuredQuery]);
 
   return {
     items: itemRows.map(mapRow),
