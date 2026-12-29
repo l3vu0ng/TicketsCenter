@@ -7,12 +7,16 @@ import { resetPasswordAction } from "../actions";
 
 interface ResetPasswordFormProps {
   initialEmail?: string;
+  initialCode?: string;
 }
 
-export function ResetPasswordForm({ initialEmail = "" }: ResetPasswordFormProps) {
+export function ResetPasswordForm({
+  initialEmail = "",
+  initialCode = "",
+}: ResetPasswordFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState(initialEmail);
-  const [otp, setOtp] = useState("");
+  const [otp, setOtp] = useState(initialCode);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);

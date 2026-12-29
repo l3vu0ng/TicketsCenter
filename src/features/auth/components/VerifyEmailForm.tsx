@@ -2,33 +2,37 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { sanitizeRedirectPath } from "@/lib/redirect";
 import { sendVerifyOtpAction, verifyEmailOtpAction } from "../actions";
 
 interface VerifyEmailFormProps {
   initialEmail?: string;
   initialSent?: boolean;
+  initialCode?: string;
   redirectTo?: string;
 }
 
 export function VerifyEmailForm({
   initialEmail = "",
   initialSent = false,
+  initialCode = "",
   redirectTo,
 }: VerifyEmailFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState(initialEmail);
-  const [otp, setOtp] = useState("");
+  const [otp, setOtp] = useState(initialCode);
   const [cooldown, setCooldown] = useState(initialSent ? 60 : 0);
+  const [verified, setVerified] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(
     initialSent
-      ? "Mã xác thực OTP 6 chữ số đã được gửi đến email của bạn. Vui lòng kiểm tra hộp thư (kể cả thư mục Spam)."
+      ? "Email chào mừng kèm nút xác minh tài khoản đã được gửi đến hộp thư của bạn. Hãy bấm nút trong email hoặc nhập mã 6 chữ số bên dưới."
       : null,
   );
   const [isVerifying, startVerifyTransition] = useTransition();
   const [isSending, startSendTransition] = useTransition();
+  const autoAttemptedRef = useRef(false);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -37,6 +41,27 @@ export function VerifyEmailForm({
     }, 1000);
     return () => clearInterval(timer);
   }, [cooldown]);
+
+  // One-click verification when user clicks the button in their verification email
+  useEffect(() => {
+    if (autoAttemptedRef.current) return;
+    if (!initialEmail || initialCode.length !== 6) return;
+
+    autoAttemptedRef.current = true;
+    startVerifyTransition(async () => {
+      const result = await verifyEmailOtpAction({ email: initialEmail, otp: initialCode });
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setVerified(true);
+      const target = sanitizeRedirectPath(redirectTo, "/me/profile");
+      window.setTimeout(() => {
+        router.push(target);
+        router.refresh();
+      }, 900);
+    });
+  }, [initialEmail, initialCode, redirectTo, router]);
 
   function handleSendOtp() {
     setError(null);
@@ -51,7 +76,7 @@ export function VerifyEmailForm({
 
       setEmail(result.data.email);
       setCooldown(result.data.cooldownSeconds);
-      setNotice("Mã xác thực OTP mới đã được gửi đến email của bạn.");
+      setNotice("Email xác minh mới kèm nút kích hoạt và mã 6 số đã được gửi tới hộp thư của bạn.");
     });
   }
 
@@ -67,35 +92,49 @@ export function VerifyEmailForm({
         return;
       }
 
+      setVerified(true);
       const target = sanitizeRedirectPath(redirectTo, "/me/profile");
       router.push(target);
       router.refresh();
     });
   }
 
+  if (verified) {
+    return (
+      <div className="text-center py-3">
+        <div className="text-success mb-3">
+          <i className="fa-solid fa-circle-check fa-3x" aria-hidden="true" />
+        </div>
+        <h1 className="h4 fw-bold mb-2">Xác minh email thành công</h1>
+        <p className="text-secondary small mb-4">
+          Tài khoản của bạn đã được kích hoạt đầy đủ. Đang chuyển hướng về hồ sơ cá nhân...
+        </p>
+        <Link href="/me/profile" className="btn btn-tc-primary px-4">
+          Tiếp tục ngay
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div>
-      <div className="d-flex border-bottom mb-4">
-        <Link
-          href="/login"
-          className="flex-fill text-center py-2 fw-semibold text-secondary text-decoration-none small"
+      <div className="d-flex align-items-center gap-2 mb-3">
+        <span
+          className="d-inline-flex align-items-center justify-content-center bg-dark text-white"
+          style={{ width: 40, height: 40 }}
+          aria-hidden="true"
         >
-          Đăng nhập
-        </Link>
-        <Link
-          href="/register"
-          className="flex-fill text-center py-2 fw-semibold text-secondary text-decoration-none small"
-        >
-          Đăng ký
-        </Link>
-        <span className="flex-fill text-center py-2 fw-bold border-bottom border-2 border-danger text-danger small">
-          Xác minh OTP
+          <i className="fa-regular fa-envelope-open" />
         </span>
+        <div>
+          <h1 className="h4 fw-bold mb-0">Kiểm tra hộp thư của bạn</h1>
+          <p className="text-secondary small mb-0">Xác minh email để kích hoạt đặt vé</p>
+        </div>
       </div>
 
-      <h1 className="h4 fw-bold mb-1">Xác minh email tài khoản</h1>
-      <p className="text-secondary small mb-4">
-        Nhập địa chỉ email và mã OTP 6 chữ số để kích hoạt tính năng giữ chỗ và đặt vé.
+      <p className="text-secondary small mb-3">
+        Nhấn nút <strong>&ldquo;Xác minh tài khoản ngay&rdquo;</strong> trong email chúng tôi vừa
+        gửi, hoặc nhập mã xác thực 6 chữ số bên dưới.
       </p>
 
       {notice ? (
@@ -113,7 +152,7 @@ export function VerifyEmailForm({
       <form onSubmit={handleVerify} className="d-flex flex-column gap-3" noValidate>
         <div>
           <label htmlFor="verify-email" className="form-label small fw-semibold">
-            Email tài khoản *
+            Email nhận thư xác minh *
           </label>
           <div className="d-flex gap-2">
             <input
@@ -137,19 +176,19 @@ export function VerifyEmailForm({
                 ? "Đang gửi..."
                 : cooldown > 0
                   ? `Gửi lại (${cooldown}s)`
-                  : "Gửi OTP"}
+                  : "Gửi lại email"}
             </button>
           </div>
           {cooldown > 0 ? (
             <div className="form-text small tc-tabular" role="status" aria-live="polite">
-              Có thể gửi lại mã OTP sau {cooldown} giây.
+              Có thể gửi lại email xác minh sau {cooldown} giây.
             </div>
           ) : null}
         </div>
 
         <div>
           <label htmlFor="verify-otp" className="form-label small fw-semibold">
-            Mã OTP (6 chữ số) *
+            Mã xác minh 6 chữ số *
           </label>
           <input
             id="verify-otp"
@@ -166,12 +205,12 @@ export function VerifyEmailForm({
             required
           />
           <div className="form-text small">
-            Mã OTP có hiệu lực trong 5 phút; nhập sai quá 5 lần sẽ bị hủy.
+            Mã có hiệu lực trong 5 phút; nhập sai quá 5 lần sẽ bị hủy.
           </div>
         </div>
 
         <button type="submit" className="btn btn-tc-primary w-100 mt-1" disabled={isVerifying}>
-          {isVerifying ? "Đang xác minh..." : "Xác nhận & Hoàn tất"}
+          {isVerifying ? "Đang xác minh..." : "Xác nhận kích hoạt tài khoản"}
         </button>
 
         <div className="text-center small pt-2 border-top">

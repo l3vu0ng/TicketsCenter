@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useMemo, useState, useTransition } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { EditorialModal } from "@/components/EditorialModal";
 import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { StatusPill } from "@/components/StatusPill";
 import { addOrgMemberAction, updateOrgMemberAction } from "@/features/organization/actions";
@@ -38,9 +39,11 @@ export function MembersManager({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  // Add member form state
+  // Add member modal state
+  const [addModalOpen, setAddModalOpen] = useState(false);
   const [identifier, setIdentifier] = useState("");
   const [newRole, setNewRole] = useState<OrgMemberRole>("CHECK_IN_STAFF");
+  const [modalError, setModalError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "danger"; text: string } | null>(
     null,
   );
@@ -79,6 +82,7 @@ export function MembersManager({
   function handleAddMember(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFeedback(null);
+    setModalError(null);
 
     startTransition(async () => {
       const result = await addOrgMemberAction(orgId, {
@@ -87,12 +91,13 @@ export function MembersManager({
       });
 
       if (!result.ok) {
-        setFeedback({ type: "danger", text: result.error });
+        setModalError(result.error);
         return;
       }
 
       setIdentifier("");
       setNewRole("CHECK_IN_STAFF");
+      setAddModalOpen(false);
       setFeedback({ type: "success", text: "Đã thêm thành viên vào tổ chức thành công." });
       router.refresh();
     });
@@ -160,56 +165,28 @@ export function MembersManager({
         />
       ) : null}
 
-      {/* Add Member Panel */}
-      <div className="tc-panel tc-panel-accent mb-4">
-        <h2 className="h6 fw-bold text-uppercase mb-3">
-          <i className="fa-solid fa-user-plus me-2 text-danger" aria-hidden="true" />
-          Thêm thành viên vào {orgName}
-        </h2>
-        <form onSubmit={handleAddMember} className="row g-3 align-items-end">
-          <div className="col-md-6">
-            <label htmlFor="member-identifier" className="form-label small fw-semibold">
-              Email hoặc tên đăng nhập <span className="text-danger">*</span>
-            </label>
-            <input
-              id="member-identifier"
-              type="text"
-              className="form-control"
-              required
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="vd: staff@company.vn hoặc ten-dang-nhap"
-              disabled={isPending}
-            />
-          </div>
-          <div className="col-md-3">
-            <label htmlFor="member-role" className="form-label small fw-semibold">
-              Vai trò
-            </label>
-            <select
-              id="member-role"
-              className="form-select"
-              value={newRole}
-              onChange={(e) => setNewRole(e.target.value as OrgMemberRole)}
-              disabled={isPending}
-            >
-              <option value="CHECK_IN_STAFF">Nhân viên soát vé</option>
-              <option value="MANAGER">Quản lý tổ chức</option>
-            </select>
-          </div>
-          <div className="col-md-3">
-            <button type="submit" className="btn btn-tc-primary w-100" disabled={isPending}>
-              <i className="fa-solid fa-plus me-1" aria-hidden="true" />
-              {isPending ? "Đang thêm..." : "Thêm thành viên"}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      {/* Filter Toolbar */}
+      {/* Action & Filter Toolbar */}
       <div className="tc-panel p-3 mb-3">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+          <div className="small text-secondary fw-semibold tc-tabular">
+            Hiển thị <strong className="text-dark">{filteredMembers.length}</strong> /{" "}
+            {members.length} thành viên của <strong className="text-dark">{orgName}</strong>
+          </div>
+          <button
+            type="button"
+            className="btn btn-tc-primary px-3"
+            onClick={() => {
+              setModalError(null);
+              setAddModalOpen(true);
+            }}
+          >
+            <i className="fa-solid fa-user-plus" aria-hidden="true" />
+            <span>Thêm thành viên</span>
+          </button>
+        </div>
+
         <div className="row g-3 align-items-end">
-          <div className="col-md-5">
+          <div className="col-md-6">
             <label htmlFor="member-filter-search" className="form-label small fw-semibold mb-1">
               Tìm kiếm
             </label>
@@ -237,7 +214,7 @@ export function MembersManager({
               <option value="CHECK_IN_STAFF">Nhân viên soát vé</option>
             </select>
           </div>
-          <div className="col-sm-6 col-md-2">
+          <div className="col-sm-6 col-md-3">
             <label htmlFor="member-filter-status" className="form-label small fw-semibold mb-1">
               Trạng thái
             </label>
@@ -252,11 +229,75 @@ export function MembersManager({
               <option value="INACTIVE">Vô hiệu hóa</option>
             </select>
           </div>
-          <div className="col-md-2 text-md-end small text-secondary fw-semibold tc-tabular pb-2">
-            {filteredMembers.length} / {members.length} thành viên
-          </div>
         </div>
       </div>
+
+      {/* Add Member Modal */}
+      <EditorialModal
+        open={addModalOpen}
+        title={`Thêm thành viên vào ${orgName}`}
+        variant="danger"
+        busy={isPending}
+        onClose={() => {
+          if (!isPending) {
+            setModalError(null);
+            setAddModalOpen(false);
+          }
+        }}
+      >
+        <form onSubmit={handleAddMember}>
+          <div className="px-4 py-3 d-flex flex-column gap-3">
+            {modalError ? (
+              <div className="alert alert-danger py-2 small mb-0" role="alert">
+                {modalError}
+              </div>
+            ) : null}
+            <div>
+              <label htmlFor="member-identifier" className="form-label small fw-semibold">
+                Email hoặc tên đăng nhập <span className="text-danger">*</span>
+              </label>
+              <input
+                id="member-identifier"
+                type="text"
+                className="form-control"
+                required
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="vd: staff@company.vn hoặc ten-dang-nhap"
+                disabled={isPending}
+              />
+            </div>
+            <div>
+              <label htmlFor="member-role" className="form-label small fw-semibold">
+                Vai trò trong tổ chức
+              </label>
+              <select
+                id="member-role"
+                className="form-select"
+                value={newRole}
+                onChange={(e) => setNewRole(e.target.value as OrgMemberRole)}
+                disabled={isPending}
+              >
+                <option value="CHECK_IN_STAFF">Nhân viên soát vé</option>
+                <option value="MANAGER">Quản lý tổ chức</option>
+              </select>
+            </div>
+          </div>
+          <div className="d-flex justify-content-end gap-2 px-4 py-3 border-top bg-light">
+            <button
+              type="button"
+              className="btn btn-tc-outline px-4"
+              disabled={isPending}
+              onClick={() => setAddModalOpen(false)}
+            >
+              Hủy
+            </button>
+            <button type="submit" className="btn btn-tc-primary px-4" disabled={isPending}>
+              {isPending ? "Đang thêm..." : "Thêm thành viên"}
+            </button>
+          </div>
+        </form>
+      </EditorialModal>
 
       {/* Members Table */}
       <div className="tc-panel p-0">

@@ -91,7 +91,7 @@ export async function GET(
     ticket.seatLabel ? ` / ${ticket.seatLabel}` : ""
   }`;
   const signedQr = signTicketQr(
-    { id: ticket.ticketId, name: qrLabel },
+    { id: ticket.ticketId, name: qrLabel, v: ticket.qrVersion },
     getEnv().TICKET_QR_SECRET,
   );
 

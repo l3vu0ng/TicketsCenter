@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusPill } from "@/components/StatusPill";
+import { EventWaitlistButton } from "@/features/event/components/EventWaitlistButton";
 import { EventTicketPicker } from "@/features/purchase/components/EventTicketPicker";
 import { HoldCountdownBar } from "@/features/purchase/components/HoldCountdownBar";
 import {
@@ -47,6 +48,13 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
     : currentUser.emailVerified
       ? "VERIFIED"
       : "UNVERIFIED";
+
+  const soldOutZones = event.zones
+    .filter((z) => z.availableQuantity <= 0)
+    .map((z) => ({ id: z.id, name: z.name }));
+  const totalAvailable = event.zones.reduce((sum, z) => sum + z.availableQuantity, 0);
+  const showWaitlist =
+    event.saleState === "ON_SALE" && (totalAvailable === 0 || soldOutZones.length > 0);
 
   return (
     <>
@@ -133,7 +141,14 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
               </dd>
 
               <dt className="col-sm-4 text-secondary fw-semibold">Ban tổ chức</dt>
-              <dd className="col-sm-8 mb-1">{event.organization.name}</dd>
+              <dd className="col-sm-8 mb-1">
+                <Link
+                  href={`/organizers/${event.organization.id}`}
+                  className="fw-semibold text-dark text-decoration-underline"
+                >
+                  {event.organization.name}
+                </Link>
+              </dd>
 
               <dt className="col-sm-4 text-secondary fw-semibold">Thời gian bán vé</dt>
               <dd className="col-sm-8 mb-0 tc-tabular">
@@ -150,12 +165,25 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
                   {event.minPrice !== null ? formatVnd(event.minPrice) : "Đang cập nhật"}
                 </strong>
               </div>
-              <a
-                href="#booking-section"
-                className="btn btn-tc-primary px-4 d-inline-flex align-items-center"
-              >
-                Chọn vé &amp; Vị trí
-              </a>
+              <div className="d-flex flex-wrap gap-2">
+                {showWaitlist ? (
+                  <EventWaitlistButton
+                    eventId={event.id}
+                    eventTitle={event.title}
+                    soldOutZones={soldOutZones}
+                    defaultEmail={currentUser?.email ?? ""}
+                    defaultName={currentUser?.name ?? ""}
+                  />
+                ) : null}
+                {totalAvailable > 0 || event.saleState !== "ON_SALE" ? (
+                  <a
+                    href="#booking-section"
+                    className="btn btn-tc-primary px-4 d-inline-flex align-items-center"
+                  >
+                    Chọn vé &amp; Vị trí
+                  </a>
+                ) : null}
+              </div>
             </div>
           </div>
         </section>

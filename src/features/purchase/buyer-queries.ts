@@ -595,7 +595,7 @@ export async function listBuyerTickets(
     DEFAULT_TICKET_PAGE_SIZE,
   );
 
-  const conditions = [eq(orders.userId, userId)];
+  const conditions = [sql`COALESCE(${tickets.ownerUserId}, ${orders.userId}) = ${userId}::uuid`];
   if (statusFilter) {
     conditions.push(eq(tickets.status, statusFilter));
   }
@@ -671,6 +671,7 @@ export async function listBuyerTickets(
 export interface BuyerTicketDetail {
   id: string;
   ticketCode: string;
+  qrVersion: number;
   paidAmount: number;
   status: TicketStatus;
   issuedAt: Date;
@@ -681,6 +682,8 @@ export interface BuyerTicketDetail {
   orderId: string;
   buyerName: string;
   buyerEmail: string;
+  isTransferred: boolean;
+  isOriginalBuyer: boolean;
   qrLabel: string;
   event: {
     id: string;
@@ -690,6 +693,7 @@ export interface BuyerTicketDetail {
     startTime: Date;
     endTime: Date;
     status: string;
+    organizationId: string;
     organizationName: string;
   };
 }
@@ -707,6 +711,7 @@ export async function getBuyerTicketDetail(
     .select({
       id: tickets.id,
       ticketCode: tickets.ticketCode,
+      qrVersion: tickets.qrVersion,
       paidAmount: tickets.paidAmount,
       status: tickets.status,
       issuedAt: tickets.issuedAt,
@@ -715,9 +720,8 @@ export async function getBuyerTicketDetail(
       seatLabel: orderItems.seatLabelSnapshot,
       orderId: orders.id,
       orderCode: orders.orderCode,
-      ownerUserId: orders.userId,
-      buyerName: users.name,
-      buyerEmail: users.email,
+      orderUserId: orders.userId,
+      ticketOwnerUserId: tickets.ownerUserId,
       eventId: events.id,
       eventTitle: events.title,
       venueName: events.venueName,
@@ -725,12 +729,12 @@ export async function getBuyerTicketDetail(
       startTime: events.startTime,
       endTime: events.endTime,
       eventStatus: events.status,
+      organizationId: organizations.id,
       organizationName: organizations.name,
     })
     .from(tickets)
     .innerJoin(orderItems, eq(tickets.orderItemId, orderItems.id))
     .innerJoin(orders, eq(orderItems.orderId, orders.id))
-    .innerJoin(users, eq(orders.userId, users.id))
     .innerJoin(events, eq(orders.eventId, events.id))
     .innerJoin(organizations, eq(events.organizationId, organizations.id))
     .where(eq(tickets.id, ticketId))
@@ -740,13 +744,21 @@ export async function getBuyerTicketDetail(
     return null;
   }
 
-  if (row.ownerUserId !== userId && !isAdmin) {
+  const effectiveOwnerId = row.ticketOwnerUserId ?? row.orderUserId;
+  if (effectiveOwnerId !== userId && !isAdmin) {
     return null;
   }
+
+  const [ownerRow] = await db
+    .select({ name: users.name, email: users.email })
+    .from(users)
+    .where(eq(users.id, effectiveOwnerId))
+    .limit(1);
 
   return {
     id: row.id,
     ticketCode: row.ticketCode,
+    qrVersion: Number(row.qrVersion ?? 1),
     paidAmount: Number(row.paidAmount),
     status: row.status as TicketStatus,
     issuedAt: row.issuedAt,
@@ -755,8 +767,10 @@ export async function getBuyerTicketDetail(
     seatLabel: row.seatLabel,
     orderCode: row.orderCode,
     orderId: row.orderId,
-    buyerName: row.buyerName,
-    buyerEmail: row.buyerEmail,
+    buyerName: ownerRow?.name ?? "Khách hàng",
+    buyerEmail: ownerRow?.email ?? "",
+    isTransferred: row.ticketOwnerUserId !== null && row.ticketOwnerUserId !== row.orderUserId,
+    isOriginalBuyer: row.orderUserId === userId,
     qrLabel: buildTicketQrLabel(row.eventTitle, row.zoneName, row.seatLabel),
     event: {
       id: row.eventId,
@@ -766,6 +780,7 @@ export async function getBuyerTicketDetail(
       startTime: row.startTime,
       endTime: row.endTime,
       status: row.eventStatus,
+      organizationId: row.organizationId,
       organizationName: row.organizationName,
     },
   };
@@ -774,6 +789,7 @@ export async function getBuyerTicketDetail(
 export interface TicketForQrEndpoint {
   ticketId: string;
   ownerUserId: string;
+  qrVersion: number;
   eventTitle: string;
   zoneName: string;
   seatLabel: string | null;
@@ -790,7 +806,9 @@ export async function getTicketForQrEndpoint(
   const [row] = await db
     .select({
       ticketId: tickets.id,
-      ownerUserId: orders.userId,
+      orderUserId: orders.userId,
+      ticketOwnerUserId: tickets.ownerUserId,
+      qrVersion: tickets.qrVersion,
       eventTitle: events.title,
       zoneName: orderItems.zoneNameSnapshot,
       seatLabel: orderItems.seatLabelSnapshot,
@@ -809,7 +827,8 @@ export async function getTicketForQrEndpoint(
 
   return {
     ticketId: row.ticketId,
-    ownerUserId: row.ownerUserId,
+    ownerUserId: row.ticketOwnerUserId ?? row.orderUserId,
+    qrVersion: Number(row.qrVersion ?? 1),
     eventTitle: row.eventTitle,
     zoneName: row.zoneName,
     seatLabel: row.seatLabel,
