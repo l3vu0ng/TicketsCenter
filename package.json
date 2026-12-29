@@ -18,6 +18,8 @@
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@payos/node": "^2.0.3",
     "better-auth": "^1.2.12",
     "bootstrap": "^5.3.9",

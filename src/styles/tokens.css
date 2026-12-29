@@ -64,8 +64,8 @@
   --scanner-red-text: #fee2e2;
   --scanner-red-bd: #e50914;
 
-  --font-main: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-main: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Align Bootstrap 5.3 CSS variables with TicketsCenter editorial palette */
   --bs-body-font-family: var(--font-main);
