@@ -384,7 +384,7 @@ export default async function BuyerOrderDetailPage({ params }: OrderDetailPagePr
               <span>Mở ví vé điện tử</span>
             </Link>
             <Link
-              href={`/me/refunds?orderId=${encodeURIComponent(order.id)}`}
+              href={`/me/refunds/new?orderId=${encodeURIComponent(order.id)}`}
               className="btn btn-tc-outline px-4 d-inline-flex align-items-center"
             >
               Yêu cầu hoàn vé
