@@ -58,42 +58,54 @@ export interface GuardOptions {
 }
 
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
+  const cookieStore = await cookies();
+  const hasSessionCookie = cookieStore
+    .getAll()
+    .some((cookie) => cookie.name.includes("session_token"));
+  if (!hasSessionCookie) {
+    return null;
+  }
+
   const hdrs = await headers();
   const session = await auth.api.getSession({ headers: hdrs });
   if (!session?.user?.id) {
     return null;
   }
 
-  const [userRow] = await db
-    .select({
-      id: users.id,
-      email: users.email,
-      emailVerified: users.emailVerified,
-      name: users.name,
-      username: users.username,
-      phone: users.phone,
-      platformRole: users.platformRole,
-      status: users.status,
-    })
-    .from(users)
-    .where(eq(users.id, session.user.id))
-    .limit(1);
+  const [userRows, membershipRows] = await Promise.all([
+    db
+      .select({
+        id: users.id,
+        email: users.email,
+        emailVerified: users.emailVerified,
+        name: users.name,
+        username: users.username,
+        phone: users.phone,
+        platformRole: users.platformRole,
+        status: users.status,
+      })
+      .from(users)
+      .where(eq(users.id, session.user.id))
+      .limit(1),
+    db
+      .select({
+        organizationId: organizationMembers.organizationId,
+        organizationName: organizations.name,
+        organizationStatus: organizations.status,
+        role: organizationMembers.role,
+        active: organizationMembers.active,
+      })
+      .from(organizationMembers)
+      .innerJoin(organizations, eq(organizationMembers.organizationId, organizations.id))
+      .where(
+        and(eq(organizationMembers.userId, session.user.id), eq(organizationMembers.active, true)),
+      ),
+  ]);
 
+  const userRow = userRows[0];
   if (!userRow || userRow.status !== "ACTIVE") {
     return null;
   }
-
-  const membershipRows = await db
-    .select({
-      organizationId: organizationMembers.organizationId,
-      organizationName: organizations.name,
-      organizationStatus: organizations.status,
-      role: organizationMembers.role,
-      active: organizationMembers.active,
-    })
-    .from(organizationMembers)
-    .innerJoin(organizations, eq(organizationMembers.organizationId, organizations.id))
-    .where(and(eq(organizationMembers.userId, userRow.id), eq(organizationMembers.active, true)));
 
   return {
     id: userRow.id,

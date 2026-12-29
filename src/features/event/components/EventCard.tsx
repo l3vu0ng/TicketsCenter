@@ -40,7 +40,7 @@ export function EventCard({ event }: EventCardProps) {
 
       <div className="p-3 d-flex flex-column flex-grow-1">
         <h2 className="h6 fw-bold mb-2 lh-base">
-          <Link href={detailHref} className="text-dark text-decoration-none stretched-link">
+          <Link href={detailHref} prefetch={false} className="text-dark text-decoration-none stretched-link">
             {event.title}
           </Link>
         </h2>

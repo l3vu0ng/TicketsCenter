@@ -12,7 +12,9 @@ const globalForDb = globalThis as unknown as {
 const client =
   globalForDb.pgClient ??
   postgres(connectionString, {
-    max: process.env.NODE_ENV === "production" ? 5 : 10,
+    max: 10,
+    idle_timeout: 20,
+    connect_timeout: 15,
     prepare: false, // Required for Supabase Transaction Pooler (PgBouncer)
   });
 

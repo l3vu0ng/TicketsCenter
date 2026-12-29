@@ -40,6 +40,7 @@ export async function PublicHeader() {
             <>
               <Link
                 href="/me/tickets"
+                prefetch={false}
                 className="btn btn-tc-outline px-3 d-none d-lg-inline-flex align-items-center gap-2"
                 title="Vé của tôi"
               >

@@ -120,6 +120,7 @@ export function UserMenu({ user }: UserMenuProps) {
               {isAdmin ? (
                 <Link
                   href="/admin"
+                  prefetch={false}
                   role="menuitem"
                   className="dropdown-item py-2 px-3 fw-bold text-danger d-flex align-items-center gap-2"
                   onClick={() => setOpen(false)}
@@ -132,6 +133,7 @@ export function UserMenu({ user }: UserMenuProps) {
               {hasManagerRole ? (
                 <Link
                   href="/organizer"
+                  prefetch={false}
                   role="menuitem"
                   className="dropdown-item py-2 px-3 fw-semibold text-danger d-flex align-items-center gap-2"
                   onClick={() => setOpen(false)}
@@ -144,6 +146,7 @@ export function UserMenu({ user }: UserMenuProps) {
               {hasCheckInRole ? (
                 <Link
                   href="/check-in"
+                  prefetch={false}
                   role="menuitem"
                   className="dropdown-item py-2 px-3 fw-semibold text-success d-flex align-items-center gap-2"
                   onClick={() => setOpen(false)}
@@ -158,6 +161,7 @@ export function UserMenu({ user }: UserMenuProps) {
           <div className="py-1 border-bottom">
             <Link
               href="/me/profile"
+              prefetch={false}
               role="menuitem"
               className="dropdown-item py-2 px-3 d-flex align-items-center gap-2"
               onClick={() => setOpen(false)}
@@ -167,6 +171,7 @@ export function UserMenu({ user }: UserMenuProps) {
             </Link>
             <Link
               href="/me/orders"
+              prefetch={false}
               role="menuitem"
               className="dropdown-item py-2 px-3 d-flex align-items-center gap-2"
               onClick={() => setOpen(false)}
@@ -176,6 +181,7 @@ export function UserMenu({ user }: UserMenuProps) {
             </Link>
             <Link
               href="/me/tickets"
+              prefetch={false}
               role="menuitem"
               className="dropdown-item py-2 px-3 d-flex align-items-center gap-2"
               onClick={() => setOpen(false)}
@@ -185,6 +191,7 @@ export function UserMenu({ user }: UserMenuProps) {
             </Link>
             <Link
               href="/me/refunds"
+              prefetch={false}
               role="menuitem"
               className="dropdown-item py-2 px-3 d-flex align-items-center gap-2"
               onClick={() => setOpen(false)}
@@ -194,6 +201,7 @@ export function UserMenu({ user }: UserMenuProps) {
             </Link>
             <Link
               href="/organizer-request"
+              prefetch={false}
               role="menuitem"
               className="dropdown-item py-2 px-3 d-flex align-items-center gap-2"
               onClick={() => setOpen(false)}
