@@ -247,7 +247,7 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
                               style={{ width: "100%", height: "100%", objectFit: "cover" }}
                             />
                           ) : (
-                            <span className="text-secondary small">Chưa có</span>
+                            <span className="text-light opacity-75 small">Chưa có</span>
                           )}
                         </div>
                       </td>

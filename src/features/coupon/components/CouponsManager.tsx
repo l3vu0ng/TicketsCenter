@@ -541,7 +541,7 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
                         <div className="d-inline-flex gap-2 align-items-center">
                           <button
                             type="button"
-                            className="btn btn-tc-outline px-3"
+                            className="btn btn-tc-outline btn-sm px-3"
                             disabled={isRowBusy}
                             onClick={() => openEditModal(coupon)}
                           >
@@ -549,7 +549,7 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
                           </button>
                           <button
                             type="button"
-                            className={`btn px-3 ${coupon.active ? "btn-tc-outline" : "btn-tc-dark"}`}
+                            className={`btn btn-sm px-3 ${coupon.active ? "btn-tc-outline" : "btn-tc-dark"}`}
                             disabled={isRowBusy}
                             onClick={() => void handleToggleActive(coupon)}
                           >

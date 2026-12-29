@@ -238,6 +238,18 @@
   background: var(--white);
 }
 
+.tc-hero-counter {
+  min-height: 44px;
+  padding: 0 12px;
+  background: rgba(17, 17, 17, 0.82);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 /* Category Navigation Bar (UI-01) */
 .tc-category-bar {
   display: flex;

@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { db } from "@/db";
 import { organizationMembers, organizations, users } from "@/db/schema";
 import { auth } from "./auth";
@@ -56,7 +57,7 @@ export interface GuardOptions {
   redirectOnFail?: boolean;
 }
 
-export async function getCurrentUser(): Promise<SessionUser | null> {
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const hdrs = await headers();
   const session = await auth.api.getSession({ headers: hdrs });
   if (!session?.user?.id) {
@@ -111,7 +112,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
       active: m.active,
     })),
   };
-}
+});
 
 export async function requireUser(options?: GuardOptions): Promise<SessionUser> {
   const user = await getCurrentUser();

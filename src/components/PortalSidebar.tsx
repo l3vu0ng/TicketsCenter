@@ -52,6 +52,7 @@ export function PortalSidebar({ title, items, groups }: PortalSidebarProps) {
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      prefetch={false}
                       className={active ? "active" : undefined}
                       aria-current={active ? "page" : undefined}
                     >

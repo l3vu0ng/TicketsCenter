@@ -333,106 +333,32 @@ export async function getAdminDashboardData(now = new Date()): Promise<AdminDash
   const todayStartUtc = todayDay.startUtc;
   const windowEndUtc = new Date(todayStartUtc.getTime() + DAY_MS);
 
+  const todayStartIso = todayStartUtc.toISOString();
+  const windowStartIso = windowStartUtc.toISOString();
+  const windowEndIso = windowEndUtc.toISOString();
+
   const orderDayExpr = sql<string>`to_char((${orders.paidAt} AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, 'YYYY-MM-DD')`;
   const refundDayExpr = sql<string>`to_char((coalesce(${refunds.processedAt}, ${refunds.updatedAt}) AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, 'YYYY-MM-DD')`;
 
-  const [
-    pendingOrgRows,
-    pendingEventRows,
-    pendingRefundRows,
-    draftSettlementRows,
-    userCountRows,
-    approvedOrgRows,
-    publishedEventRows,
-    ticketCountRows,
-    cumOrderRows,
-    cumRefundRows,
-    todayOrderRows,
-    todayRefundRows,
-    dailyOrderRows,
-    dailyRefundRows,
-  ] = await Promise.all([
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(organizations)
-      .where(eq(organizations.status, "PENDING_APPROVAL")),
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(events)
-      .where(eq(events.status, "PENDING_APPROVAL")),
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(refunds)
-      .where(
-        and(
-          eq(refunds.purpose, "CUSTOMER_REFUND"),
-          inArray(refunds.status, [
-            "REQUESTED",
-            "APPROVED",
-            "PROCESSING",
-            "RETRYABLE",
-            "NEEDS_RECONCILIATION",
-          ]),
-        ),
-      ),
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(settlements)
-      .where(eq(settlements.status, "DRAFT")),
-    db.select({ count: sql<number>`count(*)::int` }).from(users),
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(organizations)
-      .where(eq(organizations.status, "APPROVED")),
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(events)
-      .where(eq(events.status, "PUBLISHED")),
-    db
-      .select({
-        activeTickets: sql<number>`count(*) filter (where ${tickets.status} = 'ACTIVE')::int`,
-        usedTickets: sql<number>`count(*) filter (where ${tickets.status} = 'USED')::int`,
-      })
-      .from(tickets),
-    db
-      .select({
-        paidOrdersCount: sql<number>`count(*)::int`,
-        grossRevenue: sql<string>`coalesce(sum(${orders.totalAmount}), 0)::text`,
-      })
-      .from(orders)
-      .where(eq(orders.status, "PAID")),
-    db
-      .select({
-        completedRefunds: sql<string>`coalesce(sum(${refunds.amount}), 0)::text`,
-      })
-      .from(refunds)
-      .where(and(eq(refunds.status, "COMPLETED"), eq(refunds.purpose, "CUSTOMER_REFUND"))),
-    db
-      .select({
-        paidOrdersCount: sql<number>`count(*)::int`,
-        grossRevenue: sql<string>`coalesce(sum(${orders.totalAmount}), 0)::text`,
-      })
-      .from(orders)
-      .where(
-        and(
-          eq(orders.status, "PAID"),
-          gte(orders.paidAt, todayStartUtc),
-          lt(orders.paidAt, windowEndUtc),
-        ),
-      ),
-    db
-      .select({
-        completedRefunds: sql<string>`coalesce(sum(${refunds.amount}), 0)::text`,
-      })
-      .from(refunds)
-      .where(
-        and(
-          eq(refunds.status, "COMPLETED"),
-          eq(refunds.purpose, "CUSTOMER_REFUND"),
-          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) >= ${todayStartUtc.toISOString()}::timestamptz`,
-          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) < ${windowEndUtc.toISOString()}::timestamptz`,
-        ),
-      ),
+  const [summaryRows, dailyOrderRows, dailyRefundRows] = await Promise.all([
+    db.execute(sql`
+      SELECT
+        (SELECT count(*)::int FROM ${organizations} WHERE status = 'PENDING_APPROVAL') AS pending_organizations,
+        (SELECT count(*)::int FROM ${events} WHERE status = 'PENDING_APPROVAL') AS pending_events,
+        (SELECT count(*)::int FROM ${refunds} WHERE purpose = 'CUSTOMER_REFUND' AND status IN ('REQUESTED','APPROVED','PROCESSING','RETRYABLE','NEEDS_RECONCILIATION')) AS pending_refunds,
+        (SELECT count(*)::int FROM ${settlements} WHERE status = 'DRAFT') AS draft_settlements,
+        (SELECT count(*)::int FROM ${users}) AS total_users,
+        (SELECT count(*)::int FROM ${organizations} WHERE status = 'APPROVED') AS approved_organizations,
+        (SELECT count(*)::int FROM ${events} WHERE status = 'PUBLISHED') AS published_events,
+        (SELECT count(*) FILTER (WHERE status = 'ACTIVE')::int FROM ${tickets}) AS active_tickets,
+        (SELECT count(*) FILTER (WHERE status = 'USED')::int FROM ${tickets}) AS used_tickets,
+        (SELECT count(*)::int FROM ${orders} WHERE status = 'PAID') AS cum_paid_orders,
+        (SELECT coalesce(sum(total_amount), 0)::text FROM ${orders} WHERE status = 'PAID') AS cum_gross,
+        (SELECT coalesce(sum(amount), 0)::text FROM ${refunds} WHERE status = 'COMPLETED' AND purpose = 'CUSTOMER_REFUND') AS cum_refunds,
+        (SELECT count(*)::int FROM ${orders} WHERE status = 'PAID' AND paid_at >= ${todayStartIso}::timestamptz AND paid_at < ${windowEndIso}::timestamptz) AS today_paid_orders,
+        (SELECT coalesce(sum(total_amount), 0)::text FROM ${orders} WHERE status = 'PAID' AND paid_at >= ${todayStartIso}::timestamptz AND paid_at < ${windowEndIso}::timestamptz) AS today_gross,
+        (SELECT coalesce(sum(amount), 0)::text FROM ${refunds} WHERE status = 'COMPLETED' AND purpose = 'CUSTOMER_REFUND' AND coalesce(processed_at, updated_at) >= ${todayStartIso}::timestamptz AND coalesce(processed_at, updated_at) < ${windowEndIso}::timestamptz) AS today_refunds
+    `),
     db
       .select({
         dayKey: orderDayExpr,
@@ -457,12 +383,14 @@ export async function getAdminDashboardData(now = new Date()): Promise<AdminDash
         and(
           eq(refunds.status, "COMPLETED"),
           eq(refunds.purpose, "CUSTOMER_REFUND"),
-          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) >= ${windowStartUtc.toISOString()}::timestamptz`,
-          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) < ${windowEndUtc.toISOString()}::timestamptz`,
+          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) >= ${windowStartIso}::timestamptz`,
+          sql`coalesce(${refunds.processedAt}, ${refunds.updatedAt}) < ${windowEndIso}::timestamptz`,
         ),
       )
       .groupBy(refundDayExpr),
   ]);
+
+  const s = (Array.from(summaryRows)[0] ?? {}) as Record<string, string | number | null | undefined>;
 
   const grossMap = new Map<string, number>();
   for (const row of dailyOrderRows) {
@@ -473,37 +401,37 @@ export async function getAdminDashboardData(now = new Date()): Promise<AdminDash
     refundMap.set(row.dayKey, Number(row.refundTotal));
   }
 
-  const cumGross = Number(cumOrderRows[0]?.grossRevenue ?? "0");
-  const cumRefund = Number(cumRefundRows[0]?.completedRefunds ?? "0");
-  const todayGross = Number(todayOrderRows[0]?.grossRevenue ?? "0");
-  const todayRefund = Number(todayRefundRows[0]?.completedRefunds ?? "0");
+  const cumGross = Number(s.cum_gross ?? "0");
+  const cumRefund = Number(s.cum_refunds ?? "0");
+  const todayGross = Number(s.today_gross ?? "0");
+  const todayRefund = Number(s.today_refunds ?? "0");
 
   return {
     queues: {
-      pendingOrganizations: Number(pendingOrgRows[0]?.count ?? 0),
-      pendingEvents: Number(pendingEventRows[0]?.count ?? 0),
-      pendingRefunds: Number(pendingRefundRows[0]?.count ?? 0),
-      draftSettlements: Number(draftSettlementRows[0]?.count ?? 0),
+      pendingOrganizations: Number(s.pending_organizations ?? 0),
+      pendingEvents: Number(s.pending_events ?? 0),
+      pendingRefunds: Number(s.pending_refunds ?? 0),
+      draftSettlements: Number(s.draft_settlements ?? 0),
     },
     scale: {
-      totalUsers: Number(userCountRows[0]?.count ?? 0),
-      approvedOrganizations: Number(approvedOrgRows[0]?.count ?? 0),
-      publishedEvents: Number(publishedEventRows[0]?.count ?? 0),
-      activeTickets: Number(ticketCountRows[0]?.activeTickets ?? 0),
-      usedTickets: Number(ticketCountRows[0]?.usedTickets ?? 0),
+      totalUsers: Number(s.total_users ?? 0),
+      approvedOrganizations: Number(s.approved_organizations ?? 0),
+      publishedEvents: Number(s.published_events ?? 0),
+      activeTickets: Number(s.active_tickets ?? 0),
+      usedTickets: Number(s.used_tickets ?? 0),
     },
     cumulative: {
       grossRevenue: cumGross,
       completedRefunds: cumRefund,
       netCashflow: cumGross - cumRefund,
-      paidOrdersCount: Number(cumOrderRows[0]?.paidOrdersCount ?? 0),
+      paidOrdersCount: Number(s.cum_paid_orders ?? 0),
     },
     today: {
       vnDateLabel: todayDay.label,
       grossRevenue: todayGross,
       completedRefunds: todayRefund,
       netCashflow: todayGross - todayRefund,
-      paidOrdersCount: Number(todayOrderRows[0]?.paidOrdersCount ?? 0),
+      paidOrdersCount: Number(s.today_paid_orders ?? 0),
     },
     dailySeries7d: buildDailySeries(days, grossMap, refundMap),
   };
