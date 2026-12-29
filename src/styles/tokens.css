@@ -67,6 +67,14 @@
   --font-main: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Motion tokens — crisp flat editorial e-commerce (Emil Kowalski + Impeccable Operate) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 160ms;
+  --dur-fast: 150ms;
+  --dur-ui: 180ms;
+  --dur-overlay: 220ms;
+
   /* Align Bootstrap 5.3 CSS variables with TicketsCenter editorial palette */
   --bs-body-font-family: var(--font-main);
   --bs-font-sans-serif: var(--font-main);
@@ -180,7 +188,15 @@ textarea.form-control {
   gap: 0.45rem;
   white-space: nowrap;
   padding: 0.5rem 1rem;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.btn:not(:disabled):not(.disabled):active {
+  transform: scale(0.97);
 }
 
 .btn.btn-sm {
@@ -466,6 +482,46 @@ h2,
   border-color: var(--status-red-bd);
 }
 
+/* Editorial Modal entrance (centered, scale from 0.96 — never scale(0)) */
+.tc-modal-backdrop {
+  opacity: 1;
+  transition: opacity var(--dur-overlay) var(--ease-out);
+}
+
+.tc-modal-dialog {
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: center;
+  transition:
+    opacity var(--dur-overlay) var(--ease-out),
+    transform var(--dur-overlay) var(--ease-out);
+}
+
+/* Feedback Banner subtle mount bridge */
+.tc-feedback-banner {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--dur-ui) var(--ease-out),
+    transform var(--dur-ui) var(--ease-out);
+}
+
+@starting-style {
+  .tc-modal-backdrop {
+    opacity: 0;
+  }
+
+  .tc-modal-dialog {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .tc-feedback-banner {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
@@ -473,6 +529,20 @@ h2,
 
   .tc-hero-track {
     transition: none !important;
+  }
+
+  .btn:not(:disabled):not(.disabled):active,
+  .tc-seat:not(:disabled):active,
+  .tc-category-tab:active,
+  .tc-zone-tab:active,
+  .tc-filter-tab:active,
+  .tc-coupon-chip:not(:disabled):active,
+  .tc-hero-ctrl-btn:active,
+  .tc-modal-dialog,
+  .tc-feedback-banner,
+  .tc-mobile-search-panel,
+  .tc-user-dropdown[data-open="false"] {
+    transform: none !important;
   }
 
   *,

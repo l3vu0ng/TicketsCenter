@@ -94,20 +94,20 @@ export function UserMenu({ user }: UserMenuProps) {
           {user.name}
         </span>
         <i
-          className={`fa-solid fa-chevron-${open ? "up" : "down"} small`}
-          style={{ fontSize: "0.7rem" }}
+          className={`fa-solid fa-chevron-down tc-user-chevron${open ? " is-open" : ""}`}
           aria-hidden="true"
         />
       </button>
 
-      {open ? (
-        <div
-          ref={menuRef}
-          role="menu"
-          className="dropdown-menu show dropdown-menu-end position-absolute end-0 mt-1 p-0 border border-dark bg-white shadow-sm"
-          style={{ minWidth: 250, zIndex: 1050 }}
-          onKeyDown={handleMenuKeyDown}
-        >
+      <div
+        ref={menuRef}
+        role="menu"
+        aria-hidden={!open}
+        data-open={open ? "true" : "false"}
+        className="tc-user-dropdown dropdown-menu show dropdown-menu-end position-absolute end-0 mt-1 p-0 border border-dark bg-white shadow-sm"
+        style={{ minWidth: 250, zIndex: 1050 }}
+        onKeyDown={handleMenuKeyDown}
+      >
           <div className="px-3 py-2 border-bottom bg-light">
             <div className="fw-bold small text-truncate">{user.name}</div>
             <div className="text-secondary text-truncate" style={{ fontSize: "0.75rem" }}>
@@ -214,8 +214,7 @@ export function UserMenu({ user }: UserMenuProps) {
           <div className="py-1">
             <LogoutButton redirectTo="/" variant="menu-item" />
           </div>
-        </div>
-      ) : null}
+      </div>
     </div>
   );
 }

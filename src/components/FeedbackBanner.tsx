@@ -55,7 +55,7 @@ export function FeedbackBanner({
     <div
       role={isSuccess ? "status" : "alert"}
       aria-live={isSuccess ? "polite" : "assertive"}
-      className={`d-flex align-items-start justify-content-between gap-2 px-3 ${onDismiss ? "py-1" : "py-3"}${className ? ` ${className}` : ""}`}
+      className={`tc-feedback-banner d-flex align-items-start justify-content-between gap-2 px-3 ${onDismiss ? "py-1" : "py-3"}${className ? ` ${className}` : ""}`}
       style={style}
     >
       <div className={`d-flex align-items-start gap-2 small${onDismiss ? " py-2" : ""}`}>
