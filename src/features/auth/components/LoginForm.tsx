@@ -124,9 +124,12 @@ export function LoginForm({ redirectTo, notice }: LoginFormProps) {
             ← Về trang chủ
           </Link>
           <span className="text-secondary">
-            Chưa xác minh email?{" "}
-            <Link href="/verify-email" className="text-dark fw-semibold text-decoration-underline">
-              Nhập mã OTP
+            Chưa có tài khoản?{" "}
+            <Link
+              href={redirectTo ? `/register?redirect=${encodeURIComponent(redirectTo)}` : "/register"}
+              className="text-dark fw-semibold text-decoration-underline"
+            >
+              Đăng ký ngay
             </Link>
           </span>
         </div>

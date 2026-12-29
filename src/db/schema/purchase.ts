@@ -234,7 +234,9 @@ export const tickets = pgTable(
       .notNull()
       .references(() => orderItems.id),
     seatId: uuid("seat_id").references(() => seats.id),
+    ownerUserId: uuid("owner_user_id").references(() => users.id),
     ticketCode: text("ticket_code").notNull().unique(),
+    qrVersion: integer("qr_version").notNull().default(1),
     paidAmount: bigint("paid_amount", { mode: "number" }).notNull(),
     status: text("status").notNull().default("ACTIVE"),
     issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
@@ -246,9 +248,11 @@ export const tickets = pgTable(
       sql`${t.status} IN ('ACTIVE', 'USED', 'REFUND_PENDING', 'REFUNDED', 'INVALIDATED')`,
     ),
     check("ck_tickets_paid_amount", sql`${t.paidAmount} >= 0`),
+    check("ck_tickets_qr_version", sql`${t.qrVersion} >= 1`),
     uniqueIndex("ux_tickets_one_live_seat")
       .on(t.seatId)
       .where(sql`${t.seatId} IS NOT NULL AND ${t.status} IN ('ACTIVE', 'USED', 'REFUND_PENDING')`),
     index("ix_tickets_order_item_status").on(t.orderItemId, t.status),
+    index("ix_tickets_owner").on(t.ownerUserId),
   ],
 );

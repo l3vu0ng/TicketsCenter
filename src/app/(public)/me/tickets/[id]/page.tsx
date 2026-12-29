@@ -6,6 +6,7 @@ import { StatusPill, TICKET_STATUS_META } from "@/components/StatusPill";
 import { getBuyerTicketDetail } from "@/features/purchase/buyer-queries";
 import { BuyerNavTabs } from "@/features/purchase/components/BuyerNavTabs";
 import { PrintTicketButton } from "@/features/purchase/components/PrintTicketButton";
+import { TicketTransferButton } from "@/features/purchase/components/TicketTransferButton";
 import { formatVnd } from "@/lib/money";
 import { requireUser } from "@/lib/session";
 import { formatVnDateTime } from "@/lib/time";
@@ -29,8 +30,12 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
     notFound();
   }
 
-  const qrUrl = `/api/tickets/${ticket.id}/qr?size=320`;
-  const qrDownloadUrl = `/api/tickets/${ticket.id}/qr?size=600`;
+  const qrUrl = `/api/tickets/${ticket.id}/qr?size=320&v=${ticket.qrVersion}`;
+  const qrDownloadUrl = `/api/tickets/${ticket.id}/qr?size=600&v=${ticket.qrVersion}`;
+  const canTransfer =
+    ticket.status === "ACTIVE" &&
+    ticket.event.status === "PUBLISHED" &&
+    ticket.event.startTime.getTime() > Date.now();
 
   return (
     <div className="container py-4 py-md-5 tc-buyer-shell">
@@ -44,15 +49,17 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
           <i className="fa-solid fa-arrow-left" aria-hidden="true" />
           <span>Danh sách vé</span>
         </Link>
-        <Link
-          href={`/me/orders/${ticket.orderId}`}
-          className="btn btn-tc-outline btn-sm px-3 d-inline-flex align-items-center gap-2"
-        >
-          <i className="fa-solid fa-receipt" aria-hidden="true" />
-          <span>
-            Đơn hàng <span className="tc-mono">{ticket.orderCode}</span>
-          </span>
-        </Link>
+        {ticket.isOriginalBuyer ? (
+          <Link
+            href={`/me/orders/${ticket.orderId}`}
+            className="btn btn-tc-outline btn-sm px-3 d-inline-flex align-items-center gap-2"
+          >
+            <i className="fa-solid fa-receipt" aria-hidden="true" />
+            <span>
+              Đơn hàng <span className="tc-mono">{ticket.orderCode}</span>
+            </span>
+          </Link>
+        ) : null}
       </div>
 
       <article className="tc-ticket-pass">
@@ -67,7 +74,14 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
             {ticket.event.venueName}
           </p>
           <p className="mb-0 small tc-ticket-pass-org">
-            Ban tổ chức: {ticket.event.organizationName}
+            Ban tổ chức:{" "}
+            <Link
+              href={`/organizers/${ticket.event.organizationId}`}
+              className="text-white text-decoration-underline"
+            >
+              {ticket.event.organizationName}
+            </Link>
+            {ticket.isTransferred ? " · Vé nhận chuyển nhượng" : ""}
           </p>
         </header>
 
@@ -135,12 +149,16 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
 
             <dt className="col-sm-4 text-secondary fw-normal">Mã đơn hàng</dt>
             <dd className="col-sm-8 mb-0">
-              <Link
-                href={`/me/orders/${ticket.orderId}`}
-                className="tc-mono fw-semibold text-dark text-decoration-underline"
-              >
-                {ticket.orderCode}
-              </Link>
+              {ticket.isOriginalBuyer ? (
+                <Link
+                  href={`/me/orders/${ticket.orderId}`}
+                  className="tc-mono fw-semibold text-dark text-decoration-underline"
+                >
+                  {ticket.orderCode}
+                </Link>
+              ) : (
+                <span className="tc-mono fw-semibold text-dark">{ticket.orderCode}</span>
+              )}
             </dd>
 
             <dt className="col-sm-4 text-secondary fw-normal">Phát hành lúc</dt>
@@ -173,6 +191,13 @@ export default async function BuyerTicketDetailPage({ params }: TicketDetailPage
               <i className="fa-solid fa-download" aria-hidden="true" />
               <span>Tải ảnh mã QR</span>
             </a>
+            {canTransfer ? (
+              <TicketTransferButton
+                ticketId={ticket.id}
+                ticketCode={ticket.ticketCode}
+                eventTitle={ticket.event.title}
+              />
+            ) : null}
             <AddToCalendarActions
               uid={ticket.id}
               title={ticket.event.title}

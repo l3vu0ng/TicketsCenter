@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 interface VerifyEmailPageProps {
-  searchParams: Promise<{ email?: string; sent?: string; redirect?: string }>;
+  searchParams: Promise<{ email?: string; sent?: string; code?: string; redirect?: string }>;
 }
 
 export default async function VerifyEmailPage({ searchParams }: VerifyEmailPageProps) {
@@ -25,10 +25,13 @@ export default async function VerifyEmailPage({ searchParams }: VerifyEmailPageP
     }
   }
 
+  const initialCode = (params.code ?? "").replace(/\D/g, "").slice(0, 6);
+
   return (
     <VerifyEmailForm
       initialEmail={initialEmail}
       initialSent={params.sent === "1"}
+      initialCode={initialCode}
       redirectTo={params.redirect}
     />
   );

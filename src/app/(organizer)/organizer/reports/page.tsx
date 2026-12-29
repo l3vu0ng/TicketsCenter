@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getOrganizerContext } from "@/features/organization/queries";
+import { OrganizerFunnelPanel } from "@/features/report/components/OrganizerFunnelPanel";
 import { ReportWorkbench } from "@/features/report/components/ReportWorkbench";
+import { getOrganizerFunnelMetrics } from "@/features/report/funnel-queries";
 import { runReport } from "@/features/report/queries";
 import {
   getDefaultVnDateRange,
@@ -49,7 +51,10 @@ export default async function OrganizerReportsPage({
     }
   }
 
-  const report = await runReport(filter);
+  const [report, funnelMetrics] = await Promise.all([
+    runReport(filter),
+    getOrganizerFunnelMetrics(activeOrg.organizationId, filter.fromUtc, filter.toUtc),
+  ]);
 
   return (
     <div>
@@ -70,6 +75,8 @@ export default async function OrganizerReportsPage({
         report={report}
         filterError={filterError}
       />
+
+      <OrganizerFunnelPanel metrics={funnelMetrics} />
     </div>
   );
 }

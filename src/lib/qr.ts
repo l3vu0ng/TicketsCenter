@@ -8,6 +8,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export interface TicketQrPayload {
   id: string;
   name: string;
+  v?: number;
 }
 
 function assertSecret(secret: string): void {
@@ -23,8 +24,12 @@ export function signTicketQr(payload: TicketQrPayload, secret: string): string {
     throw new Error("Invalid QR payload");
   }
 
-  // Canonical key order: id, then name (matches legacy SignedTicketQrSigner)
-  const canonicalJson = JSON.stringify({ id: payload.id, name: trimmedName });
+  // Canonical key order: id, name (and optional v > 1 for rotated transferred tickets)
+  const version = payload.v !== undefined && Number.isInteger(payload.v) && payload.v > 1 ? payload.v : undefined;
+  const canonicalJson =
+    version !== undefined
+      ? JSON.stringify({ id: payload.id, name: trimmedName, v: version })
+      : JSON.stringify({ id: payload.id, name: trimmedName });
   const encodedPayload = Buffer.from(canonicalJson, "utf8").toString("base64url");
   const signature = createHmac("sha256", secret).update(canonicalJson, "utf8").digest("base64url");
   return `${encodedPayload}.${signature}`;
@@ -70,11 +75,16 @@ export function verifyTicketQr(
     ) {
       return { ok: false, reason: "INVALID_PAYLOAD" };
     }
+    const rawV = (parsed as TicketQrPayload).v;
+    if (rawV !== undefined && (!Number.isInteger(rawV) || rawV < 1)) {
+      return { ok: false, reason: "INVALID_PAYLOAD" };
+    }
     return {
       ok: true,
       payload: {
         id: (parsed as TicketQrPayload).id,
         name: (parsed as TicketQrPayload).name,
+        ...(rawV !== undefined ? { v: rawV } : {}),
       },
     };
   } catch {

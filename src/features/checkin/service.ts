@@ -32,6 +32,7 @@ interface LockedEventRow {
 interface LockedTicketRow {
   id: string;
   status: string;
+  qr_version: number;
   used_at: Date | string | null;
   zone_name_snapshot: string;
   seat_label_snapshot: string | null;
@@ -209,6 +210,7 @@ export async function scanTicketForEvent(
 
       let lookupTicketId: string | null = null;
       let lookupTicketCode: string | null = null;
+      let scannedQrVersion: number | null = null;
 
       if (parsed.mode === "QR") {
         const verified = verifyTicketQr(parsed.qrContent, getEnv().TICKET_QR_SECRET);
@@ -223,6 +225,7 @@ export async function scanTicketForEvent(
           return makeOutcome("INVALID_SIGNATURE");
         }
         lookupTicketId = verified.payload.id;
+        scannedQrVersion = verified.payload.v ?? 1;
       } else {
         lookupTicketCode = parsed.ticketCode;
       }
@@ -234,15 +237,17 @@ export async function scanTicketForEvent(
               SELECT
                 t.id,
                 t.status,
+                t.qr_version,
                 t.used_at,
                 oi.zone_name_snapshot,
                 oi.seat_label_snapshot,
                 o.event_id,
-                u.name AS buyer_name
+                COALESCE(owner_u.name, u.name) AS buyer_name
               FROM tickets t
               INNER JOIN order_items oi ON oi.id = t.order_item_id
               INNER JOIN orders o ON o.id = oi.order_id
               INNER JOIN users u ON u.id = o.user_id
+              LEFT JOIN users owner_u ON owner_u.id = t.owner_user_id
               WHERE t.id = ${lookupTicketId}::uuid
               FOR UPDATE OF t
             `)
@@ -250,15 +255,17 @@ export async function scanTicketForEvent(
               SELECT
                 t.id,
                 t.status,
+                t.qr_version,
                 t.used_at,
                 oi.zone_name_snapshot,
                 oi.seat_label_snapshot,
                 o.event_id,
-                u.name AS buyer_name
+                COALESCE(owner_u.name, u.name) AS buyer_name
               FROM tickets t
               INNER JOIN order_items oi ON oi.id = t.order_item_id
               INNER JOIN orders o ON o.id = oi.order_id
               INNER JOIN users u ON u.id = o.user_id
+              LEFT JOIN users owner_u ON owner_u.id = t.owner_user_id
               WHERE t.ticket_code = ${lookupTicketCode}
               FOR UPDATE OF t
             `);
@@ -275,6 +282,18 @@ export async function scanTicketForEvent(
           failureReason: "TICKET_NOT_FOUND",
         });
         return makeOutcome("TICKET_NOT_FOUND");
+      }
+
+      // 5b. Reject rotated/revoked QR version after ticket transfer
+      if (scannedQrVersion !== null && scannedQrVersion !== Number(ticketRow.qr_version ?? 1)) {
+        await writeCheckInLog(tx, {
+          eventId,
+          ticketId: ticketRow.id,
+          actorId,
+          detailCode: "INVALID_SIGNATURE",
+          failureReason: "QR_VERSION_REVOKED",
+        });
+        return makeOutcome("INVALID_SIGNATURE");
       }
 
       // 6. Cross-event ticket: strict redaction & ticketId = null in check_in_logs
