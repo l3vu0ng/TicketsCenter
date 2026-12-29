@@ -119,15 +119,19 @@ test.describe.serial("TicketsCenter 6-flow smoke suite (SPEC §6.1)", () => {
 
     const checkinCode = process.env.E2E_CHECKIN_TICKET_CODE?.trim();
     if (checkinCode) {
-      await manualInput.fill(checkinCode);
-      await page.getByRole("button", { name: "Kiểm tra vé" }).click();
-      await expect(page.getByRole("status").or(page.getByRole("alert")).first()).toBeVisible();
+      const statusPanel = page.getByRole("status");
 
       await manualInput.fill(checkinCode);
       await page.getByRole("button", { name: "Kiểm tra vé" }).click();
+      await expect(statusPanel.getByText("CHECKED_IN_SUCCESS")).toBeVisible();
       await expect(
-        page.getByText(/Vé đã được sử dụng|đã soát vào cửa|ALREADY_CHECKED_IN/i),
+        statusPanel.getByRole("heading", { name: "Hợp lệ — Cho phép vào cửa" }),
       ).toBeVisible();
+
+      await manualInput.fill(checkinCode);
+      await page.getByRole("button", { name: "Kiểm tra vé" }).click();
+      await expect(statusPanel.getByText("ALREADY_CHECKED_IN")).toBeVisible();
+      await expect(statusPanel.getByRole("heading", { name: "Vé đã được sử dụng" })).toBeVisible();
     }
   });
 
