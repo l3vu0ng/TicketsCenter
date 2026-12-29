@@ -4,6 +4,7 @@ import {
   listOrganizationsForCommissionSelect,
 } from "@/features/finance/commission-queries";
 import { CommissionRulesManager } from "@/features/finance/components/CommissionRulesManager";
+import { uuidSchema } from "@/features/finance/validators";
 import { requireAdmin } from "@/lib/session";
 import { toVnDatetimeLocal } from "@/lib/time";
 
@@ -20,7 +21,9 @@ export default async function AdminCommissionPage({
 }) {
   await requireAdmin({ redirectOnFail: true });
   const params = await searchParams;
-  const selectedOrgId = params.orgId?.trim() ?? "";
+  const rawOrgId = params.orgId?.trim() ?? "";
+  const orgParsed = uuidSchema.safeParse(rawOrgId);
+  const selectedOrgId = orgParsed.success ? orgParsed.data : "";
 
   const [rules, organizations] = await Promise.all([
     listCommissionRulesForAdmin({ organizationId: selectedOrgId || null }),

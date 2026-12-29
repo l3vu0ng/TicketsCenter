@@ -16,6 +16,7 @@ import { calculateOrderCommission } from "@/lib/money";
 import {
   FinanceServiceError,
   type SettlementBlocker,
+  executePayoutSchema,
   uuidSchema,
 } from "./validators";
 
@@ -106,13 +107,8 @@ function getPgErrorCode(err: unknown): string | undefined {
   return undefined;
 }
 
-export function isPgSerializationFailure(err: unknown): boolean {
-  return getPgErrorCode(err) === "40001";
-}
-
-function isPgPayoutUniqueViolation(err: unknown): boolean {
+export function isPgPayoutUniqueViolation(err: unknown): boolean {
   if (getPgErrorCode(err) !== "23505") return false;
-  if (!err || typeof err !== "object") return false;
   const record = err as {
     constraint_name?: unknown;
     constraint?: unknown;
@@ -128,10 +124,7 @@ function isPgPayoutUniqueViolation(err: unknown): boolean {
     record.cause?.constraint_name ??
     record.cause?.constraint;
 
-  if (typeof constraint === "string") {
-    return constraint.includes("settlement_payouts") || constraint.includes("settlement_id");
-  }
-  return true;
+  return typeof constraint === "string" && constraint.includes("settlement_id");
 }
 
 export async function evaluateSettlementBlockers(
@@ -427,146 +420,136 @@ export async function confirmSettlement(
     throw new FinanceServiceError("VALIDATION_ERROR", "Mã bảng kê quyết toán không hợp lệ.");
   }
 
-  try {
-    return await db.transaction(
-      async (tx) => {
-        // Read eventId without locking settlements first to preserve canonical lock order: events -> settlements
-        const [lookupRow] = await tx
-          .select({ id: settlements.id, eventId: settlements.eventId })
-          .from(settlements)
-          .where(eq(settlements.id, settlementId))
-          .limit(1);
+  return db.transaction(async (tx) => {
+    // Read eventId without locking settlements first to preserve canonical lock order: events -> settlements
+    const [lookupRow] = await tx
+      .select({ id: settlements.id, eventId: settlements.eventId })
+      .from(settlements)
+      .where(eq(settlements.id, settlementId))
+      .limit(1);
 
-        if (!lookupRow) {
-          throw new FinanceServiceError("SETTLEMENT_NOT_FOUND", "Không tìm thấy bảng kê quyết toán.");
-        }
+    if (!lookupRow) {
+      throw new FinanceServiceError("SETTLEMENT_NOT_FOUND", "Không tìm thấy bảng kê quyết toán.");
+    }
 
-        const [eventRow] = await tx
-          .select({
-            id: events.id,
-            status: events.status,
-            endTime: events.endTime,
-            commissionRuleId: events.commissionRuleId,
-          })
-          .from(events)
-          .where(eq(events.id, lookupRow.eventId))
-          .for("share");
+    // Lock events FOR UPDATE under READ COMMITTED to serialize against in-flight payments/refunds
+    // (which hold events FOR SHARE) and prevent cross-domain write skew with canonical lock order.
+    const [eventRow] = await tx
+      .select({
+        id: events.id,
+        status: events.status,
+        endTime: events.endTime,
+        commissionRuleId: events.commissionRuleId,
+      })
+      .from(events)
+      .where(eq(events.id, lookupRow.eventId))
+      .for("update");
 
-        if (!eventRow) {
-          throw new FinanceServiceError("EVENT_NOT_FOUND", "Không tìm thấy sự kiện.");
-        }
-        if (eventRow.status !== "PUBLISHED" && eventRow.status !== "CANCELLED") {
-          throw new FinanceServiceError(
-            "VALIDATION_ERROR",
-            "Chỉ có thể quyết toán sự kiện đã xuất bản hoặc đã hủy.",
-          );
-        }
-        if (!eventRow.commissionRuleId) {
-          throw new FinanceServiceError(
-            "RULE_NOT_FOUND",
-            "Sự kiện chưa được gán chính sách hoa hồng.",
-          );
-        }
-
-        const [settlementRow] = await tx
-          .select()
-          .from(settlements)
-          .where(eq(settlements.id, settlementId))
-          .for("update");
-
-        if (!settlementRow || settlementRow.eventId !== eventRow.id) {
-          throw new FinanceServiceError("SETTLEMENT_NOT_FOUND", "Không tìm thấy bảng kê quyết toán.");
-        }
-        if (settlementRow.status !== "DRAFT") {
-          throw new FinanceServiceError(
-            "SETTLEMENT_NOT_DRAFT",
-            "Chỉ có thể chốt bảng kê quyết toán ở trạng thái Bản nháp.",
-          );
-        }
-
-        const [ruleRow] = await tx
-          .select({
-            id: commissionRules.id,
-            ratePercent: commissionRules.ratePercent,
-            fixedFee: commissionRules.fixedFee,
-          })
-          .from(commissionRules)
-          .where(eq(commissionRules.id, eventRow.commissionRuleId))
-          .limit(1);
-
-        if (!ruleRow) {
-          throw new FinanceServiceError("RULE_NOT_FOUND", "Không tìm thấy chính sách hoa hồng của sự kiện.");
-        }
-
-        // Evaluate blockers first under the same REPEATABLE READ MVCC snapshot so blocked
-        // settlements fast-fail without rewriting snapshots, and orders/refunds stay consistent.
-        const blockers = await evaluateSettlementBlockers(tx, eventRow.id, eventRow.endTime, now);
-        if (blockers.length > 0) {
-          throw new FinanceServiceError(
-            "SETTLEMENT_BLOCKED",
-            blockers.map((b) => b.message).join(" "),
-            blockers,
-          );
-        }
-
-        const totals = await computeAndPersistSnapshots(tx, {
-          settlementId: settlementRow.id,
-          eventId: eventRow.id,
-          ratePercent: Number(ruleRow.ratePercent),
-          fixedFee: Number(ruleRow.fixedFee),
-          now,
-        });
-
-        const autoPaidZeroNet = totals.netPayable === 0;
-        const nextStatus: "CONFIRMED" | "PAID" = autoPaidZeroNet ? "PAID" : "CONFIRMED";
-        const confirmedAt = now;
-        const paidAt = autoPaidZeroNet ? now : null;
-
-        await tx
-          .update(settlements)
-          .set({
-            status: nextStatus,
-            confirmedAt,
-            paidAt,
-            updatedAt: now,
-          })
-          .where(eq(settlements.id, settlementRow.id));
-
-        await appendAuditLog(tx, {
-          actorId: adminId,
-          action: "SETTLEMENT_CONFIRMED",
-          entityType: "SETTLEMENT",
-          entityId: settlementRow.id,
-          metadata: {
-            eventId: eventRow.id,
-            status: nextStatus,
-            autoPaidZeroNet,
-            grossRevenue: totals.grossRevenue,
-            totalRefund: totals.totalRefund,
-            totalCommission: totals.totalCommission,
-            netPayable: totals.netPayable,
-          },
-        });
-
-        return {
-          settlementId: settlementRow.id,
-          status: nextStatus,
-          ...totals,
-          confirmedAt,
-          paidAt,
-        };
-      },
-      { isolationLevel: "repeatable read" },
-    );
-  } catch (err) {
-    if (isPgSerializationFailure(err)) {
+    if (!eventRow) {
+      throw new FinanceServiceError("EVENT_NOT_FOUND", "Không tìm thấy sự kiện.");
+    }
+    if (eventRow.status !== "PUBLISHED" && eventRow.status !== "CANCELLED") {
       throw new FinanceServiceError(
-        "CONCURRENCY_CONFLICT",
-        "Dữ liệu quyết toán vừa được cập nhật đồng thời bởi thao tác khác. Vui lòng thử lại.",
+        "VALIDATION_ERROR",
+        "Chỉ có thể quyết toán sự kiện đã xuất bản hoặc đã hủy.",
       );
     }
-    throw err;
-  }
+    if (!eventRow.commissionRuleId) {
+      throw new FinanceServiceError(
+        "RULE_NOT_FOUND",
+        "Sự kiện chưa được gán chính sách hoa hồng.",
+      );
+    }
+
+    const [settlementRow] = await tx
+      .select()
+      .from(settlements)
+      .where(eq(settlements.id, settlementId))
+      .for("update");
+
+    if (!settlementRow || settlementRow.eventId !== eventRow.id) {
+      throw new FinanceServiceError("SETTLEMENT_NOT_FOUND", "Không tìm thấy bảng kê quyết toán.");
+    }
+    if (settlementRow.status !== "DRAFT") {
+      throw new FinanceServiceError(
+        "SETTLEMENT_NOT_DRAFT",
+        "Chỉ có thể chốt bảng kê quyết toán ở trạng thái Bản nháp.",
+      );
+    }
+
+    const [ruleRow] = await tx
+      .select({
+        id: commissionRules.id,
+        ratePercent: commissionRules.ratePercent,
+        fixedFee: commissionRules.fixedFee,
+      })
+      .from(commissionRules)
+      .where(eq(commissionRules.id, eventRow.commissionRuleId))
+      .limit(1);
+
+    if (!ruleRow) {
+      throw new FinanceServiceError("RULE_NOT_FOUND", "Không tìm thấy chính sách hoa hồng của sự kiện.");
+    }
+
+    // Evaluate blockers before rewriting snapshots so blocked settlements fast-fail.
+    // Because we hold events FOR UPDATE under READ COMMITTED, no concurrent payment/refund
+    // can commit between blocker evaluation and snapshot persistence.
+    const blockers = await evaluateSettlementBlockers(tx, eventRow.id, eventRow.endTime, now);
+    if (blockers.length > 0) {
+      throw new FinanceServiceError(
+        "SETTLEMENT_BLOCKED",
+        blockers.map((b) => b.message).join(" "),
+        blockers,
+      );
+    }
+
+    const totals = await computeAndPersistSnapshots(tx, {
+      settlementId: settlementRow.id,
+      eventId: eventRow.id,
+      ratePercent: Number(ruleRow.ratePercent),
+      fixedFee: Number(ruleRow.fixedFee),
+      now,
+    });
+
+    const autoPaidZeroNet = totals.netPayable === 0;
+    const nextStatus: "CONFIRMED" | "PAID" = autoPaidZeroNet ? "PAID" : "CONFIRMED";
+    const confirmedAt = now;
+    const paidAt = autoPaidZeroNet ? now : null;
+
+    await tx
+      .update(settlements)
+      .set({
+        status: nextStatus,
+        confirmedAt,
+        paidAt,
+        updatedAt: now,
+      })
+      .where(eq(settlements.id, settlementRow.id));
+
+    await appendAuditLog(tx, {
+      actorId: adminId,
+      action: "SETTLEMENT_CONFIRMED",
+      entityType: "SETTLEMENT",
+      entityId: settlementRow.id,
+      metadata: {
+        eventId: eventRow.id,
+        status: nextStatus,
+        autoPaidZeroNet,
+        grossRevenue: totals.grossRevenue,
+        totalRefund: totals.totalRefund,
+        totalCommission: totals.totalCommission,
+        netPayable: totals.netPayable,
+      },
+    });
+
+    return {
+      settlementId: settlementRow.id,
+      status: nextStatus,
+      ...totals,
+      confirmedAt,
+      paidAt,
+    };
+  });
 }
 
 export async function executeSettlementPayout(
@@ -580,20 +563,21 @@ export async function executeSettlementPayout(
   },
   now: Date = new Date(),
 ): Promise<ExecutePayoutResult> {
-  if (!uuidSchema.safeParse(input.settlementId).success) {
-    throw new FinanceServiceError("VALIDATION_ERROR", "Mã bảng kê quyết toán không hợp lệ.");
+  const parsed = executePayoutSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new FinanceServiceError(
+      "VALIDATION_ERROR",
+      parsed.error.issues[0]?.message ?? "Thông tin chi trả không hợp lệ.",
+    );
   }
 
-  const bankName = input.bankName.trim();
-  const bankAccountNumber = input.bankAccountNumber.trim();
-  const accountHolderName = input.accountHolderName.trim();
-  const note = input.note && input.note.trim().length > 0 ? input.note.trim() : null;
+  const { settlementId, bankName, bankAccountNumber, accountHolderName, note } = parsed.data;
 
   return db.transaction(async (tx) => {
     const [settlementRow] = await tx
       .select()
       .from(settlements)
-      .where(eq(settlements.id, input.settlementId))
+      .where(eq(settlements.id, settlementId))
       .for("update");
 
     if (!settlementRow) {

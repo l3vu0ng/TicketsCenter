@@ -35,12 +35,16 @@ describe("audit validators & pure helpers", () => {
         qrContent: "TC1.PAYLOAD.SIG",
         apiKey: "ak_123",
         api_key: "ak_456",
+        "api-key": "ak_789",
+        "x-api-key": "ak_000",
         checksum: "deadbeef",
         signature: "hmac_sig",
         bankAccountNumber: "0123456789",
         bank_account_number: "9876543210",
+        "bank-account-number": "1111222233",
         privateKey: "-----BEGIN PRIVATE KEY-----",
         private_key: "pk_raw",
+        "private-key": "pk_dash",
         nested: {
           safeKey: "ok",
           password: "nested-password",
@@ -62,6 +66,10 @@ describe("audit validators & pure helpers", () => {
       };
 
       expect(SENSITIVE_KEY_PATTERN.test("qrContent")).toBe(true);
+      expect(SENSITIVE_KEY_PATTERN.test("api-key")).toBe(true);
+      expect(SENSITIVE_KEY_PATTERN.test("x-api-key")).toBe(true);
+      expect(SENSITIVE_KEY_PATTERN.test("private-key")).toBe(true);
+      expect(SENSITIVE_KEY_PATTERN.test("bank-account-number")).toBe(true);
       expect(SENSITIVE_KEY_PATTERN.test("bankAccountMasked")).toBe(false);
 
       const sanitized = sanitizeAuditMetadata(input);

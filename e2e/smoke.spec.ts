@@ -18,6 +18,7 @@ async function loginAs(page: Page, identifier: string, password = DEMO_PASSWORD)
 }
 
 test.describe.serial("TicketsCenter 6-flow smoke suite (SPEC §6.1)", () => {
+  test.describe.configure({ retries: 0 });
   test("Flow 1: Auth, registration/verify routes, and buyer profile", async ({ page }) => {
     const regRes = await page.goto("/register");
     expect(regRes?.status()).toBeLessThan(400);
@@ -170,7 +171,7 @@ test.describe.serial("TicketsCenter 6-flow smoke suite (SPEC §6.1)", () => {
     await page.getByRole("button", { name: "Xác nhận phê duyệt" }).click();
 
     await expect(
-      page.getByText(/Đã phê duyệt và hoàn tiền thành công|Hoàn tất|COMPLETED/i).first(),
+      page.getByRole("status").getByText("Đã phê duyệt và hoàn tiền thành công"),
     ).toBeVisible();
   });
 

@@ -259,18 +259,18 @@ export function CommissionRulesManager({
     <div>
       {feedback ? (
         <div
-          className="mb-4 d-flex justify-content-between align-items-center gap-3 px-3 py-2 border"
+          className="mb-4 d-flex justify-content-between align-items-center gap-3 px-3 py-2"
           style={
             feedback.type === "success"
               ? {
                   backgroundColor: "var(--status-success-bg)",
                   color: "var(--status-success-fg)",
-                  borderColor: "var(--status-success-bd)",
+                  border: "1px solid var(--status-success-bd)",
                 }
               : {
                   backgroundColor: "var(--status-red-bg)",
                   color: "var(--status-red-fg)",
-                  borderColor: "var(--status-red-bd)",
+                  border: "1px solid var(--status-red-bd)",
                 }
           }
           role={feedback.type === "success" ? "status" : "alert"}
@@ -338,7 +338,11 @@ export function CommissionRulesManager({
       </div>
 
       {approvedOrgs.length === 0 ? (
-        <div className="alert alert-warning border small mb-4" role="status">
+        <div
+          className="alert alert-warning small mb-4"
+          style={{ border: "1px solid var(--status-amber-bd)" }}
+          role="status"
+        >
           Chưa có tổ chức nào ở trạng thái <strong>APPROVED</strong> để tạo chính sách hoa hồng
           mới.
         </div>
@@ -455,7 +459,11 @@ export function CommissionRulesManager({
         }
       >
         {modalError ? (
-          <div className="alert alert-danger border small py-2 mb-3" role="alert">
+          <div
+            className="alert alert-danger small py-2 mb-3"
+            style={{ border: "1px solid var(--status-red-bd)" }}
+            role="alert"
+          >
             {modalError}
           </div>
         ) : null}
@@ -494,7 +502,7 @@ export function CommissionRulesManager({
             <input
               id="commission-rate-input"
               type="number"
-              step="0.01"
+              step="0.0001"
               min="0"
               max="100"
               className="form-control tc-tabular"
@@ -577,7 +585,11 @@ export function CommissionRulesManager({
         }
       >
         {modalError ? (
-          <div className="alert alert-danger border small py-2 mb-0" role="alert">
+          <div
+            className="alert alert-danger small py-2 mb-0"
+            style={{ border: "1px solid var(--status-red-bd)" }}
+            role="alert"
+          >
             {modalError}
           </div>
         ) : (

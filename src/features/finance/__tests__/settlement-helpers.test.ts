@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildSettlementBlockers,
-  isPgSerializationFailure,
+  isPgPayoutUniqueViolation,
   maskBankAccountNumber,
 } from "../settlement-service";
 
@@ -63,13 +63,36 @@ describe("buildSettlementBlockers", () => {
   });
 });
 
-describe("isPgSerializationFailure", () => {
-  it("detects PostgreSQL 40001 on direct and wrapped errors only", () => {
-    expect(isPgSerializationFailure({ code: "40001" })).toBe(true);
-    expect(isPgSerializationFailure({ cause: { code: "40001" } })).toBe(true);
-    expect(isPgSerializationFailure({ code: "23505" })).toBe(false);
-    expect(isPgSerializationFailure({ cause: { code: "23503" } })).toBe(false);
-    expect(isPgSerializationFailure(new Error("boom"))).toBe(false);
-    expect(isPgSerializationFailure(null)).toBe(false);
+describe("isPgPayoutUniqueViolation", () => {
+  it("detects PostgreSQL 23505 strictly on settlement_id constraint", () => {
+    expect(
+      isPgPayoutUniqueViolation({
+        code: "23505",
+        constraint: "settlement_payouts_settlement_id_unique",
+      }),
+    ).toBe(true);
+    expect(
+      isPgPayoutUniqueViolation({
+        cause: {
+          code: "23505",
+          constraint_name: "settlement_payouts_settlement_id_unique",
+        },
+      }),
+    ).toBe(true);
+    expect(
+      isPgPayoutUniqueViolation({
+        code: "23505",
+        constraint: "settlement_payouts_pkey",
+      }),
+    ).toBe(false);
+    expect(isPgPayoutUniqueViolation({ code: "23505" })).toBe(false);
+    expect(
+      isPgPayoutUniqueViolation({
+        code: "23503",
+        constraint: "settlement_payouts_settlement_id_unique",
+      }),
+    ).toBe(false);
+    expect(isPgPayoutUniqueViolation(new Error("boom"))).toBe(false);
+    expect(isPgPayoutUniqueViolation(null)).toBe(false);
   });
 });

@@ -160,21 +160,29 @@ export function SettlementWorkbench({
     setFeedback(null);
     setBusyEventId(eventId);
     startTransition(async () => {
-      const result = await recalculateSettlementAction({ eventId });
-      setBusyEventId(null);
+      try {
+        const result = await recalculateSettlementAction({ eventId });
 
-      if (!result.ok) {
-        setFeedback({ type: "danger", text: result.error });
-        return;
+        if (!result.ok) {
+          setFeedback({ type: "danger", text: result.error });
+          return;
+        }
+
+        setFeedback({
+          type: "success",
+          text: isInitial
+            ? `Đã khởi tạo bảng kê quyết toán cho "${eventTitle}" (${result.data.orderCount} đơn, thực trả ${formatCurrencyVnd(result.data.netPayable)}).`
+            : `Đã tính lại bảng kê quyết toán cho "${eventTitle}" (${result.data.orderCount} đơn, thực trả ${formatCurrencyVnd(result.data.netPayable)}).`,
+        });
+        router.refresh();
+      } catch {
+        setFeedback({
+          type: "danger",
+          text: "Không thể kết nối máy chủ để tính lại quyết toán. Vui lòng thử lại.",
+        });
+      } finally {
+        setBusyEventId(null);
       }
-
-      setFeedback({
-        type: "success",
-        text: isInitial
-          ? `Đã khởi tạo bảng kê quyết toán cho "${eventTitle}" (${result.data.orderCount} đơn, thực trả ${formatCurrencyVnd(result.data.netPayable)}).`
-          : `Đã tính lại bảng kê quyết toán cho "${eventTitle}" (${result.data.orderCount} đơn, thực trả ${formatCurrencyVnd(result.data.netPayable)}).`,
-      });
-      router.refresh();
     });
   }
 
@@ -324,6 +332,7 @@ export function SettlementWorkbench({
                   key={tab.key}
                   href={buildSettlementsUrl(tab.key, selectedOrgId)}
                   className={`tc-buyer-filter-tab tc-tabular${isActive ? " is-active" : ""}`}
+                  aria-current={isActive ? "page" : undefined}
                 >
                   {tab.label} ({counts[tab.key]})
                 </Link>
@@ -460,7 +469,12 @@ export function SettlementWorkbench({
                     <Fragment key={item.id}>
                       <tr>
                         <td className="ps-3 py-3" style={{ minWidth: 220 }}>
-                          <div className="fw-bold">{item.eventTitle}</div>
+                          <div className="d-flex flex-wrap align-items-center gap-2">
+                            <span className="fw-bold">{item.eventTitle}</span>
+                            {item.eventStatus === "CANCELLED" ? (
+                              <StatusPill status="CANCELLED" />
+                            ) : null}
+                          </div>
                           <div className="small text-secondary">{item.organizationName}</div>
                           <div className="small text-secondary tc-tabular">
                             Kết thúc: {formatVnDateTime(item.eventEndTime)}
@@ -601,7 +615,7 @@ export function SettlementWorkbench({
                               type="button"
                               className="btn btn-sm btn-tc-outline px-3 text-nowrap"
                               aria-expanded={isExpanded}
-                              aria-controls={`settlement-detail-${item.id}`}
+                              aria-controls={isExpanded ? `settlement-detail-${item.id}` : undefined}
                               onClick={() => toggleExpand(item.id)}
                             >
                               <i
@@ -787,7 +801,11 @@ export function SettlementWorkbench({
         }
       >
         {confirmModalError ? (
-          <div className="alert alert-danger border small py-2 mb-3" role="alert">
+          <div
+            className="alert alert-danger small py-2 mb-3"
+            style={{ border: "1px solid var(--status-red-bd)" }}
+            role="alert"
+          >
             {confirmModalError}
           </div>
         ) : null}
@@ -862,7 +880,11 @@ export function SettlementWorkbench({
         }
       >
         {payoutModalError ? (
-          <div className="alert alert-danger border small py-2 mb-3" role="alert">
+          <div
+            className="alert alert-danger small py-2 mb-3"
+            style={{ border: "1px solid var(--status-red-bd)" }}
+            role="alert"
+          >
             {payoutModalError}
           </div>
         ) : null}

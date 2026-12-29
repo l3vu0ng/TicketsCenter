@@ -115,6 +115,8 @@ export function AuditLogsViewer({
   }
 
   function handleReset() {
+    setFromDate(filter.fromDate);
+    setToDate(filter.toDate);
     setAction("");
     setEntityType("");
     setActorSearch("");
@@ -487,7 +489,7 @@ export function AuditLogsViewer({
                                 className="btn btn-tc-outline btn-sm px-3 text-nowrap"
                                 style={{ minHeight: 44 }}
                                 aria-expanded={isExpanded}
-                                aria-controls={detailId}
+                                aria-controls={isExpanded && row.metadata ? detailId : undefined}
                                 onClick={() => toggleExpand(row.id)}
                               >
                                 {isExpanded ? "Thu gọn" : "Xem JSON"}

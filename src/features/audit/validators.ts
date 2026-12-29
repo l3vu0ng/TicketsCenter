@@ -23,7 +23,7 @@ export const MAX_ENTITY_TYPE_FILTER_LEN = 80;
 export const MAX_ACTOR_SEARCH_LEN = 100;
 
 export const SENSITIVE_KEY_PATTERN =
-  /password|secret|token|cookie|auth|qr|signature|checksum|apikey|api_key|bankaccountnumber|bank_account_number|privatekey|private_key/i;
+  /password|secret|token|cookie|auth|qr|signature|checksum|api[-_]?key|bank[-_]?account[-_]?number|private[-_]?key/i;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {

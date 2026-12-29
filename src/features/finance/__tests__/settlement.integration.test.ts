@@ -24,6 +24,7 @@ import {
   users,
   zones,
 } from "@/db/schema";
+import { getSettlementWorkbenchData } from "../settlement-queries";
 import {
   confirmSettlement,
   executeSettlementPayout,
@@ -176,7 +177,7 @@ describe.skipIf(!dbReady)("admin simplified settlements & simulated payout integ
     orderId: string;
     paymentId: string | null;
     amount: number;
-    status: "REQUESTED" | "RETRYABLE" | "COMPLETED" | "REJECTED";
+    status: "REQUESTED" | "PROCESSING" | "RETRYABLE" | "COMPLETED" | "REJECTED";
     purpose?: "CUSTOMER_REFUND" | "PAYMENT_COMPENSATION";
   }): Promise<string> {
     const [ref] = await db
@@ -780,5 +781,98 @@ describe.skipIf(!dbReady)("admin simplified settlements & simulated payout integ
       .from(settlementPayouts)
       .where(eq(settlementPayouts.settlementId, refDraft.settlementId));
     expect(refPayouts).toHaveLength(0);
+  });
+
+  it("blocks on non-terminal PAYMENT_COMPENSATION, excludes completed compensation from totalRefund, and loads workbench data cleanly", async () => {
+    const eventId = await seedEvent({ label: "Compensation", ended: true });
+    const ord = await seedOrder({
+      eventId,
+      totalAmount: 200_000,
+      status: "PAID",
+      paidAt: new Date(baseNow.getTime() - 6 * day),
+      paymentStatus: "CAPTURED",
+    });
+
+    await seedRefund({
+      orderId: ord.orderId,
+      paymentId: ord.paymentId,
+      amount: 40_000,
+      status: "COMPLETED",
+      purpose: "CUSTOMER_REFUND",
+    });
+    const compRefundId = await seedRefund({
+      orderId: ord.orderId,
+      paymentId: ord.paymentId,
+      amount: 50_000,
+      status: "PROCESSING",
+      purpose: "PAYMENT_COMPENSATION",
+    });
+
+    const draft = await recalculateSettlementForEvent(adminId, eventId, baseNow);
+    createdSettlementIds.push(draft.settlementId);
+
+    // Non-terminal PAYMENT_COMPENSATION must block confirmation with OPEN_REFUNDS
+    await expect(
+      confirmSettlement(adminId, draft.settlementId, baseNow),
+    ).rejects.toSatisfy(
+      (err: unknown) =>
+        err instanceof FinanceServiceError &&
+        err.code === "SETTLEMENT_BLOCKED" &&
+        Boolean(err.blockers?.some((b) => b.code === "OPEN_REFUNDS")),
+    );
+
+    // Complete the compensation refund and verify only CUSTOMER_REFUND deducts from ticket revenue
+    await db
+      .update(refunds)
+      .set({ status: "COMPLETED", processedAt: new Date(baseNow.getTime() - 3 * day) })
+      .where(eq(refunds.id, compRefundId));
+
+    const recalculated = await recalculateSettlementForEvent(adminId, eventId, baseNow);
+    expect(recalculated.grossRevenue).toBe(200_000);
+    expect(recalculated.totalRefund).toBe(40_000);
+    // (200,000 - 40,000) * 5% + 10,000 = 18,000 -> netPayable = 142,000
+    expect(recalculated.totalCommission).toBe(18_000);
+    expect(recalculated.netPayable).toBe(142_000);
+
+    const confirmed = await confirmSettlement(adminId, draft.settlementId, baseNow);
+    expect(confirmed.status).toBe("CONFIRMED");
+    expect(confirmed.totalRefund).toBe(40_000);
+    expect(confirmed.netPayable).toBe(142_000);
+
+    const rawAccount = "0987654321";
+    const payout = await executeSettlementPayout(
+      adminId,
+      {
+        settlementId: draft.settlementId,
+        bankName: "Techcombank",
+        bankAccountNumber: rawAccount,
+        accountHolderName: "CONG TY TNHH SU KIEN",
+      },
+      new Date(baseNow.getTime() + 1_000),
+    );
+
+    const workbench = await getSettlementWorkbenchData(
+      { status: "PAID", organizationId: orgId },
+      new Date(baseNow.getTime() + 2_000),
+    );
+    const item = workbench.settlements.find((s) => s.id === draft.settlementId);
+    expect(item).toBeDefined();
+    expect(item?.totalRefund).toBe(40_000);
+    expect(item?.netPayable).toBe(142_000);
+    expect(item?.snapshots).toHaveLength(1);
+    expect(item?.snapshots[0]).toMatchObject({
+      orderId: ord.orderId,
+      grossAmount: 200_000,
+      refundAmount: 40_000,
+      commissionAmount: 18_000,
+      netAmount: 142_000,
+    });
+    expect(item?.payout).toMatchObject({
+      id: payout.payoutId,
+      amount: 142_000,
+      bankName: "Techcombank",
+      bankAccountMasked: "****4321",
+      providerReference: payout.providerReference,
+    });
   });
 });
