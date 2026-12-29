@@ -15,10 +15,7 @@ const TABS: Array<{ key: BuyerNavTabKey; href: string; label: string }> = [
 
 export function BuyerNavTabs({ active }: BuyerNavTabsProps) {
   return (
-    <nav
-      className="d-flex flex-wrap gap-2 border-bottom pb-3 mb-4 tc-no-print"
-      aria-label="Điều hướng tài khoản"
-    >
+    <nav className="tc-subnav-tabs tc-no-print" aria-label="Điều hướng tài khoản">
       {TABS.map((tab) => {
         const isActive = tab.key === active;
         return (
@@ -26,7 +23,7 @@ export function BuyerNavTabs({ active }: BuyerNavTabsProps) {
             key={tab.key}
             href={tab.href}
             aria-current={isActive ? "page" : undefined}
-            className={`btn ${isActive ? "btn-tc-dark" : "btn-tc-outline"} px-3 d-inline-flex align-items-center`}
+            className={`tc-subnav-tab${isActive ? " is-active" : ""}`}
           >
             {tab.label}
           </Link>

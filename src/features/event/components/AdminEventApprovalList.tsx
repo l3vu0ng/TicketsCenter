@@ -207,7 +207,7 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
         </div>
       ) : null}
 
-      <div className="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Lọc trạng thái thẩm định">
+      <div className="tc-filter-tabs mb-4" role="tablist" aria-label="Lọc trạng thái thẩm định">
         {tabs.map((tab) => {
           const active = activeTab === tab.key;
           return (
@@ -216,16 +216,14 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
               type="button"
               role="tab"
               aria-selected={active}
-              className={`btn px-3 d-inline-flex align-items-center gap-2 ${
-                active ? "btn-tc-dark" : "btn-tc-outline"
-              }`}
+              className={`tc-filter-tab${active ? " is-active" : ""}`}
               onClick={() => {
                 setActiveTab(tab.key);
                 setPage(1);
               }}
             >
               <span>{tab.label}</span>
-              <span className="tc-tabular small opacity-75">({tab.count})</span>
+              <span className="tc-tabular opacity-75">({tab.count})</span>
             </button>
           );
         })}
@@ -321,7 +319,7 @@ export function AdminEventApprovalList({ items, counts, initialStatus }: Props) 
                         </button>
                         <button
                           type="button"
-                          className="btn btn-outline-danger btn-sm px-3"
+                          className="btn btn-tc-danger-outline btn-sm px-3"
                           style={{ borderRadius: 0, minHeight: 44 }}
                           onClick={() => {
                             setModalError(null);

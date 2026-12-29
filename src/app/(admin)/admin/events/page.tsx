@@ -41,18 +41,13 @@ export default async function AdminEventsPage({
 
   return (
     <div>
-      <div className="mb-4 pb-3 border-bottom">
-        <h1 className="tc-section-title mb-2">Thẩm định sự kiện</h1>
-        <p className="small text-secondary mb-0">
-          Kiểm tra ảnh bìa, lịch trình, tồn kho khu/ghế và chọn chính sách hoa hồng hợp lệ trước khi
-          công khai sự kiện lên sàn.
-        </p>
-      </div>
-
-      <div className="tc-callout mb-4">
-        <strong>Điều kiện công khai:</strong> Sự kiện phải thuộc tổ chức <code>APPROVED</code>, có
-        ảnh bìa, có ít nhất 1 khu vực vé, mọi khu ghế ngồi có ít nhất 1 ghế và chính sách hoa hồng
-        được chọn phải có hiệu lực tại cả thời điểm duyệt lẫn thời điểm bắt đầu sự kiện.
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Thẩm định sự kiện</h1>
+          <p className="small text-secondary mb-0">
+            Kiểm tra ảnh bìa, lịch trình, khu vực vé và chọn chính sách hoa hồng trước khi công khai sự kiện.
+          </p>
+        </div>
       </div>
 
       <AdminEventApprovalList

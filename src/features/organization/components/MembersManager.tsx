@@ -207,52 +207,54 @@ export function MembersManager({
       </div>
 
       {/* Filter Toolbar */}
-      <div className="row g-2 mb-3 align-items-end">
-        <div className="col-md-5">
-          <label htmlFor="member-filter-search" className="form-label small fw-semibold mb-1">
-            Tìm kiếm
-          </label>
-          <input
-            id="member-filter-search"
-            type="search"
-            className="form-control"
-            placeholder="Họ tên, tên đăng nhập hoặc email..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-        <div className="col-sm-6 col-md-3">
-          <label htmlFor="member-filter-role" className="form-label small fw-semibold mb-1">
-            Vai trò
-          </label>
-          <select
-            id="member-filter-role"
-            className="form-select"
-            value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value as "ALL" | OrgMemberRole)}
-          >
-            <option value="ALL">Tất cả vai trò</option>
-            <option value="MANAGER">Quản lý tổ chức</option>
-            <option value="CHECK_IN_STAFF">Nhân viên soát vé</option>
-          </select>
-        </div>
-        <div className="col-sm-6 col-md-2">
-          <label htmlFor="member-filter-status" className="form-label small fw-semibold mb-1">
-            Trạng thái
-          </label>
-          <select
-            id="member-filter-status"
-            className="form-select"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as "ALL" | "ACTIVE" | "INACTIVE")}
-          >
-            <option value="ALL">Tất cả trạng thái</option>
-            <option value="ACTIVE">Hoạt động</option>
-            <option value="INACTIVE">Vô hiệu hóa</option>
-          </select>
-        </div>
-        <div className="col-md-2 text-md-end small text-secondary fw-semibold tc-tabular pb-2">
-          {filteredMembers.length} / {members.length} thành viên
+      <div className="tc-panel p-3 mb-3">
+        <div className="row g-3 align-items-end">
+          <div className="col-md-5">
+            <label htmlFor="member-filter-search" className="form-label small fw-semibold mb-1">
+              Tìm kiếm
+            </label>
+            <input
+              id="member-filter-search"
+              type="search"
+              className="form-control"
+              placeholder="Họ tên, tên đăng nhập hoặc email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          <div className="col-sm-6 col-md-3">
+            <label htmlFor="member-filter-role" className="form-label small fw-semibold mb-1">
+              Vai trò
+            </label>
+            <select
+              id="member-filter-role"
+              className="form-select"
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value as "ALL" | OrgMemberRole)}
+            >
+              <option value="ALL">Tất cả vai trò</option>
+              <option value="MANAGER">Quản lý tổ chức</option>
+              <option value="CHECK_IN_STAFF">Nhân viên soát vé</option>
+            </select>
+          </div>
+          <div className="col-sm-6 col-md-2">
+            <label htmlFor="member-filter-status" className="form-label small fw-semibold mb-1">
+              Trạng thái
+            </label>
+            <select
+              id="member-filter-status"
+              className="form-select"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as "ALL" | "ACTIVE" | "INACTIVE")}
+            >
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="ACTIVE">Hoạt động</option>
+              <option value="INACTIVE">Vô hiệu hóa</option>
+            </select>
+          </div>
+          <div className="col-md-2 text-md-end small text-secondary fw-semibold tc-tabular pb-2">
+            {filteredMembers.length} / {members.length} thành viên
+          </div>
         </div>
       </div>
 

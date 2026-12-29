@@ -37,7 +37,7 @@ export default async function BuyerOrderDetailPage({ params }: OrderDetailPagePr
   const customerRefunds = order.refunds.filter((r) => r.purpose === "CUSTOMER_REFUND");
 
   return (
-    <div className="container py-5" style={{ maxWidth: 960 }}>
+    <div className="container py-4 py-md-5 tc-buyer-shell">
       <BuyerNavTabs active="orders" />
 
       <div className="mb-3">

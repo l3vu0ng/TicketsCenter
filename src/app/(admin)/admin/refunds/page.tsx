@@ -48,12 +48,13 @@ export default async function AdminRefundsPage({ searchParams }: AdminRefundsPag
 
   return (
     <div>
-      <div className="mb-4 pb-3 border-bottom">
-        <h1 className="tc-section-title mb-2">Yêu cầu hoàn tiền</h1>
-        <p className="small text-secondary mb-0">
-          Duyệt hồ sơ hoàn vé khách hàng, xử lý bồi hoàn thanh toán đến muộn/trùng lặp và theo dõi
-          từng lần chuyển tiền qua cổng hoàn tiền mô phỏng.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Yêu cầu hoàn tiền</h1>
+          <p className="small text-secondary mb-0">
+            Duyệt hồ sơ hoàn vé khách hàng, xử lý bồi hoàn thanh toán và theo dõi lịch sử chuyển tiền.
+          </p>
+        </div>
       </div>
 
       <AdminRefundsList

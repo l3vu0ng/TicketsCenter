@@ -20,12 +20,13 @@ export default async function OrganizerMembersPage() {
 
   return (
     <div>
-      <div className="mb-4 pb-3 border-bottom">
-        <h1 className="tc-section-title mb-2">Nhân sự &amp; Phân quyền</h1>
-        <p className="small text-secondary mb-0">
-          Quản lý thành viên vận hành cho tổ chức <strong>{activeOrg.organizationName}</strong>.
-          Mỗi tổ chức phải luôn duy trì ít nhất một Quản lý (MANAGER) đang hoạt động.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Nhân sự &amp; Phân quyền</h1>
+          <p className="small text-secondary mb-0">
+            Quản lý thành viên vận hành cho tổ chức <strong>{activeOrg.organizationName}</strong> (luôn duy trì ít nhất một Quản lý hoạt động).
+          </p>
+        </div>
       </div>
 
       <MembersManager

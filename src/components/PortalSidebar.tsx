@@ -39,7 +39,6 @@ export function PortalSidebar({ title, items, groups }: PortalSidebarProps) {
 
   return (
     <aside className="tc-sidebar tc-no-print" aria-label={title}>
-      <div className="tc-sidebar-title">{title}</div>
       <div className="tc-sidebar-groups">
         {resolvedGroups.map((group, groupIndex) => (
           <div key={group.heading || `group-${groupIndex}`}>
@@ -53,6 +52,7 @@ export function PortalSidebar({ title, items, groups }: PortalSidebarProps) {
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      prefetch={false}
                       className={active ? "active" : undefined}
                       aria-current={active ? "page" : undefined}
                     >
@@ -65,12 +65,6 @@ export function PortalSidebar({ title, items, groups }: PortalSidebarProps) {
             </ul>
           </div>
         ))}
-      </div>
-      <div className="px-3 pt-3 mt-3 border-top">
-        <Link href="/" className="text-decoration-none text-secondary small fw-semibold">
-          <i className="fa-solid fa-arrow-left me-2" aria-hidden="true" />
-          Khám phá sự kiện
-        </Link>
       </div>
     </aside>
   );

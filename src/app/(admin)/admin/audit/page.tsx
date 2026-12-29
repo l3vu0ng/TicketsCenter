@@ -61,15 +61,13 @@ export default async function AdminAuditPage({ searchParams }: AdminAuditPagePro
 
   return (
     <div>
-      <div
-        className="mb-4 pb-3"
-        style={{ borderBottom: "1px solid var(--gray-border)" }}
-      >
-        <h1 className="tc-section-title mb-2">Nhật ký hệ thống</h1>
-        <p className="small text-secondary mb-0">
-          Tra cứu toàn bộ lịch sử thao tác quản trị, thanh toán, hoàn tiền, quyết toán và soát vé
-          được lưu trữ bất biến trong hệ thống.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Nhật ký hệ thống</h1>
+          <p className="small text-secondary mb-0">
+            Tra cứu toàn bộ lịch sử thao tác quản trị, thanh toán, hoàn tiền, quyết toán và soát vé.
+          </p>
+        </div>
       </div>
 
       <AuditLogsViewer

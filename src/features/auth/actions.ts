@@ -3,15 +3,14 @@
 import { APIError } from "better-auth/api";
 import { desc, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { cookies, headers } from "next/headers";
 import { db } from "@/db";
 import { sessions, users, verifications } from "@/db/schema";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
 import { auth } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { sanitizeRedirectPath } from "@/lib/redirect";
-import { AuthGuardError, getCurrentUser, requireUser } from "@/lib/session";
+import { ACTIVE_ORG_COOKIE, AuthGuardError, getCurrentUser, requireUser } from "@/lib/session";
 import {
   type ChangePasswordInput,
   changePasswordSchema,
@@ -388,7 +387,15 @@ export async function changePasswordAction(
   }
 }
 
-export async function logoutAction(): Promise<never> {
+const SESSION_COOKIE_NAMES = [
+  "better-auth.session_token",
+  "__Secure-better-auth.session_token",
+  "better-auth.session_data",
+  "__Secure-better-auth.session_data",
+  ACTIVE_ORG_COOKIE,
+];
+
+export async function logoutAction(): Promise<ActionResult<{ signedOut: true }>> {
   try {
     await auth.api.signOut({
       headers: await headers(),
@@ -396,6 +403,18 @@ export async function logoutAction(): Promise<never> {
   } catch {
     // Ignore if session already invalid
   }
+
+  try {
+    const cookieStore = await cookies();
+    for (const cookieName of SESSION_COOKIE_NAMES) {
+      if (cookieStore.has(cookieName)) {
+        cookieStore.delete(cookieName);
+      }
+    }
+  } catch {
+    // Ignore cookie store cleanup errors outside request context
+  }
+
   revalidatePath("/", "layout");
-  redirect("/login");
+  return ok({ signedOut: true });
 }

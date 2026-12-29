@@ -379,17 +379,15 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
       {/* KPI Summary */}
       <div className="row g-3">
         <div className="col-md-4">
-          <div className="tc-panel tc-panel-accent h-100">
-            <div className="small text-secondary text-uppercase fw-bold mb-1">
-              Tổng mã khuyến mãi
-            </div>
+          <div className="tc-panel tc-panel-accent h-100 p-3">
+            <div className="tc-kpi-label mb-1">Tổng mã khuyến mãi</div>
             <div className="h2 fw-bold mb-1 tc-tabular">{counts.all}</div>
             <div className="small text-secondary">{orgName}</div>
           </div>
         </div>
         <div className="col-md-4">
-          <div className="tc-panel h-100">
-            <div className="small text-secondary text-uppercase fw-bold mb-1">Đang bật</div>
+          <div className="tc-panel h-100 p-3">
+            <div className="tc-kpi-label mb-1">Đang bật</div>
             <div className="h2 fw-bold mb-1 tc-tabular">{counts.active}</div>
             <div className="small text-secondary tc-tabular">
               {counts.inactive} đang tắt · {counts.expired} hết hạn
@@ -397,10 +395,8 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
           </div>
         </div>
         <div className="col-md-4">
-          <div className="tc-panel h-100">
-            <div className="small text-secondary text-uppercase fw-bold mb-1">
-              Tổng lượt đã dùng
-            </div>
+          <div className="tc-panel h-100 p-3">
+            <div className="tc-kpi-label mb-1">Tổng lượt đã dùng</div>
             <div className="h2 fw-bold mb-1 tc-tabular">{counts.totalUsed}</div>
             <div className="small text-secondary tc-tabular">
               {counts.totalConsumed} hoàn tất · {counts.totalReserved} đang giữ
@@ -409,42 +405,35 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
         </div>
       </div>
 
-      {/* Policy Notice + Action Bar */}
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div className="tc-callout flex-grow-1 mb-0">
-          <strong>Chính sách chiết khấu:</strong> Mã giảm giá áp dụng tối đa 30% giá trị đơn hàng.
-          Các mã đã phát sinh lượt giữ/sử dụng hoặc gắn với đơn hàng chỉ có thể tắt thay vì xóa.
+      {/* Filter Tabs + Create Action */}
+      <div className="tc-panel p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div className="tc-filter-tabs" role="tablist" aria-label="Lọc trạng thái mã khuyến mãi">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`tc-filter-tab${isActive ? " is-active" : ""}`}
+                onClick={() => setActiveTab(tab.key)}
+              >
+                <span>{tab.label}</span>
+                <span className="tc-tabular opacity-75">({tab.count})</span>
+              </button>
+            );
+          })}
         </div>
+
         <button
           type="button"
-          className="btn btn-tc-primary px-4 d-inline-flex align-items-center text-nowrap"
+          className="btn btn-tc-primary px-4"
           onClick={openCreateModal}
         >
-          <i className="fa-solid fa-plus me-2" aria-hidden="true" />
-          Tạo mã khuyến mãi
+          <i className="fa-solid fa-plus" aria-hidden="true" />
+          <span>Tạo mã khuyến mãi</span>
         </button>
-      </div>
-
-      {/* Filter Tabs */}
-      <div className="d-flex flex-wrap gap-2" role="tablist" aria-label="Lọc trạng thái mã khuyến mãi">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              className={`btn px-3 d-inline-flex align-items-center gap-2 ${
-                isActive ? "btn-tc-dark" : "btn-tc-outline"
-              }`}
-              onClick={() => setActiveTab(tab.key)}
-            >
-              <span>{tab.label}</span>
-              <span className="tc-tabular small opacity-75">({tab.count})</span>
-            </button>
-          );
-        })}
       </div>
 
       {/* Coupons Table */}
@@ -552,7 +541,7 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
                         <div className="d-inline-flex gap-2 align-items-center">
                           <button
                             type="button"
-                            className="btn btn-tc-outline px-3"
+                            className="btn btn-tc-outline btn-sm px-3"
                             disabled={isRowBusy}
                             onClick={() => openEditModal(coupon)}
                           >
@@ -560,7 +549,7 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
                           </button>
                           <button
                             type="button"
-                            className={`btn px-3 ${coupon.active ? "btn-tc-outline" : "btn-tc-dark"}`}
+                            className={`btn btn-sm px-3 ${coupon.active ? "btn-tc-outline" : "btn-tc-dark"}`}
                             disabled={isRowBusy}
                             onClick={() => void handleToggleActive(coupon)}
                           >
@@ -573,7 +562,7 @@ export function CouponsManager({ orgId, orgName, coupons, serverNowIso }: Props)
                           >
                             <button
                               type="button"
-                              className="btn btn-outline-danger px-3"
+                              className="btn btn-tc-danger-outline btn-sm px-3"
                               disabled={!coupon.canDelete || isRowBusy}
                               aria-label={`Xóa mã ${coupon.code}`}
                               style={

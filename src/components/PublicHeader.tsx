@@ -27,12 +27,14 @@ export async function PublicHeader() {
             maxLength={100}
             aria-label="Tìm kiếm sự kiện"
           />
-          <button type="submit" className="btn btn-tc-dark px-4">
-            Tìm kiếm
+          <button type="submit" className="btn btn-tc-dark">
+            <i className="fa-solid fa-magnifying-glass d-lg-none" aria-hidden="true" />
+            <span className="d-none d-lg-inline">Tìm kiếm</span>
+            <span className="visually-hidden d-lg-none">Tìm kiếm</span>
           </button>
         </form>
 
-        <nav className="d-flex align-items-center gap-2" aria-label="Tài khoản">
+        <nav className="d-flex align-items-center gap-2 flex-shrink-0" aria-label="Tài khoản">
           <MobileSearchToggle />
           {user ? (
             <>

@@ -29,30 +29,20 @@ export default async function NewBuyerRefundPage({ searchParams }: NewRefundPage
   }));
 
   return (
-    <div className="container py-5" style={{ maxWidth: 820 }}>
+    <div className="container py-4 py-md-5 tc-buyer-shell">
       <BuyerNavTabs active="refunds" />
 
-      <div className="mb-3">
-        <Link
-          href="/me/refunds"
-          className="btn btn-tc-outline btn-sm px-3 d-inline-flex align-items-center gap-2"
-          style={{ minHeight: 44 }}
-        >
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Gửi yêu cầu hoàn vé</h1>
+          <p className="small text-secondary mb-0">
+            Áp dụng trước giờ bắt đầu sự kiện với vé chưa sử dụng (tối đa 8 vé mỗi yêu cầu, hoàn theo số tiền thực trả).
+          </p>
+        </div>
+        <Link href="/me/refunds" className="btn btn-tc-outline px-3">
           <i className="fa-solid fa-arrow-left" aria-hidden="true" />
-          <span>Theo dõi yêu cầu của tôi</span>
+          <span>Yêu cầu của tôi</span>
         </Link>
-      </div>
-
-      <h1 className="tc-section-title mb-2">Gửi yêu cầu hoàn vé</h1>
-      <p className="text-secondary mb-3">
-        Chọn đơn hàng và các vé chưa sử dụng cần hoàn trước giờ bắt đầu sự kiện trên TicketsCenter.
-      </p>
-
-      <div className="tc-callout mb-4">
-        <strong>Chính sách hoàn vé:</strong> Chỉ áp dụng trước giờ bắt đầu sự kiện, với vé còn
-        hiệu lực chưa sử dụng (tối đa 8 vé mỗi yêu cầu). Số tiền hoàn bằng số tiền thực trả của
-        từng vé. Ngay sau khi gửi yêu cầu, vé được chọn sẽ chuyển sang chờ hoàn tiền và không thể
-        check-in.
       </div>
 
       {serializedOrders.length === 0 ? (

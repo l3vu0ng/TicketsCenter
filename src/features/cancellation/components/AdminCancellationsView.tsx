@@ -254,15 +254,6 @@ export function AdminCancellationsView({
         </div>
       ) : null}
 
-      <div className="tc-callout mb-4">
-        <i className="fa-solid fa-triangle-exclamation me-2" aria-hidden="true" />
-        Phê duyệt hủy hoặc hủy trực tiếp sự kiện là thao tác <strong>không thể hoàn tác</strong>: hệ
-        thống tự động giải phóng mọi lượt giữ chỗ, hủy đơn chờ thanh toán, hoàn tất yêu cầu hoàn
-        đang mở và tạo hoàn tiền tự động cho toàn bộ vé còn hiệu lực (qua cổng hoàn tiền mô phỏng).
-        Vé đã soát (<code>USED</code>) không tự động hoàn mà được ghi nhận ngoại lệ trong nhật ký
-        kiểm toán.
-      </div>
-
       {/* Status Filter Tabs */}
       <nav className="tc-filter-tabs mb-3" aria-label="Lọc yêu cầu hủy sự kiện theo trạng thái">
         {FILTER_TABS.map((tab) => {

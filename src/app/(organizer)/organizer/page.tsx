@@ -19,27 +19,21 @@ export default async function OrganizerDashboardPage() {
 
   return (
     <div>
-      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div className="tc-page-header">
         <div>
-          <h1 className="tc-section-title mb-2">Tổng quan – {activeOrg.organizationName}</h1>
+          <h1 className="tc-section-title mb-1">Tổng quan – {activeOrg.organizationName}</h1>
           <p className="small text-secondary mb-0">
-            Theo dõi hiệu suất bán vé, dòng tiền ròng và sự kiện gần đây theo giờ Việt Nam (UTC+7).
+            Hiệu suất bán vé, dòng tiền ròng và sự kiện gần đây theo giờ Việt Nam (UTC+7).
           </p>
         </div>
         <div className="d-flex flex-wrap gap-2">
-          <Link
-            href="/check-in"
-            className="btn btn-tc-outline px-3 d-inline-flex align-items-center"
-          >
-            <i className="fa-solid fa-qrcode me-2" aria-hidden="true" />
-            Soát vé
+          <Link href="/check-in" className="btn btn-tc-outline px-3">
+            <i className="fa-solid fa-qrcode" aria-hidden="true" />
+            <span>Soát vé</span>
           </Link>
-          <Link
-            href="/organizer/events/new"
-            className="btn btn-tc-primary px-4 d-inline-flex align-items-center"
-          >
-            <i className="fa-solid fa-plus me-2" aria-hidden="true" />
-            Tạo sự kiện mới
+          <Link href="/organizer/events/new" className="btn btn-tc-primary px-4">
+            <i className="fa-solid fa-plus" aria-hidden="true" />
+            <span>Tạo sự kiện mới</span>
           </Link>
         </div>
       </div>

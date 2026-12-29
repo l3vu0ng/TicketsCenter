@@ -6,7 +6,9 @@ export function PublicFooter() {
       <div className="container">
         <div className="row g-4 pb-4 border-bottom">
           <div className="col-lg-5">
-            <div className="tc-brand fs-5 mb-2">TicketsCenter</div>
+            <div className="tc-brand h6 mb-3 lh-sm" style={{ fontSize: "1rem" }}>
+              TicketsCenter
+            </div>
             <p className="mb-3">
               Đặt vé sự kiện trực tuyến, nhận vé điện tử QR tức thì và soát vé nhanh tại cổng.
             </p>

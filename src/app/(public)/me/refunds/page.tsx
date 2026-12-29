@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { Pagination } from "@/components/Pagination";
 import { BuyerNavTabs } from "@/features/purchase/components/BuyerNavTabs";
 import { DEFAULT_BUYER_PAGE_SIZE, parsePageParam } from "@/features/purchase/buyer-queries";
@@ -63,41 +64,28 @@ export default async function BuyerRefundsPage({ searchParams }: BuyerRefundsPag
   }));
 
   return (
-    <div className="container py-5" style={{ maxWidth: 960 }}>
+    <div className="container py-4 py-md-5 tc-buyer-shell">
       <BuyerNavTabs active="refunds" />
 
-      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div className="tc-page-header">
         <div>
-          <h1 className="tc-section-title mb-2">Yêu cầu hoàn vé của tôi</h1>
-          <p className="text-secondary mb-0">
-            Theo dõi trạng thái xử lý yêu cầu hoàn vé và các khoản bồi hoàn tự động từ
-            TicketsCenter.
+          <h1 className="tc-section-title mb-1">Yêu cầu hoàn vé của tôi</h1>
+          <p className="small text-secondary mb-0">
+            Theo dõi trạng thái xử lý yêu cầu hoàn vé và các khoản bồi hoàn tự động.
           </p>
         </div>
-        <Link
-          href="/me/refunds/new"
-          className="btn btn-tc-primary px-4 d-inline-flex align-items-center gap-2"
-          style={{ minHeight: 44 }}
-        >
+        <Link href="/me/refunds/new" className="btn btn-tc-primary px-4">
           <i className="fa-solid fa-plus" aria-hidden="true" />
           <span>Gửi yêu cầu hoàn vé</span>
         </Link>
       </div>
 
       {submitted ? (
-        <div
-          className="mb-4 px-3 py-3 small fw-semibold"
-          style={{
-            background: "var(--status-success-bg)",
-            color: "var(--status-success-fg)",
-            border: "1px solid var(--status-success-bd)",
-            borderRadius: 0,
-          }}
-          role="status"
-        >
-          Đã gửi yêu cầu hoàn vé thành công. Vé được chọn đã chuyển sang trạng thái chờ hoàn tiền
-          và đang đợi quản trị viên phê duyệt.
-        </div>
+        <FeedbackBanner
+          variant="success"
+          className="mb-4"
+          message="Đã gửi yêu cầu hoàn vé thành công. Vé được chọn đã chuyển sang trạng thái chờ hoàn tiền và đang đợi phê duyệt."
+        />
       ) : null}
 
       <nav className="tc-filter-tabs mb-3" aria-label="Lọc yêu cầu hoàn vé theo trạng thái">

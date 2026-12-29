@@ -163,8 +163,8 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
         />
       ) : null}
 
-      <div className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
-        <div className="d-flex flex-wrap gap-2" role="tablist" aria-label="Lọc trạng thái sự kiện">
+      <div className="tc-panel p-3 mb-4 d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div className="tc-filter-tabs" role="tablist" aria-label="Lọc trạng thái sự kiện">
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
             return (
@@ -173,30 +173,28 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
                 type="button"
                 role="tab"
                 aria-selected={active}
-                className={`btn px-3 d-inline-flex align-items-center gap-2 ${
-                  active ? "btn-tc-dark" : "btn-tc-outline"
-                }`}
+                className={`tc-filter-tab${active ? " is-active" : ""}`}
                 onClick={() => {
                   setActiveTab(tab.key);
                   setPage(1);
                 }}
               >
                 <span>{tab.label}</span>
-                <span className="tc-tabular small opacity-75">({tab.count})</span>
+                <span className="tc-tabular opacity-75">({tab.count})</span>
               </button>
             );
           })}
         </div>
 
         <div style={{ minWidth: 240, maxWidth: 320 }} className="flex-grow-1 flex-lg-grow-0">
-          <label htmlFor="organizer-event-search" className="form-label small fw-semibold mb-1">
-            Tìm kiếm
+          <label htmlFor="organizer-event-search" className="visually-hidden">
+            Tìm kiếm sự kiện
           </label>
           <input
             id="organizer-event-search"
             type="search"
             className="form-control"
-            placeholder="Tên sự kiện hoặc địa điểm..."
+            placeholder="Tìm tên sự kiện hoặc địa điểm..."
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -249,7 +247,7 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
                               style={{ width: "100%", height: "100%", objectFit: "cover" }}
                             />
                           ) : (
-                            <span className="text-secondary small">Chưa có</span>
+                            <span className="text-light opacity-75 small">Chưa có</span>
                           )}
                         </div>
                       </td>
@@ -317,7 +315,7 @@ export function OrganizerEventList({ orgId, items, counts, initialStatus }: Prop
                           {canDelete ? (
                             <button
                               type="button"
-                              className="btn btn-outline-danger btn-sm px-3"
+                              className="btn btn-tc-danger-outline btn-sm px-3"
                               style={{ borderRadius: 0, minHeight: 44 }}
                               onClick={() => {
                                 setModalError(null);

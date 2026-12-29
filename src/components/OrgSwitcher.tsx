@@ -33,19 +33,12 @@ export function OrgSwitcher({ orgs, activeOrgId }: OrgSwitcherProps) {
   }
 
   return (
-    <div className="d-inline-flex align-items-center gap-2">
-      <label
-        htmlFor="tc-org-switcher"
-        className="small fw-semibold text-secondary d-none d-md-inline mb-0 text-nowrap"
-      >
-        <i className="fa-solid fa-building me-1" aria-hidden="true" />
-        Tổ chức:
-      </label>
+    <div className="d-inline-flex align-items-center gap-2 min-w-0">
       <select
         id="tc-org-switcher"
         aria-label="Chọn tổ chức đang quản lý"
-        className="form-select fw-semibold border-dark"
-        style={{ minWidth: 210, maxWidth: 280 }}
+        className="form-select fw-semibold"
+        style={{ minWidth: 180, maxWidth: 250 }}
         value={pendingOrgId ?? activeOrgId}
         disabled={isPending || orgs.length <= 1}
         onChange={(e) => handleChange(e.target.value)}

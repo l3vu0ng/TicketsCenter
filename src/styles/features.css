@@ -39,6 +39,16 @@
   border-color: var(--black);
 }
 
+.tc-event-card:hover .tc-event-card-arrow {
+  color: var(--primary);
+  transform: translateX(3px);
+}
+
+.tc-event-card-arrow {
+  color: var(--gray-text);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
 .tc-event-cover {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -50,9 +60,9 @@
   position: absolute;
   top: 10px;
   left: 10px;
-  background: var(--black);
+  background: rgba(17, 17, 17, 0.88);
   color: var(--white);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -94,7 +104,7 @@
   position: relative;
   flex: 0 0 100%;
   min-width: 0;
-  min-height: 360px;
+  min-height: 340px;
   color: var(--white);
   overflow: hidden;
   display: flex;
@@ -105,7 +115,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(17, 17, 17, 0.88) 0%, rgba(17, 17, 17, 0.45) 60%, rgba(17, 17, 17, 0.15) 100%);
+  background: linear-gradient(90deg, rgba(17, 17, 17, 0.9) 0%, rgba(17, 17, 17, 0.52) 58%, rgba(17, 17, 17, 0.18) 100%);
   pointer-events: none;
 }
 
@@ -226,6 +236,18 @@
   width: 12px;
   height: 12px;
   background: var(--white);
+}
+
+.tc-hero-counter {
+  min-height: 44px;
+  padding: 0 12px;
+  background: rgba(17, 17, 17, 0.82);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 /* Category Navigation Bar (UI-01) */
@@ -544,12 +566,16 @@
   padding: 0 16px;
   display: inline-flex;
   align-items: center;
+  gap: 6px;
+  white-space: nowrap;
   text-decoration: none;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--black);
   background: var(--white);
-  border: 1px solid var(--gray-border);
+  border: 1px solid var(--control-border);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .tc-filter-tab:hover {

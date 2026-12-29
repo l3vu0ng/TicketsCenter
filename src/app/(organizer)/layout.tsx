@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { LogoutButton } from "@/components/LogoutButton";
 import { OrgSwitcher } from "@/components/OrgSwitcher";
 import { PortalFooter } from "@/components/PortalFooter";
 import { type NavGroup, PortalSidebar } from "@/components/PortalSidebar";
-import { logoutAction } from "@/features/auth/actions";
 import { getOrganizerContext } from "@/features/organization/queries";
 
 const ORGANIZER_NAV_GROUPS: NavGroup[] = [
@@ -36,32 +36,23 @@ export default async function OrganizerLayout({ children }: { children: React.Re
   return (
     <div>
       <header className="tc-header tc-no-print">
-        <div className="container-fluid px-4 tc-header-inner flex-wrap">
-          <div className="d-flex align-items-center gap-3 flex-wrap">
+        <div className="container-fluid px-3 px-lg-4 tc-header-inner">
+          <div className="d-flex align-items-center gap-3 min-w-0">
             <Link href="/organizer" className="tc-brand">
               TicketsCenter
             </Link>
-            <span className="tc-pill">Ban tổ chức</span>
+            <span className="tc-pill text-nowrap d-none d-sm-inline-flex">Ban tổ chức</span>
             <OrgSwitcher orgs={managerOrgs} activeOrgId={activeOrg.organizationId} />
           </div>
-          <div className="d-flex align-items-center gap-2">
-            <span className="small text-secondary d-none d-lg-inline me-2">
-              <i className="fa-regular fa-user me-1" aria-hidden="true" />
+          <div className="d-flex align-items-center gap-2 flex-shrink-0">
+            <span className="small text-secondary d-none d-xl-inline me-1 text-nowrap">
               {user.name}
             </span>
-            <Link href="/" className="btn btn-tc-outline px-3 d-inline-flex align-items-center">
-              Xem sàn bán vé
+            <Link href="/" className="btn btn-tc-outline px-3">
+              <i className="fa-solid fa-store" aria-hidden="true" />
+              <span className="d-none d-md-inline">Sàn bán vé</span>
             </Link>
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                className="btn btn-tc-dark px-3 d-inline-flex align-items-center"
-                title="Đăng xuất"
-              >
-                <i className="fa-solid fa-right-from-bracket me-1" aria-hidden="true" />
-                <span className="d-none d-sm-inline">Đăng xuất</span>
-              </button>
-            </form>
+            <LogoutButton redirectTo="/login" />
           </div>
         </div>
       </header>

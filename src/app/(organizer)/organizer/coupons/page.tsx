@@ -36,12 +36,14 @@ export default async function OrganizerCouponsPage() {
 
   return (
     <div>
-      <div className="mb-4 pb-3 border-bottom">
-        <h1 className="tc-section-title mb-2">Quản lý mã khuyến mãi</h1>
-        <p className="small text-secondary mb-0">
-          Tạo, chỉnh sửa, bật/tắt và theo dõi lượt sử dụng thực tế mã khuyến mãi của tổ chức{" "}
-          <strong>{activeOrg.organizationName}</strong>.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Quản lý mã khuyến mãi</h1>
+          <p className="small text-secondary mb-0">
+            Tạo, chỉnh sửa và theo dõi mã giảm giá (tối đa 30% giá trị đơn hàng) của{" "}
+            <strong>{activeOrg.organizationName}</strong>.
+          </p>
+        </div>
       </div>
 
       <CouponsManager

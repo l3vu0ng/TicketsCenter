@@ -53,12 +53,14 @@ export default async function OrganizerReportsPage({
 
   return (
     <div>
-      <div className="mb-4">
-        <h1 className="tc-section-title mb-2">Báo cáo tài chính &amp; doanh thu</h1>
-        <p className="small text-secondary mb-0">
-          Đối chiếu doanh thu, dòng tiền thực tế và công nợ quyết toán của{" "}
-          <strong>{activeOrg.organizationName}</strong>.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Báo cáo tài chính &amp; doanh thu</h1>
+          <p className="small text-secondary mb-0">
+            Đối chiếu doanh thu, dòng tiền thực tế và công nợ quyết toán của{" "}
+            <strong>{activeOrg.organizationName}</strong>.
+          </p>
+        </div>
       </div>
 
       <ReportWorkbench

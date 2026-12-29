@@ -37,20 +37,17 @@ export default async function OrganizerEventsPage({
 
   return (
     <div>
-      <div className="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 pb-3 border-bottom">
+      <div className="tc-page-header">
         <div>
-          <h1 className="tc-section-title mb-2">Sự kiện của tổ chức</h1>
+          <h1 className="tc-section-title mb-1">Sự kiện của tổ chức</h1>
           <p className="small text-secondary mb-0">
-            Tạo hồ sơ chương trình, thiết lập khu vực vé/sơ đồ ghế và theo dõi trạng thái thẩm định
-            của <strong>{activeOrg.organizationName}</strong>.
+            Quản lý chương trình, sơ đồ khu/ghế và trạng thái thẩm định của{" "}
+            <strong>{activeOrg.organizationName}</strong>.
           </p>
         </div>
-        <Link
-          href="/organizer/events/new"
-          className="btn btn-tc-primary px-4 d-inline-flex align-items-center"
-        >
-          <i className="fa-solid fa-plus me-2" aria-hidden="true" />
-          Tạo sự kiện mới
+        <Link href="/organizer/events/new" className="btn btn-tc-primary px-4">
+          <i className="fa-solid fa-plus" aria-hidden="true" />
+          <span>Tạo sự kiện mới</span>
         </Link>
       </div>
 

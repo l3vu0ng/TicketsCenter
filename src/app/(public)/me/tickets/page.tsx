@@ -56,14 +56,16 @@ export default async function BuyerTicketsPage({ searchParams }: TicketsPageProp
   });
 
   return (
-    <div className="container py-5" style={{ maxWidth: 1120 }}>
+    <div className="container py-4 py-md-5 tc-buyer-shell">
       <BuyerNavTabs active="tickets" />
 
-      <div className="mb-4">
-        <h1 className="tc-section-title mb-2">Vé của tôi</h1>
-        <p className="text-secondary mb-0">
-          Quản lý ví vé điện tử và mở mã QR được ký bảo mật khi check-in tại cổng sự kiện.
-        </p>
+      <div className="tc-page-header">
+        <div>
+          <h1 className="tc-section-title mb-1">Vé của tôi</h1>
+          <p className="small text-secondary mb-0">
+            Quản lý vé điện tử và mở mã QR khi soát vé tại cổng sự kiện.
+          </p>
+        </div>
       </div>
 
       <nav className="tc-filter-tabs mb-3" aria-label="Lọc vé theo trạng thái">
