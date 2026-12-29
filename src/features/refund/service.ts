@@ -923,7 +923,7 @@ export async function retryRefundTransfer(
       .set({
         reviewerId: adminId,
         ...(parsed.data.adminNote !== undefined ? { adminNote: parsed.data.adminNote } : {}),
-        decidedAt: sql`coalesce(${refunds.decidedAt}, ${now})`,
+        decidedAt: sql`coalesce(${refunds.decidedAt}, ${now.toISOString()}::timestamptz)`,
         updatedAt: now,
       })
       .where(eq(refunds.id, graph.refund.id));
