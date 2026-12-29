@@ -903,6 +903,9 @@
   --bs-btn-hover-color: var(--scanner-text);
   --bs-btn-hover-bg: var(--scanner-surface);
   --bs-btn-hover-border-color: var(--scanner-border-strong);
+  --bs-btn-active-color: var(--scanner-text);
+  --bs-btn-active-bg: var(--scanner-surface);
+  --bs-btn-active-border-color: var(--scanner-border-strong);
   --bs-btn-disabled-color: var(--scanner-subtle);
   --bs-btn-disabled-bg: var(--scanner-surface);
   --bs-btn-disabled-border-color: var(--scanner-border);
@@ -920,6 +923,9 @@
   --bs-btn-hover-color: var(--scanner-text);
   --bs-btn-hover-bg: rgba(0, 0, 0, 0.5);
   --bs-btn-hover-border-color: rgba(255, 255, 255, 0.6);
+  --bs-btn-active-color: var(--scanner-text);
+  --bs-btn-active-bg: rgba(0, 0, 0, 0.65);
+  --bs-btn-active-border-color: var(--scanner-text);
   min-height: 44px;
   background-color: rgba(0, 0, 0, 0.3);
   border: 1px solid rgba(255, 255, 255, 0.35);
