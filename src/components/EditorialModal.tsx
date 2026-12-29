@@ -124,7 +124,7 @@ export function EditorialModal({
 
   return (
     <div
-      className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+      className="tc-modal-backdrop position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
       style={{ backgroundColor: "rgba(17, 17, 17, 0.65)", zIndex: 1060 }}
       role="presentation"
       onMouseDown={(e) => {
@@ -139,7 +139,7 @@ export function EditorialModal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`bg-white border border-dark w-100${scrollable ? " overflow-auto" : ""}`}
+        className={`tc-modal-dialog bg-white border border-dark w-100${scrollable ? " overflow-auto" : ""}`}
         style={{
           maxWidth,
           maxHeight: scrollable ? "92vh" : undefined,

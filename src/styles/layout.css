@@ -93,6 +93,48 @@
   padding: 0 20px;
 }
 
+/* Keep flush search button seated inside 1px bordered container on press */
+.tc-search-bar button.btn:not(:disabled):active {
+  transform: none;
+}
+
+/* Trigger-anchored User Menu Dropdown (enter 180ms, exit 140ms, hidden from tab/hit-test when closed) */
+.tc-user-chevron {
+  font-size: 0.7rem;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.tc-user-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.tc-user-dropdown {
+  transform-origin: top right;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity var(--dur-ui) var(--ease-out),
+    transform var(--dur-ui) var(--ease-out),
+    visibility 0s linear 0s;
+}
+
+.tc-user-dropdown[data-open="false"] {
+  opacity: 0;
+  transform: scale(0.96) translateY(-4px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 140ms var(--ease-out),
+    transform 140ms var(--ease-out),
+    visibility 0s linear 140ms;
+}
+
+.tc-user-dropdown .dropdown-item {
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
 /* Portal Shell (Organizer & Admin) */
 .tc-portal-shell {
   display: flex;
@@ -156,6 +198,7 @@
   font-size: 0.88rem;
   font-weight: 500;
   border-left: 3px solid transparent;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
 .tc-sidebar-nav a:hover {
@@ -204,6 +247,19 @@
   border-top: 1px solid var(--gray-border);
   background: var(--white);
   padding: 10px 0;
+  transform-origin: top center;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--dur-ui) var(--ease-out),
+    transform var(--dur-ui) var(--ease-out);
+}
+
+@starting-style {
+  .tc-mobile-search-panel {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 /* Auth Minimal Shell */
