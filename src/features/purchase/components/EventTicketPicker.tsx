@@ -7,6 +7,7 @@ import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { MAX_HOLD_TICKETS, formatCurrencyVnd, formatVnd } from "@/lib/money";
 import { formatVnDateTime } from "@/lib/time";
 import { createHoldAction } from "../actions";
+import { findBestAvailableSeats } from "../best-seats";
 import type { EventSaleWindowState, SeatInventoryItem, ZoneInventoryItem } from "../queries";
 
 export interface EventTicketPickerProps {
@@ -157,6 +158,29 @@ export function EventTicketPicker({
     }
 
     setSelectedSeatIds((prev) => [...prev.filter((id) => seatLookup.get(id)?.seat.status === "AVAILABLE"), seatId]);
+  }
+
+  function handleQuickPickBestSeats(zone: ZoneInventoryItem, desiredCount: number) {
+    if (!canSelect || zone.type !== "SEATED") return;
+    setFeedbackError(null);
+
+    const otherZoneSeatIds = effectiveSeatIds.filter((id) => seatLookup.get(id)?.zone.id !== zone.id);
+    const maxForThisZone = Math.max(0, MAX_HOLD_TICKETS - otherZoneSeatIds.length - totalStanding);
+
+    if (desiredCount > maxForThisZone) {
+      setFeedbackError(
+        `Bạn chỉ còn có thể chọn tối đa ${maxForThisZone} vé nữa trong lượt giữ chỗ này (giới hạn ${MAX_HOLD_TICKETS} vé).`,
+      );
+      return;
+    }
+
+    const picked = findBestAvailableSeats(zone.seatRows, desiredCount);
+    if (picked.length === 0) {
+      setFeedbackError(`Khu "${zone.name}" hiện không còn ghế trống.`);
+      return;
+    }
+
+    setSelectedSeatIds([...otherZoneSeatIds, ...picked]);
   }
 
   function updateStandingQuantity(zone: ZoneInventoryItem, delta: number) {
@@ -450,6 +474,28 @@ export function EventTicketPicker({
                   </div>
                 ) : (
                   <div>
+                    {canSelect && activeZone.availableQuantity > 0 ? (
+                      <div className="tc-best-seat-bar mb-3">
+                        <span className="small fw-semibold text-dark">
+                          <i className="fa-solid fa-wand-magic-sparkles text-danger me-2" aria-hidden="true" />
+                          Chọn nhanh ghế đẹp liền kề:
+                        </span>
+                        <div className="d-flex flex-wrap gap-2">
+                          {[1, 2, 3, 4].map((qty) => (
+                            <button
+                              key={qty}
+                              type="button"
+                              className="btn btn-tc-outline btn-sm px-3 tc-tabular"
+                              disabled={qty > activeZone.availableQuantity}
+                              onClick={() => handleQuickPickBestSeats(activeZone, qty)}
+                            >
+                              {qty} ghế
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+
                     <div className="tc-seat-stage" aria-hidden="true">
                       Sân khấu
                     </div>

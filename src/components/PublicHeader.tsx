@@ -1,15 +1,15 @@
 import Link from "next/link";
+import { getSearchSuggestions } from "@/features/event/search-suggest";
 import { getCurrentUser, type SessionUser } from "@/lib/session";
+import { LiveSearchBar } from "./LiveSearchBar";
 import { MobileSearchToggle } from "./MobileSearchToggle";
 import { UserMenu } from "./UserMenu";
 
 export async function PublicHeader() {
-  let user: SessionUser | null = null;
-  try {
-    user = await getCurrentUser();
-  } catch {
-    user = null;
-  }
+  const [user, hotSuggestions] = await Promise.all([
+    getCurrentUser().catch((): SessionUser | null => null),
+    getSearchSuggestions("", 5),
+  ]);
 
   return (
     <header className="tc-header tc-no-print">
@@ -18,24 +18,13 @@ export async function PublicHeader() {
           TicketsCenter
         </Link>
 
-        <form action="/" method="get" className="tc-search-bar d-none d-md-flex" role="search">
-          <input
-            type="search"
-            name="keyword"
-            className="form-control"
-            placeholder="Tìm sự kiện, nghệ sĩ, địa điểm..."
-            maxLength={100}
-            aria-label="Tìm kiếm sự kiện"
-          />
-          <button type="submit" className="btn btn-tc-dark">
-            <i className="fa-solid fa-magnifying-glass d-lg-none" aria-hidden="true" />
-            <span className="d-none d-lg-inline">Tìm kiếm</span>
-            <span className="visually-hidden d-lg-none">Tìm kiếm</span>
-          </button>
-        </form>
+        <LiveSearchBar
+          initialHotSuggestions={hotSuggestions}
+          className="d-none d-md-block"
+        />
 
         <nav className="d-flex align-items-center gap-2 flex-shrink-0" aria-label="Tài khoản">
-          <MobileSearchToggle />
+          <MobileSearchToggle initialHotSuggestions={hotSuggestions} />
           {user ? (
             <>
               <Link

@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { EventSearchSuggestion } from "@/features/event/search-suggest";
+import { LiveSearchBar } from "./LiveSearchBar";
 
-export function MobileSearchToggle() {
+export interface MobileSearchToggleProps {
+  initialHotSuggestions: EventSearchSuggestion[];
+}
+
+export function MobileSearchToggle({ initialHotSuggestions }: MobileSearchToggleProps) {
   const [open, setOpen] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (open) {
-      inputRef.current?.focus();
-    }
-  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -48,20 +47,12 @@ export function MobileSearchToggle() {
           style={{ zIndex: 1029 }}
         >
           <div className="container">
-            <form action="/" method="get" className="tc-search-bar w-100" role="search">
-              <input
-                ref={inputRef}
-                type="search"
-                name="keyword"
-                className="form-control"
-                placeholder="Tìm sự kiện, nghệ sĩ, địa điểm..."
-                maxLength={100}
-                aria-label="Tìm kiếm sự kiện"
-              />
-              <button type="submit" className="btn btn-tc-dark px-3 text-nowrap">
-                Tìm
-              </button>
-            </form>
+            <LiveSearchBar
+              initialHotSuggestions={initialHotSuggestions}
+              compactButton
+              autoFocus
+              onNavigate={() => setOpen(false)}
+            />
           </div>
         </div>
       ) : null}

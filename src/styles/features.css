@@ -333,6 +333,38 @@
   font-variant-numeric: tabular-nums;
 }
 
+.tc-global-hold-bar {
+  background: var(--black);
+  color: var(--white);
+  border-bottom: 2px solid var(--primary);
+}
+
+.tc-best-seat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--gray-surface);
+  border: 1px solid var(--gray-border);
+}
+
+.tc-coupon-best-tag {
+  padding: 1px 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--primary);
+  color: var(--white);
+}
+
+.tc-coupon-chip.is-active .tc-coupon-best-tag {
+  background: var(--white);
+  color: var(--black);
+}
+
 /* Hold Countdown Bar */
 .tc-hold-timer {
   background: var(--black);

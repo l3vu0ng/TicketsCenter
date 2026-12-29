@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Pagination } from "@/components/Pagination";
 import {
+  type CatalogPriceRange,
   type CatalogSort,
+  type CatalogTimeRange,
   listPublicCatalogEvents,
   parseCatalogSearchParams,
   type RawCatalogSearchParams,
@@ -16,12 +18,16 @@ function buildPageHref(params: {
   keyword: string;
   category: string;
   sort: CatalogSort;
+  timeRange: CatalogTimeRange;
+  priceRange: CatalogPriceRange;
   page: number;
 }): string {
   const qs = new URLSearchParams();
   if (params.keyword) qs.set("keyword", params.keyword);
   if (params.category) qs.set("category", params.category);
   if (params.sort !== "soonest") qs.set("sort", params.sort);
+  if (params.timeRange !== "all") qs.set("timeRange", params.timeRange);
+  if (params.priceRange !== "all") qs.set("priceRange", params.priceRange);
   if (params.page > 1) qs.set("page", String(params.page));
   const query = qs.toString();
   return query ? `/?${query}` : "/";
@@ -48,6 +54,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     catalog !== null &&
     params.keyword.length === 0 &&
     params.category.length === 0 &&
+    params.timeRange === "all" &&
+    params.priceRange === "all" &&
     catalog.page === 1 &&
     catalog.featured.length > 0;
 
@@ -64,7 +72,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       }))
     : [];
 
-  const hasActiveFilter = params.keyword.length > 0 || params.category.length > 0;
+  const hasActiveFilter =
+    params.keyword.length > 0 ||
+    params.category.length > 0 ||
+    params.timeRange !== "all" ||
+    params.priceRange !== "all";
 
   return (
     <section className="container py-4">
@@ -92,6 +104,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             keyword={params.keyword}
             category={params.category}
             sort={params.sort}
+            timeRange={params.timeRange}
+            priceRange={params.priceRange}
             total={catalog.total}
           />
 
@@ -134,6 +148,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 keyword: params.keyword,
                 category: params.category,
                 sort: params.sort,
+                timeRange: params.timeRange,
+                priceRange: params.priceRange,
                 page: targetPage,
               })
             }

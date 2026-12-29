@@ -340,3 +340,65 @@ export async function getEventDetailWithInventory(
     activeUserHold,
   };
 }
+
+/**
+ * Lightweight active hold summary for global header reminder bar.
+ * Only called for signed-in users; runs 1–2 indexed lookups with zero write lock.
+ */
+export async function getActiveUserHoldSummary(
+  userId: string,
+): Promise<ActiveUserHoldSummary | null> {
+  if (!uuidSchema.safeParse(userId).success) return null;
+
+  const now = new Date();
+  const [holdRow] = await db
+    .select({
+      holdId: ticketHolds.id,
+      eventId: ticketHolds.eventId,
+      eventTitle: events.title,
+      expiresAt: ticketHolds.expiresAt,
+    })
+    .from(ticketHolds)
+    .innerJoin(events, eq(ticketHolds.eventId, events.id))
+    .where(
+      and(
+        eq(ticketHolds.userId, userId),
+        eq(ticketHolds.status, "ACTIVE"),
+        gt(ticketHolds.expiresAt, now),
+      ),
+    )
+    .limit(1);
+
+  if (!holdRow) return null;
+
+  const holdItemRows = await db
+    .select({
+      id: ticketHoldItems.id,
+      zoneId: ticketHoldItems.zoneId,
+      zoneName: zones.name,
+      seatId: ticketHoldItems.seatId,
+      seatLabel: seats.label,
+      quantity: ticketHoldItems.quantity,
+      unitPrice: ticketHoldItems.unitPrice,
+    })
+    .from(ticketHoldItems)
+    .innerJoin(zones, eq(ticketHoldItems.zoneId, zones.id))
+    .leftJoin(seats, eq(ticketHoldItems.seatId, seats.id))
+    .where(eq(ticketHoldItems.holdId, holdRow.holdId));
+
+  const totalQuantity = holdItemRows.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotalAmount = holdItemRows.reduce(
+    (sum, item) => sum + item.unitPrice * item.quantity,
+    0,
+  );
+
+  return {
+    holdId: holdRow.holdId,
+    eventId: holdRow.eventId,
+    eventTitle: holdRow.eventTitle,
+    expiresAt: holdRow.expiresAt,
+    totalQuantity,
+    subtotalAmount,
+    items: holdItemRows,
+  };
+}

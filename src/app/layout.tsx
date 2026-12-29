@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@/styles/tokens.css";
 import "@/styles/layout.css";
 import "@/styles/features.css";
+import { NavigationProgress } from "@/components/NavigationProgress";
 
 export const metadata: Metadata = {
   title: {
@@ -27,6 +29,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <a href="#main-content" className="tc-skip-link">
           Đến nội dung chính
         </a>
