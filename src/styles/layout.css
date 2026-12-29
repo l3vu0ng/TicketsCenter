@@ -55,11 +55,15 @@
   flex: 1 1 280px;
   max-width: 540px;
   min-width: 0;
+  height: 44px;
+  padding: 0;
+  gap: 0;
   display: flex;
   flex-wrap: nowrap;
   align-items: stretch;
   border: 1px solid var(--black);
   background: var(--white);
+  overflow: hidden;
   transition: box-shadow 0.15s ease;
 }
 
@@ -67,22 +71,24 @@
   box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.14);
 }
 
-.tc-search-bar .form-control {
+.tc-search-bar input.form-control {
   flex: 1 1 auto;
   width: 1%;
   min-width: 0;
-  height: 42px;
-  min-height: 42px;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
   border: 0 !important;
   background: transparent;
   box-shadow: none !important;
 }
 
-.tc-search-bar .btn {
+.tc-search-bar button.btn {
   flex: 0 0 auto;
   white-space: nowrap;
-  height: 42px;
-  min-height: 42px;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
   border: 0 !important;
   padding: 0 20px;
 }
