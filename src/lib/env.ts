@@ -10,8 +10,15 @@ const envSchema = z.object({
   BETTER_AUTH_URL: z.string().url().default("http://localhost:3000"),
   TICKET_QR_SECRET: z.string().min(32).default("dev-only-ticket-qr-secret-minimum-32-chars!!"),
   CRON_SECRET: z.string().default("dev-cron-secret"),
-  RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default("TicketsCenter <noreply@example.com>"),
+  SMTP_HOST: z.string().default("smtp.gmail.com"),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
+  SMTP_SECURE: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
   NEXT_PUBLIC_SUPABASE_URL: z.string().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   SUPABASE_STORAGE_BUCKET: z.string().default("event-images"),

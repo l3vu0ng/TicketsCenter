@@ -1,4 +1,4 @@
-import { Resend } from "resend";
+import nodemailer, { type Transporter } from "nodemailer";
 import { getEnv } from "./env";
 
 export interface SendEmailInput {
@@ -93,23 +93,60 @@ export function buildBrandedEmailHtml(input: BrandedEmailTemplateInput): string 
 </html>`;
 }
 
+let cachedTransporter: { key: string; transporter: Transporter } | null = null;
+
+function getSmtpTransporter(config: {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  pass: string;
+}): Transporter {
+  const key = `${config.host}|${config.port}|${config.secure}|${config.user}|${config.pass}`;
+  if (cachedTransporter && cachedTransporter.key === key) {
+    return cachedTransporter.transporter;
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: config.host,
+    port: config.port,
+    secure: config.secure,
+    auth: {
+      user: config.user,
+      pass: config.pass,
+    },
+  });
+
+  cachedTransporter = { key, transporter };
+  return transporter;
+}
+
 export async function sendEmail(input: SendEmailInput): Promise<void> {
   const env = getEnv();
-  if (!env.RESEND_API_KEY) {
+  const smtpUser = env.SMTP_USER?.trim();
+  // Google displays 16-char App Passwords with spaces; strip whitespace safely.
+  const smtpPass = env.SMTP_PASS?.replace(/\s+/g, "");
+
+  if (!smtpUser || !smtpPass) {
     console.info(`[DEV EMAIL] To: ${input.to} | Subject: ${input.subject}\n${input.text}`);
     return;
   }
 
-  const resend = new Resend(env.RESEND_API_KEY);
-  const { error } = await resend.emails.send({
-    from: env.EMAIL_FROM,
+  const transporter = getSmtpTransporter({
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_SECURE,
+    user: smtpUser,
+    pass: smtpPass,
+  });
+
+  const from = env.EMAIL_FROM?.trim() || `TicketsCenter <${smtpUser}>`;
+
+  await transporter.sendMail({
+    from,
     to: input.to,
     subject: input.subject,
     html: input.html,
     text: input.text,
   });
-
-  if (error) {
-    throw new Error(`Resend delivery failed: ${error.message}`);
-  }
 }
