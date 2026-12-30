@@ -11,7 +11,7 @@
 - **Cơ sở dữ liệu**: PostgreSQL 16 (Supabase Free / Docker local) + Drizzle ORM.
   - 22 bảng nghiệp vụ + 4 bảng Better Auth trong `src/db/schema/`.
   - 3 trigger bất biến tối thiểu trong `src/db/triggers.sql` (áp dụng sau `db:push` / migrate).
-- **Xác thực & Email**: Better Auth (đăng nhập email hoặc username, mật khẩu ≥12 ký tự, xác minh/khôi phục bằng OTP 6 số) + Resend Free (để trống `RESEND_API_KEY` ở dev để in OTP ra console).
+- **Xác thực & Email**: Better Auth (đăng nhập email hoặc username, mật khẩu ≥12 ký tự, xác minh/khôi phục bằng OTP 6 số) + Gmail SMTP qua Nodemailer (để trống `SMTP_USER` / `SMTP_PASS` ở dev để in OTP ra console).
 - **Thanh toán**: payOS + Mock Payment Adapter (`PAYMENT_PROVIDER=mock`).
 - **Giao diện**: Modern Flat Editorial (`#ffffff` / `#e50914` / `#111111`, bo góc `0px`, control cao `44px`, Dark Mode riêng cho màn hình Scanner), Bootstrap 5.3 + Font Awesome 6.4 + 3 file CSS (`src/styles/tokens.css`, `layout.css`, `features.css`).
 - **Triển khai mục tiêu**: \$0/tháng trên Supabase Free + Vercel Hobby + GitHub Actions CI/CD (`.github/workflows/ci-cd.yml`).
